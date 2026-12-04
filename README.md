@@ -29,8 +29,7 @@ Nothing depends on Google servers. AI goes to Claude: on Android the official Cl
 
 ## Install on the Android tablet
 
-1. On the tablet, open **https://github.com/aliihjt/ai-reader/releases/tag/latest-apk** in the browser
-   (sign in to GitHub first while the repo is private).
+1. On the tablet, open **https://github.com/aliihjt/ai-reader/releases/tag/latest-apk** in the browser.
    ✅ done when you see **AIReader.apk** in the list.
 2. Tap **AIReader.apk** to download it, then open it and tap **Install**
    (allow “Install unknown apps” for your browser if Android asks).
@@ -44,7 +43,7 @@ It installs next to Fedora Pad; the two don't share data.
 
 ## Use on iPhone
 
-**From the laptop (works with a private repo, and downloads free books):**
+**From the laptop (also downloads free books):**
 
 1. On the laptop, in a terminal:
    ```bash
@@ -62,8 +61,8 @@ It installs next to Fedora Pad; the two don't share data.
 Books you add are kept on the iPhone, so you can read without the laptop. The laptop is only needed to
 download free Gutenberg books (Safari can't download them from Gutenberg by itself).
 
-**Without the laptop (GitHub Pages):** if the repo is made public and **Settings › Pages › Source** is set to
-**GitHub Actions**, every push to `main` publishes the web app at **https://aliihjt.github.io/ai-reader/**.
+**Without the laptop (GitHub Pages):** once **Settings › Pages › Source** is set to **GitHub Actions**,
+every push to `main` publishes the web app at **https://aliihjt.github.io/ai-reader/**.
 Your own files and Persian poetry work there; Gutenberg downloads may not.
 
 ---
