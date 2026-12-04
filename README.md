@@ -17,6 +17,13 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | Words list with meaning from the AI / Wiktionary | ✅ | ✅ |
 | Read aloud | ✅ also in the background (audiobook) | ✅ while the page is open |
 | Daily goal, streak, week | ✅ | ✅ |
+| 📊 Reading Stats: minutes per day and month, streaks, books finished this year | ✅ | ✅ |
+| 🔔 Daily reminder (skipped when the goal is met) | ✅ notification | ✅ as a daily Calendar event |
+| 🔖 Bookmarks and 🔍 search inside a book | ✅ EPUB and text | ✅ EPUB, text and PDF |
+| 📄 Page-turn mode (tap or swipe the sides, no scrolling) | ✅ | ✅ |
+| ✨ “Previously in this book”: a no-spoiler AI recap after a few days away | ✅ | ✅ |
+| 📚 Shelves (“Want to read” and your own) | ✅ | ✅ |
+| 🔗 Save a web article as a book | ✅ paste a link or Share › AI Reader | ✅ via the laptop helper, or paste the text |
 | Free classics (Project Gutenberg) | ✅ | ✅ via the laptop helper |
 | Persian poetry from Ganjoor, 🎲 Fal-e Hafez | ✅ | ✅ |
 | Iranian book stores (Taaghche, Fidibo, Ketabrah…) | ✅ | ✅ |
@@ -68,7 +75,8 @@ device. The same file works in the iPhone version.
    ✅ done when **AI Reader** is on the iPhone's Home Screen.
 
 Books you add are kept on the iPhone, so you can read without the laptop. The laptop is only needed to
-download free Gutenberg books (Safari can't download them from Gutenberg by itself).
+download free Gutenberg books and web articles (Safari can't download them from those sites by itself).
+The helper only fetches public websites: never the laptop itself, the router or other devices at home.
 
 **Without the laptop (GitHub Pages):** once **Settings › Pages › Source** is set to **GitHub Actions**,
 every push to `main` publishes the web app at **https://aliihjt.github.io/ai-reader/**.

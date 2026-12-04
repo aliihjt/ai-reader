@@ -178,6 +178,18 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 .ringbox{position:relative;width:84px;height:84px;flex:none}
 .ringbox b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700;line-height:1}
 .ringbox b small{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:2px;text-align:center}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}
+.stat3 .card{margin:0;padding:14px}
+.stat3 small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat3 b{display:block;font-size:18px;margin-top:4px;line-height:1.25}
+.bars{display:flex;align-items:flex-end;gap:4px}
+.bars div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--sub)}
+.bars i{display:block;width:min(26px,80%);border-radius:4px;background:color-mix(in srgb,var(--accent) 40%,transparent)}
+.bars i.on{background:var(--accent)}
+.bars i.zero{background:var(--fill)}
+.bars span{white-space:nowrap;min-height:1.3em}
+.field{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;background:var(--cardbg);color:var(--text);border:0;margin-bottom:12px}
+textarea.field{min-height:110px;resize:vertical}
 .week{display:flex;justify-content:space-between;gap:4px;margin-top:16px;padding-top:14px;border-top:.5px solid var(--sep)}
 .week div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--sub);flex:1}
 .week i{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:var(--fill);font-style:normal}
@@ -287,6 +299,17 @@ body.rdark .pdfpage{background:#000}body.rdark .pdfpage canvas{filter:invert(1) 
 .hero{border-radius:18px;padding:22px 20px;color:#fff;background:linear-gradient(150deg,#b04bd8,#5a4fd6);margin-bottom:22px;display:block;width:100%;text-align:start}
 .hero b{font-size:26px;display:block}.hero span{opacity:.85;font-size:15px}
 :root.bw .hero{background:var(--card);color:var(--text);border:1.5px solid var(--text)}
+/* page-turn mode: no scrolling, tap or swipe the sides */
+html.pages,html.pages body{overflow:hidden;touch-action:none;overscroll-behavior:none}
+/* "Previously in this book" */
+.recap{position:fixed;inset-inline:12px;top:calc(env(safe-area-inset-top) + 62px);z-index:25;display:flex;gap:10px;align-items:center;
+ max-width:560px;margin:0 auto;padding:10px 8px 10px 12px;border-radius:14px;background:var(--card);color:var(--text);
+ box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:14px;line-height:1.35}
+.recap .grow{flex:1}.recap b{color:var(--accent);font-weight:600;padding:6px 8px;cursor:pointer}
+.recap .x{color:var(--sub);padding:6px}.recap .ic{color:var(--accent);flex:none}
+.find{background:rgba(255,204,0,.55);color:inherit;border-radius:3px}
+.searchbox{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:11px 12px;border:0;border-radius:10px;
+ background:var(--card);color:var(--text);outline:none}
 /* Persian interface (Settings › Language) */
 html[lang=fa] body{font-family:ARVazir,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:0}
 html[lang=fa] *{letter-spacing:0!important}
@@ -326,12 +349,20 @@ const FA = {
 "AI answers in Persian": "پاسخ هوش مصنوعی به فارسی",
 "AI helper": "دستیار هوش مصنوعی",
 "About AI Reader": "درباره‌ی AI Reader",
+"Add": "افزودن",
 "Add EPUB, PDF or text books from Files or iCloud, or get a free classic.": "کتاب‌های EPUB، PDF یا متنی را از Files یا iCloud اضافه کنید، یا یک کتاب کلاسیک رایگان بگیرید.",
 "Add EPUB, PDF or text books from this tablet, a USB stick or the cloud, or get a free classic.": "کتاب‌های EPUB، PDF یا متنی را از همین تبلت، فلش یا فضای ابری اضافه کنید، یا یک کتاب کلاسیک رایگان بگیرید.",
 "Add a note": "افزودن یادداشت",
 "Add a note (optional)": "افزودن یادداشت (اختیاری)",
 "Add books": "افزودن کتاب",
+"Add to Calendar": "افزودن به تقویم",
+"Add to shelf": "افزودن به قفسه",
+"Add to shelf…": "افزودن به قفسه…",
+"Added to {0}": "به «{0}» اضافه شد",
 "Adding…": "در حال افزودن…",
+"Adds a daily event with an alert to Calendar": "یک رویداد روزانه با هشدار به تقویم اضافه می‌کند",
+"Adds a daily “Time to read” event with an alert to your Calendar. To stop it, delete the event in Calendar.": "یک رویداد روزانهٔ «وقت خواندن» با هشدار به تقویم اضافه می‌کند. برای قطع آن، رویداد را در تقویم پاک کنید.",
+"Adds what's in the file; nothing is deleted": "محتوای فایل اضافه می‌شود؛ چیزی پاک نمی‌شود",
 "All": "همه",
 "Allow AI Reader to install updates, then tap Update again.": "به AI Reader اجازه‌ی نصب به‌روزرسانی بدهید، بعد دوباره «به‌روزرسانی» را بزنید.",
 "Already in Words": "از قبل در واژه‌ها هست",
@@ -340,6 +371,7 @@ const FA = {
 "Answers in Persian: on": "پاسخ به فارسی: روشن",
 "App update": "به‌روزرسانی برنامه",
 "Appearance": "ظاهر",
+"Article": "مقاله",
 "Ask another AI…": "پرسیدن از هوش مصنوعی دیگر…",
 "Ask with": "پرسیدن با",
 "Ask {0}": "پرسیدن از {0}",
@@ -350,8 +382,10 @@ const FA = {
 "Audiobook works with EPUB and text books.": "کتاب صوتی با کتاب‌های EPUB و متنی کار می‌کند.",
 "Automatic": "خودکار",
 "Back": "بازگشت",
+"Back after {0} days? Get a short recap from {1}, with no spoilers.": "بعد از {0} روز برگشتید؟ از {1} یک خلاصهٔ کوتاه بگیرید، بدون لو رفتن ادامه.",
 "Back up": "پشتیبان‌گیری",
 "Backed up. Keep the file somewhere safe (or send it to your other device).": "پشتیبان گرفته شد. فایل را جای امنی نگه دارید (یا به دستگاه دیگرتان بفرستید).",
+"Best streak": "بهترین رکورد",
 "Bigger": "بزرگ‌تر",
 "Bigger text": "متن بزرگ‌تر",
 "Black & white screen": "صفحه‌ی سیاه‌وسفید",
@@ -359,14 +393,24 @@ const FA = {
 "Bold text": "متن پررنگ",
 "Bold text in books": "متن پررنگ در کتاب‌ها",
 "Book": "کتاب",
+"Bookmark removed": "نشانک برداشته شد",
+"Bookmark this page": "نشانک گذاشتن روی این صفحه",
+"Bookmarked": "نشانک گذاشته شد",
+"Bookmarks": "نشانک‌ها",
 "Books": "کتاب‌ها",
+"Books from Files": "کتاب از Files",
+"Books from this tablet": "کتاب از همین تبلت",
 "Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.": "کتاب‌ها روی هر دستگاه می‌مانند. در آیفون: Share › Add to Home Screen تا AI Reader مثل یک برنامه بماند.",
+"Books you finish appear here.": "کتاب‌هایی که تمام می‌کنید اینجا می‌آیند.",
 "Built in, no download": "داخل برنامه، بدون دانلود",
+"Buy or borrow Persian books. Their own apps work best; these open in Safari.": "خرید یا امانت کتاب فارسی. اپ خودشان بهتر کار می‌کند؛ این‌ها در Safari باز می‌شوند.",
+"Buy or borrow Persian books. Their own apps work best; these open in the browser.": "خرید یا امانت کتاب فارسی. اپ خودشان بهتر کار می‌کند؛ این‌ها در مرورگر باز می‌شوند.",
 "Calm": "ملایم",
 "Can't open this book: {0}\nIt may have been moved or deleted. Remove it from Books and add it again.": "این کتاب باز نشد: {0}\nشاید جابه‌جا یا پاک شده باشد. آن را از کتاب‌ها حذف و دوباره اضافه کنید.",
 "Can't read this book aloud: {0}": "این کتاب را نمی‌شود بلند خواند: {0}",
 "Cancel": "لغو",
 "Change colour": "تغییر رنگ",
+"Change the time": "تغییر ساعت",
 "Check automatically": "بررسی خودکار",
 "Check for updates": "بررسی به‌روزرسانی",
 "Checking…": "در حال بررسی…",
@@ -380,17 +424,24 @@ const FA = {
 "Copy to Notes": "کپی در یادداشت‌ها",
 "Couldn't add {0}: {1}": "‏{0} اضافه نشد: {1}",
 "Couldn't back up: {0}": "پشتیبان‌گیری نشد: {0}",
+"Couldn't fetch it here ({0}). Paste the article's text below, or open AI Reader from the laptop (serve.py), which fetches pages for this device.": "از اینجا دریافت نشد ({0}). متن مقاله را پایین بچسبانید، یا AI Reader را از لپ‌تاپ باز کنید (serve.py) که صفحه‌ها را برای این دستگاه می‌گیرد.",
 "Couldn't reach Ganjoor ({0}). Check the internet.": "به گنجور وصل نشد ({0}). اینترنت را بررسی کنید.",
 "Couldn't reach GitHub. Check the internet and try again.": "به گیت‌هاب وصل نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.",
 "Couldn't reach Project Gutenberg ({0}). Check the internet, or try the Iranian stores tab.": "به پروژه‌ی گوتنبرگ وصل نشد ({0}). اینترنت را بررسی کنید یا سراغ زبانه‌ی فروشگاه‌های ایرانی بروید.",
 "Couldn't reach {0} ({1}). Check the internet; for free books, open AI Reader from the laptop (serve.py), which fetches them for this device.": "به {0} وصل نشد ({1}). اینترنت را بررسی کنید؛ برای کتاب رایگان، AI Reader را از لپ‌تاپ باز کنید (serve.py) تا کتاب را برای این دستگاه بگیرد.",
 "Couldn't restore: {0}": "بازگردانی نشد: {0}",
+"Couldn't save it ({0}). Check the address and the internet.": "ذخیره نشد ({0}). نشانی و اینترنت را بررسی کنید.",
 "Couldn't save: {0}": "ذخیره نشد: {0}",
 "Couldn't share: {0}": "اشتراک‌گذاری نشد: {0}",
+"Current streak": "رکورد فعلی",
 "Daily goal": "هدف روزانه",
 "Daily reading goal": "هدف روزانه‌ی خواندن",
+"Daily reminder": "یادآور روزانه",
 "Dark": "تیره",
+"Darker bars met your goal of {0} minutes.": "ستون‌های پررنگ‌تر به هدف {0} دقیقه رسیده‌اند.",
+"Days you read": "روزهای مطالعه",
 "Delete": "حذف",
+"Delete shelf": "حذف قفسه",
 "Discover": "کاوش",
 "Done": "تمام",
 "Download as Markdown": "دانلود به‌صورت Markdown",
@@ -400,6 +451,7 @@ const FA = {
 "Downloading {0}…  {1}%  ({2})": "دانلود {0}…  {1}٪  ({2})",
 "Downloading…": "در حال دانلود…",
 "E-books and audiobooks, many free": "کتاب الکترونیکی و صوتی، خیلی‌هایش رایگان",
+"E-books and audiobooks, many free; has its own app": "کتاب الکترونیکی و صوتی، بسیاری رایگان؛ اپ خودش را دارد",
 "E-books, audiobooks and podcasts": "کتاب الکترونیکی، کتاب صوتی و پادکست",
 "EPUB, PDF and text files from Files, iCloud or a USB stick.": "فایل‌های EPUB، PDF و متنی از Files، iCloud یا فلش.",
 "EPUB, PDF and text files from this tablet, a USB stick or the cloud.": "فایل‌های EPUB، PDF و متنی از همین تبلت، فلش یا فضای ابری.",
@@ -411,6 +463,7 @@ const FA = {
 "Enter": "ورود",
 "Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini.": "هر منوی هوش مصنوعی گزینه‌ی «پرسیدن از هوش مصنوعی دیگر…» را هم دارد، برای Claude، ChatGPT یا Gemini.",
 "Every Persian poet, online": "همه‌ی شاعران فارسی، آنلاین",
+"Every day at {0}, unless you've met your goal": "هر روز ساعت {0}، مگر اینکه به هدف رسیده باشید",
 "Explain like I’m 10": "ساده توضیح بده، مثل یک بچه‌ی ده‌ساله",
 "Explain the selected text": "توضیح متن انتخاب‌شده",
 "Explain this page": "توضیح این صفحه",
@@ -418,6 +471,7 @@ const FA = {
 "Export highlights of “{0}”": "خروجی هایلایت‌های «{0}»",
 "File missing": "فایل پیدا نشد",
 "Finished": "تمام‌شده",
+"Finished this year": "تمام‌شده امسال",
 "Font": "قلم",
 "For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, so nothing depends on colour. Automatic follows Android's greyscale setting (on now).": "برای تبلت یا صفحه‌ی جوهر الکترونیکی که روی خاکستری است: صفحه‌های ساده، خط‌ها و آیکون‌های سیاه، تا هیچ چیز به رنگ وابسته نباشد. حالت خودکار از تنظیم خاکستری اندروید پیروی می‌کند (الان روشن است).",
 "For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, so nothing depends on colour. Automatic follows Android's greyscale setting; if it doesn't switch by itself, choose On.": "برای تبلت یا صفحه‌ی جوهر الکترونیکی که روی خاکستری است: صفحه‌های ساده، خط‌ها و آیکون‌های سیاه، تا هیچ چیز به رنگ وابسته نباشد. حالت خودکار از تنظیم خاکستری اندروید پیروی می‌کند؛ اگر خودش عوض نشد، «روشن» را انتخاب کنید.",
@@ -448,13 +502,17 @@ const FA = {
 "In a book, double-tap a word, then “Save to Words”.": "در کتاب، روی یک واژه دو بار بزنید، بعد «ذخیره در واژه‌ها».",
 "In a book, select one word and tap Word.": "در کتاب، یک واژه را انتخاب کنید و «واژه» را بزنید.",
 "In a book, select text and tap a colour.": "در کتاب، متن را انتخاب کنید و یک رنگ بزنید.",
+"In the last year": "در یک سال گذشته",
 "Install the {0} app (free), then come back": "برنامه‌ی {0} را نصب کنید (رایگان) و برگردید",
 "Installing {0}: confirm on the screen.": "نصب {0}: روی صفحه تأیید کنید.",
 "Iranian stores": "فروشگاه‌های ایرانی",
 "Justify text": "تراز دوطرفه",
+"Keeps the text and headings (no ads or menus) as a book in your Library.": "متن و تیترها (بدون تبلیغ و منو) به شکل کتاب در کتابخانه ذخیره می‌شود.",
 "Key words and meanings": "واژه‌های کلیدی و معنی‌شان",
 "Language": "زبان",
 "Large": "بزرگ",
+"Last 12 months": "۱۲ ماه گذشته",
+"Last 7 days": "۷ روز گذشته",
 "Library": "کتابخانه",
 "Light": "روشن",
 "Line spacing": "فاصله‌ی خطوط",
@@ -467,12 +525,16 @@ const FA = {
 "Meaning in English ({0})": "معنی به انگلیسی ({0})",
 "Meaning in Persian ({0})": "معنی به فارسی ({0})",
 "Medium": "متوسط",
+"Minutes per week and month, books finished": "دقیقه در هفته و ماه، کتاب‌های تمام‌شده",
 "More": "بیشتر",
 "More to Explore": "چیزهای بیشتر",
 "NEW": "تازه",
+"Name": "نام",
 "New": "تازه",
 "New Note": "یادداشت تازه",
 "New note": "یادداشت تازه",
+"New shelf": "قفسهٔ تازه",
+"New shelf…": "قفسهٔ تازه…",
 "Next": "بعدی",
 "Night": "شب",
 "Night theme when the iPhone is dark": "تم شب وقتی آیفون تیره است",
@@ -487,6 +549,7 @@ const FA = {
 "No highlights yet. In a book, select text (long-press and drag), then tap Highlight. Add a note to it if you like.": "هنوز هایلایتی نیست. در کتاب، متن را انتخاب کنید (نگه دارید و بکشید)، بعد «هایلایت» را بزنید. اگر خواستید یادداشتی هم کنارش بگذارید.",
 "No notes yet": "هنوز یادداشتی نیست",
 "No notes yet. Tap “New note” to write one.": "هنوز یادداشتی نیست. برای نوشتن «یادداشت تازه» را بزنید.",
+"No scrolling: tap or swipe the sides": "بدون اسکرول: کناره‌ها را بزنید یا بکشید",
 "No text-to-speech engine installed.": "موتور تبدیل متن به گفتار نصب نیست.",
 "No text-to-speech engine. Install one from the app store (Google Speech Services, or eSpeak NG / RHVoice for Persian).": "موتور تبدیل متن به گفتار نصب نیست. یکی را از فروشگاه برنامه نصب کنید (برای فارسی eSpeak NG یا RHVoice).",
 "No word matches “{0}”.": "واژه‌ای با «{0}» پیدا نشد.",
@@ -496,6 +559,7 @@ const FA = {
 "Note": "یادداشت",
 "Note about this page": "یادداشت برای این صفحه",
 "Notes": "یادداشت‌ها",
+"Nothing found for “{0}”.": "چیزی برای «{0}» پیدا نشد.",
 "Nothing found. Try an author's surname.": "چیزی پیدا نشد. نام خانوادگی نویسنده را امتحان کنید.",
 "Off": "خاموش",
 "On": "روشن",
@@ -505,21 +569,25 @@ const FA = {
 "Open in the book": "باز کردن در کتاب",
 "Open source (GPL-3.0) · help and the Android app": "متن‌باز (GPL-3.0) · راهنما و برنامه‌ی اندروید",
 "Open source (GPL-3.0) · on GitHub": "متن‌باز (GPL-3.0) · در گیت‌هاب",
+"Open the file and tap “Add All” to finish.": "فایل را باز کنید و «Add All» را بزنید تا تمام شود.",
 "Opening {0} in the browser. The question is copied, in case you need to paste it.": "‏{0} در مرورگر باز می‌شود. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
 "Opening {0} in the browser. The question is copied: paste it there.": "‏{0} در مرورگر باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
 "Opening {0}. The question is also copied, in case you need to paste it.": "‏{0} باز می‌شود. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
 "Opening {0}. The question is copied: paste it there.": "‏{0} باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
 "Opening…": "در حال باز کردن…",
+"Or paste the article's text here": "یا متن مقاله را اینجا بچسبانید",
 "Original": "اصلی",
 "Outlines instead of colours, for greyscale or e-ink": "خط‌های دور به‌جای رنگ، برای صفحه‌ی خاکستری یا جوهر الکترونیکی",
 "PDF books can't be read aloud": "کتاب‌های PDF را نمی‌شود بلند خواند",
 "PDFs": "‏PDFها",
+"Page {0}": "صفحهٔ {0}",
 "Page {0} / {1}": "صفحه‌ی {0} / {1}",
 "Page {0} of {1}": "صفحه‌ی {0} از {1}",
 "Paper": "کاغذی",
 "Part {0}": "بخش {0}",
 "Part {0} / {1}": "بخش {0} / {1}",
 "Part {0} of {1}": "بخش {0} از {1}",
+"Paste a web address that starts with https://": "نشانی وبی را بچسبانید که با https:// شروع شود",
 "Persian audiobooks": "کتاب صوتی فارسی",
 "Persian font: Vazirmatn": "قلم فارسی: وزیرمتن",
 "Previous": "قبلی",
@@ -542,22 +610,31 @@ const FA = {
 "Read-aloud speed": "سرعت بلندخوانی",
 "Reading": "خواندن",
 "Reading Goals": "هدف‌های خواندن",
+"Reading Stats": "آمار مطالعه",
 "Reading aloud": "بلندخوانی",
 "Reading aloud. Tap the speaker again to stop.": "در حال بلندخوانی. برای توقف دوباره بلندگو را بزنید.",
 "Reading helper · asks {0} about page {1}": "دستیار خواندن · درباره‌ی صفحه‌ی {1} از {0} می‌پرسد",
 "Reading helper · asks {0} about this part": "دستیار خواندن · درباره‌ی این بخش از {0} می‌پرسد",
 "Reading helper · {0}": "دستیار خواندن · {0}",
+"Reading stats": "آمار مطالعه",
 "Reading this page aloud. Tap the speaker again to stop.": "در حال خواندن این صفحه. برای توقف دوباره بلندگو را بزنید.",
+"Recap": "خلاصه",
 "Recent": "اخیر",
 "Relaxed": "باز",
+"Reminder set for {0}": "یادآور برای ساعت {0} تنظیم شد",
+"Reminder time": "ساعت یادآور",
 "Remove": "حذف",
 "Remove from Library": "حذف از کتابخانه",
 "Remove highlight": "حذف هایلایت",
+"Remove this bookmark": "برداشتن این نشانک",
 "Remove “{0}”?": "‏«{0}» حذف شود؟",
+"Removed from {0}": "از «{0}» برداشته شد",
+"Rename shelf": "تغییر نام قفسه",
 "Restore from a backup": "بازگردانی از پشتیبان",
 "Restored: {0} item added": "بازگردانی شد: {0} مورد اضافه شد",
 "Restored: {0} items added": "بازگردانی شد: {0} مورد اضافه شد",
 "Save": "ذخیره",
+"Save a web article": "ذخیرهٔ مقالهٔ وب",
 "Save some words first.": "اول چند واژه ذخیره کنید.",
 "Save to Downloads": "ذخیره در Downloads",
 "Save to Words": "ذخیره در واژه‌ها",
@@ -565,11 +642,16 @@ const FA = {
 "Saved in Downloads › AI Reader": "در Downloads › AI Reader ذخیره شد",
 "Saved in Notes": "در یادداشت‌ها ذخیره شد",
 "Saved in Words": "در واژه‌ها ذخیره شد",
+"Saved “{0}”": "‏«{0}» ذخیره شد",
 "Saving needs Android 10. Use Share instead.": "ذخیره به اندروید ۱۰ نیاز دارد. به‌جایش از اشتراک‌گذاری استفاده کنید.",
+"Saving…": "در حال ذخیره…",
 "Say it": "تلفظ",
 "Search free books": "جست‌وجوی کتاب رایگان",
+"Search in this book": "جستجو در این کتاب",
 "Search words": "جست‌وجوی واژه‌ها",
+"Search works in EPUB and text books.": "جستجو در کتاب‌های EPUB و متنی کار می‌کند.",
 "Search your library": "جست‌وجو در کتابخانه",
+"Searching…": "در حال جستجو…",
 "Select text first: long-press a word, then drag.": "اول متن را انتخاب کنید: روی یک واژه نگه دارید و بکشید.",
 "Selected text": "متن انتخاب‌شده",
 "Sent to {0}. The question is also copied, in case you need to paste it.": "برای {0} فرستاده شد. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
@@ -592,6 +674,7 @@ const FA = {
 "Stop reading after": "توقف خواندن پس از",
 "Stopped": "متوقف شد",
 "Storage is full": "حافظه پر است",
+"Streaks": "رکوردها",
 "Summarise this part": "خلاصه‌ی این بخش",
 "TEXT": "متن",
 "Tabs": "زبانه‌ها",
@@ -609,14 +692,21 @@ const FA = {
 "The same file works in the iPhone version, so it also moves your data between devices. Books themselves stay on each device.": "همین فایل در نسخه‌ی آیفون هم کار می‌کند و داده‌ها را بین دستگاه‌ها جابه‌جا می‌کند. خودِ کتاب‌ها روی هر دستگاه می‌مانند.",
 "Themes": "تم‌ها",
 "Themes & Settings": "تم‌ها و تنظیمات",
+"There is already a shelf with that name.": "قفسه‌ای با این نام هست.",
 "This book can't be shared from here.": "این کتاب از اینجا قابل اشتراک‌گذاری نیست.",
 "This browser can't read aloud": "این مرورگر نمی‌تواند بلند بخواند",
 "This is the beginning": "اینجا ابتدای کتاب است",
 "This is the first page": "این صفحه‌ی اول است",
+"This month": "این ماه",
 "This page is a picture: how to ask about it": "این صفحه تصویر است: چطور درباره‌اش بپرسید",
+"This week": "این هفته",
+"Time to read 📖": "وقت خواندن است 📖",
 "Title": "عنوان",
 "Title or author": "عنوان یا نویسنده",
 "Today’s Reading": "خواندنِ امروز",
+"Turn off": "خاموش کردن",
+"Turn on": "روشن کردن",
+"Turn pages like a book": "ورق زدن مثل کتاب",
 "Unknown author": "نویسنده‌ی نامعلوم",
 "Until then, questions open its website": "تا آن موقع، سؤال‌ها در وب‌سایتش باز می‌شوند",
 "Up to date": "به‌روز است",
@@ -627,10 +717,13 @@ const FA = {
 "Version {0}": "نسخه‌ی {0}",
 "Vibrate on tap": "لرزش هنگام لمس",
 "Volume buttons turn pages": "ورق زدن با دکمه‌های صدا",
+"Want to read": "می‌خواهم بخوانم",
+"Web address": "نشانی وب",
 "What happened so far": "تا اینجا چه شد",
 "Wiktionary": "ویکی‌واژه",
 "Word": "واژه",
 "Words": "واژه‌ها",
+"Words to find": "کلمه‌های مورد جستجو",
 "Write anything, in any language": "هر چه خواستید بنویسید، به هر زبانی",
 "Write anything, or save text and poems from a book.": "هر چه خواستید بنویسید، یا متن و شعر را از کتاب ذخیره کنید.",
 "Your data": "داده‌های شما",
@@ -645,6 +738,7 @@ const FA = {
 "highlights": "هایلایت‌ها",
 "it has a password": "رمز دارد",
 "no chapters found": "فصلی پیدا نشد",
+"no text found": "متنی پیدا نشد",
 "not a ZIP / EPUB file": "فایل ZIP یا EPUB نیست",
 "not an AI Reader backup": "این فایل پشتیبان AI Reader نیست",
 "not an EPUB": "فایل EPUB نیست",
@@ -657,12 +751,22 @@ const FA = {
 "this is not an AI Reader backup": "این فایل پشتیبان AI Reader نیست",
 "yellow": "زرد",
 "{0} app: installed": "برنامه‌ی {0}: نصب است",
+"{0} bookmark": "‏{0} نشانک",
+"{0} bookmarks": "‏{0} نشانک",
+"{0} day": "‏{0} روز",
+"{0} days": "‏{0} روز",
 "{0} downloads": "‏{0} بار دانلود",
+"{0} h": "‏{0} ساعت",
+"{0} h {1} min": "‏{0} ساعت و {1} دقیقه",
 "{0} highlight": "‏{0} هایلایت",
 "{0} highlights": "‏{0} هایلایت",
+"{0} in the last 12 months": "‏{0} در ۱۲ ماه گذشته",
+"{0} match": "‏{0} مورد",
+"{0} matches": "‏{0} مورد",
 "{0} min": "‏{0} دقیقه",
 "{0} minutes a day": "روزی {0} دقیقه",
 "{0} minutes to reach your goal": "‏{0} دقیقه تا هدف",
+"{0} minutes today keeps your streak going.": "‏{0} دقیقه خواندن امروز رکوردتان را حفظ می‌کند.",
 "{0} saved": "‏{0} ذخیره‌شده",
 "{0} to learn": "‏{0} واژه برای یادگیری",
 "{0} · main": "‏{0} · اصلی",
@@ -718,7 +822,7 @@ function toast(text) {
   setTimeout(() => box.remove(), 2600);
 }
 /* ICONS-START (tools/icons.py) */
-const ICONS = {"home":["M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z",0],"library":["M3.5 4h3.5v16H3.5zM9 4h3.5v16H9zM15 5.4l3.4-.9 3.2 14.6-3.4.9z",0],"discover":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z",0],"saved":["M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.5-6.5 4.5v-16a1 1 0 0 1 1-1z",0],"settings":["M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",0],"plus":["M12 5v14M5 12h14",0],"close":["M6.5 6.5l11 11M17.5 6.5l-11 11",0],"back":["M14.5 5 7.5 12l7 7",0],"chevron":["M9.5 5l7 7-7 7",0],"list":["M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01",0],"sparkles":["M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z",0],"speaker":["M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",0],"highlighter":["M4 20.5h7M15 4l5 5-9 9H6v-5z",0],"star":["M12 3.8l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.6l-5 2.65.95-5.6L3.9 9.7l5.6-.8z",0],"note":["M5 4h14v10.5L13.5 20H5zM13.5 20v-5.5H19",0],"copy":["M9 9h10.5v11H9zM5 15.5V4h10.5",0],"share":["M12 3.5v11.5M8 7.5l4-4 4 4M6.5 11H5v9.5h14V11h-1.5",0],"trash":["M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13.5h9l1-13.5",0],"book":["M3 5.5c2.7-1.4 6-1.4 9 .8 3-2.2 6.3-2.2 9-.8V19c-2.7-1.4-6-1.4-9 .8-3-2.2-6.3-2.2-9-.8zM12 6.3v13.5",0],"search":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5",0],"moon":["M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z",0],"zoomin":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5M10.5 8v5M8 10.5h5",0],"zoomout":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5M8 10.5h5",0],"download":["M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14",0],"more":["M5.5 12h.01M12 12h.01M18.5 12h.01",0],"play":["M7.5 4.8v14.4L19 12z",1],"pause":["M6.5 5h4v14h-4zM13.5 5h4v14h-4z",1],"stop":["M6 6h12v12H6z",1],"headphones":["M4 15.5v-3a8 8 0 0 1 16 0v3M4 15h3.5v5.5H4zM16.5 15H20v5.5h-3.5z",0],"globe":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z",0],"info":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 11v5.5M12 7.5h.01",0],"target":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 7.5a4.5 4.5 0 1 0 0 9.0a4.5 4.5 0 1 0 0 -9.0M12 12h.01",0],"bag":["M5 8h14l-1 12.5H6zM9 8V6.5a3 3 0 0 1 6 0V8",0],"quote":["M5 11h4v6H4v-5.5C4 8.5 5.5 6.5 8 6M15 11h4v6h-5v-5.5c0-3 1.5-5 4-5.5",0],"page":["M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19",0],"backup":["M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v6h14v-6",0],"restore":["M12 4v11M7.5 10.5 12 15l4.5-4.5M5 14v6h14v-6",0],"pencil":["M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10zM13 7.5l3.5 3.5",0],"dice":["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01",0]};
+const ICONS = {"home":["M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z",0],"library":["M3.5 4h3.5v16H3.5zM9 4h3.5v16H9zM15 5.4l3.4-.9 3.2 14.6-3.4.9z",0],"discover":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z",0],"saved":["M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.5-6.5 4.5v-16a1 1 0 0 1 1-1z",0],"settings":["M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",0],"plus":["M12 5v14M5 12h14",0],"close":["M6.5 6.5l11 11M17.5 6.5l-11 11",0],"back":["M14.5 5 7.5 12l7 7",0],"chevron":["M9.5 5l7 7-7 7",0],"list":["M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01",0],"sparkles":["M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z",0],"speaker":["M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",0],"highlighter":["M4 20.5h7M15 4l5 5-9 9H6v-5z",0],"star":["M12 3.8l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.6l-5 2.65.95-5.6L3.9 9.7l5.6-.8z",0],"note":["M5 4h14v10.5L13.5 20H5zM13.5 20v-5.5H19",0],"copy":["M9 9h10.5v11H9zM5 15.5V4h10.5",0],"share":["M12 3.5v11.5M8 7.5l4-4 4 4M6.5 11H5v9.5h14V11h-1.5",0],"trash":["M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13.5h9l1-13.5",0],"book":["M3 5.5c2.7-1.4 6-1.4 9 .8 3-2.2 6.3-2.2 9-.8V19c-2.7-1.4-6-1.4-9 .8-3-2.2-6.3-2.2-9-.8zM12 6.3v13.5",0],"search":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5",0],"moon":["M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z",0],"zoomin":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5M10.5 8v5M8 10.5h5",0],"zoomout":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5M8 10.5h5",0],"download":["M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14",0],"more":["M5.5 12h.01M12 12h.01M18.5 12h.01",0],"play":["M7.5 4.8v14.4L19 12z",1],"pause":["M6.5 5h4v14h-4zM13.5 5h4v14h-4z",1],"stop":["M6 6h12v12H6z",1],"headphones":["M4 15.5v-3a8 8 0 0 1 16 0v3M4 15h3.5v5.5H4zM16.5 15H20v5.5h-3.5z",0],"globe":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z",0],"info":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 11v5.5M12 7.5h.01",0],"target":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 7.5a4.5 4.5 0 1 0 0 9.0a4.5 4.5 0 1 0 0 -9.0M12 12h.01",0],"bag":["M5 8h14l-1 12.5H6zM9 8V6.5a3 3 0 0 1 6 0V8",0],"quote":["M5 11h4v6H4v-5.5C4 8.5 5.5 6.5 8 6M15 11h4v6h-5v-5.5c0-3 1.5-5 4-5.5",0],"page":["M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19",0],"backup":["M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v6h14v-6",0],"restore":["M12 4v11M7.5 10.5 12 15l4.5-4.5M5 14v6h14v-6",0],"pencil":["M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10zM13 7.5l3.5 3.5",0],"dice":["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01",0],"bookmark":["M7 3.5h10v17l-5-3.8-5 3.8z",0],"chart":["M4 20.5h16M6.5 17v-5M11 17V7M15.5 17v-8M20 17V4.5",0],"bell":["M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0",0],"shelf":["M3.5 20.5h17M5 20.5V9h3.5v11.5M8.5 20.5V5.5H12v15M13 7.2l3.3-.9 3.2 13.3-3.3.9z",0],"link":["M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",0]};
 /* ICONS-END */
 const SVG = "http://www.w3.org/2000/svg";
 function icon(name, size = 24) {
@@ -926,6 +1030,49 @@ function addWord(word, sentence, book) {
   all.push({word, sentence: sentence || "", book: book || "", time: Date.now()}); store.set("words", all); return true;
 }
 const PAPER = {yellow: "#ffe58a", pink: "#ffb3c7", blue: "#a8d4ff", green: "#b5eba8", purple: "#d9b8f5", orange: "#ffcb8a"};
+const bookmarksOf = id => store.get("bookmarks", []).filter(m => m.book === id).sort((a, b) => a.part - b.part || a.pos - b.pos);
+function addBookmark(m) { const all = store.get("bookmarks", []); all.push({...m, time: Date.now()}); store.set("bookmarks", all); }
+function removeBookmark(time) { store.set("bookmarks", store.get("bookmarks", []).filter(m => m.time !== time)); }
+// Search in a book: a sheet with a search box; find(words) returns [{part, k, snip}], open(hit) jumps there
+function searchSheet(find, open, label) {
+  const box = el("input", {class: "searchbox", type: "search", placeholder: "Words to find", dir: "auto", enterkeyhint: "search"});
+  const out = el("div");
+  const close = sheet("Search in this book", box, out);
+  box.addEventListener("keydown", async e => {
+    if (e.key !== "Enter") return;
+    const words = box.value.trim(); if (words.length < 2) return;
+    box.blur(); out.innerHTML = ""; out.append(el("p", {class: "sub"}, "Searching…"));
+    const hits = await find(words).catch(() => []);
+    out.innerHTML = "";
+    if (!hits.length) return out.append(el("p", {class: "sub"}, t("Nothing found for “{0}”.", words)));
+    out.append(el("p", {class: "sub"}, t(hits.length === 1 ? "{0} match" : "{0} matches", hits.length)),
+      el("div", {class: "group"}, hits.slice(0, 100).map(h => row(null, null, h.snip, label(h), null, () => { close(); open(h, words); }))));
+  });
+  setTimeout(() => box.focus(), 300);
+}
+// every match of words in text (any case), with a little text around it
+function matches(text, words, part, into) {
+  const low = text.toLowerCase(), w = words.toLowerCase();
+  for (let at = low.indexOf(w), k = 0; at >= 0 && into.length < 200; at = low.indexOf(w, at + w.length), k++) {
+    const a = Math.max(0, at - 50), b = Math.min(text.length, at + w.length + 70);
+    into.push({part, k, snip: (a ? "…" : "") + text.slice(a, b).replace(/\s+/g, " ") + (b < text.length ? "…" : "")});
+  }
+}
+// "Previously in this book": after 3+ days away, offer a short recap from the main AI (no spoilers)
+function recapOffer(b, ask) {
+  const days = Math.floor((Date.now() - (b.opened || 0)) / 864e5), frac = progress(b);
+  if (!b.opened || days < 3 || frac < 0.03 || frac >= 0.995) return;
+  const bar = el("div", {class: "recap", role: "status"}, icon("sparkles", 22),
+    el("div", {class: "grow"}, t("Back after {0} days? Get a short recap from {1}, with no spoilers.", days, aiName())),
+    el("b", {role: "button", onclick: () => { bar.remove(); ask(days, Math.round(frac * 100)); }}, "Recap"),
+    el("button", {class: "x", "aria-label": "Close", onclick: () => bar.remove()}, icon("close", 18)));
+  document.body.append(bar);
+  cleanup.push(() => bar.remove());
+  setTimeout(() => bar.remove(), 20000);
+}
+const recapQuestion = (title, days, pct, where) => "I'm coming back to the book “" + title + "” after " + days + " days. I'm about " + pct
+  + "% of the way through" + (where ? " (" + where + ")" : "") + ". Without any spoilers beyond this point, remind me in a few short paragraphs "
+  + "what has happened so far and who the main people are." + (store.get("ai_fa", false) || LANG === "fa" ? "\n\nAnswer in Persian (فارسی)." : "");
 function addNote(text) {
   const all = store.get("notes", []);
   all.push({id: Date.now().toString(36), text: text.slice(0, 5000), color: Object.keys(PAPER)[all.length % 6]});
@@ -960,6 +1107,7 @@ const getFile = id => fileOp("readonly", s => s.get(id));
 const delFile = id => fileOp("readwrite", s => s.delete(id));
 const library = () => store.get("library", []);
 function saveBook(b) {
+  if (!b.done && b.total && progress(b) >= 0.995) b = {...b, done: Date.now()};  // for Reading Stats
   const all = library().filter(x => x.id !== b.id);
   all.unshift(b); store.set("library", all);
 }
@@ -1214,7 +1362,7 @@ PAGES.home = () => {
     week.append(el("div", {class: i ? "" : "today"}, el("i", {class: m >= g ? "met" : m > 0 ? "some" : ""}, m >= g ? "✓" : ""),
       d.toLocaleDateString(LOCALE, {weekday: "narrow"})));
   }
-  app.append(el("div", {class: "sec"}, "Reading Goals"),
+  app.append(el("button", {class: "sec", onclick: () => show("stats")}, "Reading Goals", icon("chevron", 20)),
     el("button", {class: "card", onclick: chooseGoal, "aria-label": "Daily reading goal"},
       el("div", {class: "goal"}, (() => { const r = ring(today / g); r.append(el("b", {}, el("span", {}, num(today), el("small", {}, t("of {0} min", g))))); return r; })(),
         el("div", {style: "flex:1"}, el("div", {style: "font-size:20px;font-weight:700"}, "Today’s Reading"),
@@ -1232,9 +1380,198 @@ function chooseGoal() {
   menu("Daily reading goal", [10, 15, 20, 30, 45, 60, 90].map(m => [t("{0} minutes a day", m), () => { store.set("goal", m); show(current, false); }, m === goal() ? "target" : null]));
 }
 
+// ---------------------------------------------------------------- Reading Stats
+const duration = m => m < 60 ? t("{0} min", m) : m % 60 ? t("{0} h {1} min", Math.floor(m / 60), m % 60) : t("{0} h", m / 60);
+const dateOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+// the last n calendar months (the Iranian calendar in Persian), oldest first: [{label, min}]
+function monthStats(n) {
+  const key = new Intl.DateTimeFormat(LANG === "fa" ? "fa-IR-u-nu-latn" : "en-u-ca-gregory-nu-latn", {year: "numeric", month: "numeric"});
+  const name = new Intl.DateTimeFormat(LOCALE, {month: "short"});
+  const out = [], index = {};
+  for (let i = 0; i < 400 && out.length < n; i++) {
+    const d = new Date(); d.setHours(12); d.setDate(d.getDate() - i);
+    const k = key.format(d);
+    if (!(k in index)) { index[k] = out.length; out.push({label: name.format(d), sec: 0}); }
+  }
+  for (const [k, s] of Object.entries(store.get("minutes", {}))) { const i = index[key.format(dateOf(k))]; if (i !== undefined) out[i].sec += s; }
+  return out.reverse().map(m => ({label: m.label, min: Math.floor(m.sec / 60)}));
+}
+function bars(items) {  // [{label, min, on}]
+  const max = Math.max(1, ...items.map(x => x.min));
+  const sparse = items.length > 7 && items.some(x => x.label.length > 4);  // long month names: every third one, like Apple Health
+  return el("div", {class: "bars"}, items.map(x => el("div", {"aria-label": x.label + ": " + duration(x.min)},
+    x.min ? num(x.min) : "", el("i", {class: x.min ? (x.on ? "on" : "") : "zero", style: "height:" + (x.min ? Math.max(4, Math.round(120 * x.min / max)) : 3) + "px"}),
+    el("span", {}, sparse && (items.length - 1 - items.indexOf(x)) % 3 ? "" : x.label))));
+}
+PAGES.stats = () => {
+  document.body.classList.add("grouped");
+  page("Reading Stats", "Home");
+  const g = goal(), months = monthStats(12);
+  const yearOf = new Intl.DateTimeFormat(LANG === "fa" ? "fa-IR-u-nu-latn" : "en-u-ca-gregory-nu-latn", {year: "numeric"});
+  const thisYear = yearOf.format(new Date());
+  const done = library().filter(b => b.done && yearOf.format(new Date(b.done)) === thisYear).sort((a, b) => b.done - a.done);
+  let week = 0; for (let i = 0; i < 7; i++) week += minutes(i);
+  const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push({label: d.toLocaleDateString(LOCALE, {weekday: "narrow"}), min: minutes(i), on: minutes(i) >= g}); }
+  let best = 0, run = 0, read = 0;
+  for (let d = 0; d < 370; d++) { run = minutes(d) >= g ? run + 1 : 0; best = Math.max(best, run); if (d < 365 && minutes(d) > 0) read++; }
+  const st = streak(), when = new Intl.DateTimeFormat(LOCALE, {dateStyle: "medium"});
+  app.append(el("div", {class: "stat3"},
+      el("div", {class: "card"}, el("small", {}, "This week"), el("b", {}, duration(week))),
+      el("div", {class: "card"}, el("small", {}, "This month"), el("b", {}, duration(months[11].min))),
+      el("div", {class: "card"}, el("small", {}, "Finished this year"), el("b", {}, num(done.length)))),
+    el("div", {class: "sec"}, "Last 7 days"),
+    el("div", {class: "card"}, bars(days), el("p", {class: "sub", style: "margin:10px 0 0"}, t("Darker bars met your goal of {0} minutes.", g))),
+    el("div", {class: "sec"}, "Last 12 months"),
+    el("div", {class: "card"}, bars(months.map((m, i) => ({...m, on: i === 11}))),
+      el("p", {class: "sub", style: "margin:10px 0 0"}, t("{0} in the last 12 months", duration(months.reduce((a, m) => a + m.min, 0))))),
+    el("div", {class: "sec"}, "Streaks"),
+    el("div", {class: "group"},
+      row("target", "orange", "Current streak", null, el("span", {class: "val"}, t(st === 1 ? "{0} day" : "{0} days", st))),
+      row("star", "yellow", "Best streak", null, el("span", {class: "val"}, t(best === 1 ? "{0} day" : "{0} days", best))),
+      row("chart", "blue", "Days you read", "In the last year", el("span", {class: "val"}, num(read)))),
+    el("div", {class: "sec"}, "Finished this year"),
+    done.length ? el("div", {class: "group"}, done.map(b => row("book", "green", b.title, when.format(new Date(b.done)), chev(), () => openBook(b))))
+      : el("p", {class: "sub"}, "Books you finish appear here."));
+};
+
+// ---------------------------------------------------------------- daily reminder: a repeating event in the Calendar app
+// (a web app on iPhone can't send its own notifications reliably, but Calendar can)
+function reminderSheet() {
+  const at = el("input", {type: "time", class: "field", value: store.get("remind_at", "21:00"), "aria-label": "Reminder time"});
+  const close = sheet("Daily reminder",
+    el("p", {class: "sub", style: "margin:0 0 12px"}, "Adds a daily “Time to read” event with an alert to your Calendar. To stop it, delete the event in Calendar."),
+    at,
+    el("button", {class: "btn", style: "width:100%", onclick: () => {
+      const [h, m] = (at.value || "21:00").split(":").map(Number), d = new Date();
+      d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1);
+      const p = n => String(n).padStart(2, "0"), stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI Reader//EN", "BEGIN:VEVENT",
+        "UID:daily-reading-" + Date.now() + "@ai-reader", "DTSTAMP:" + stamp,
+        "DTSTART:" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "T" + p(h) + p(m) + "00",
+        "DURATION:PT" + goal() + "M", "RRULE:FREQ=DAILY", "SUMMARY:" + tr("Time to read 📖"),
+        "DESCRIPTION:" + t("{0} minutes a day", goal()) + " · AI Reader",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", "DESCRIPTION:" + tr("Time to read 📖"), "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n";
+      store.set("remind_at", at.value);
+      const a = el("a", {href: URL.createObjectURL(new Blob([ics], {type: "text/calendar"})), download: "ai-reader-reminder.ics"});
+      document.body.append(a); a.click(); a.remove(); close();
+      toast("Open the file and tap “Add All” to finish.");
+    }}, icon("bell", 22), "Add to Calendar"));
+}
+
+// ---------------------------------------------------------------- shelves: your own collections, like "Want to read"
+const shelves = () => store.get("shelves", [{name: "Want to read", books: []}]);
+function toggleShelf(name, id) {  // true when the book is on the shelf now
+  const all = shelves(); let s = all.find(x => x.name === name), on = true;
+  if (!s) all.push(s = {name, books: []});
+  if (id) { on = !s.books.includes(id); s.books = on ? [...s.books, id] : s.books.filter(x => x !== id); }
+  store.set("shelves", all);
+  return on;
+}
+function shelfMenu(b) {
+  menu("Add to shelf", [...shelves().map(s => [tr(s.name) + (s.books.includes(b.id) ? "  ✓" : ""), () => {
+    toast(t(toggleShelf(s.name, b.id) ? "Added to {0}" : "Removed from {0}", tr(s.name))); show(current, false); }, "shelf"]),
+    ["New shelf…", () => askName("New shelf", "", name => { toggleShelf(name, b.id); toast(t("Added to {0}", name)); show(current, false); }), "plus"]]);
+}
+function askName(title, now, done) {
+  const q = el("input", {class: "field", value: now, placeholder: "Name", dir: "auto", enterkeyhint: "done"});
+  const save = () => {
+    const name = q.value.trim(); if (!name) return;
+    if (name !== now && shelves().some(s => s.name === name)) return toast("There is already a shelf with that name.");
+    close(); done(name);
+  };
+  q.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+  const close = sheet(title, q, el("button", {class: "btn", style: "width:100%", onclick: save}, "Save"));
+  setTimeout(() => q.focus(), 250);
+}
+function shelfActions(name) {
+  menu(tr(name), [
+    ["Rename shelf", () => askName("Rename shelf", tr(name), to => {
+      store.set("shelves", shelves().map(s => s.name === name ? {...s, name: to} : s));
+      if (store.get("lfilter") === "shelf:" + name) store.set("lfilter", "shelf:" + to);
+      show("library", false); }), "pencil"],
+    ["Delete shelf", () => { store.set("shelves", shelves().filter(s => s.name !== name)); store.set("lfilter", "all"); show("library", false); }, "trash", true]]);
+}
+
+// ---------------------------------------------------------------- save a web article as a text book
+const ARTICLE_DROP = "script,style,noscript,svg,nav,header,footer,aside,form,button,iframe,template,figure";
+function articleText(html, url) {  // {title, paragraphs}: the headings, paragraphs, lists and quotes, without menus or ads
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  const clean = s => (s || "").replace(/\s+/g, " ").trim();
+  const title = clean(doc.querySelector('meta[property="og:title"]')?.content) || clean(doc.title) || host;
+  doc.querySelectorAll(ARTICLE_DROP).forEach(e => e.remove());
+  const biggest = sel => [...doc.querySelectorAll(sel)].sort((a, b) => b.textContent.length - a.textContent.length)[0];
+  const region = biggest("article") || biggest("main") || doc.body || doc.documentElement;
+  const BLOCKS = "h1,h2,h3,h4,p,li,blockquote,pre";
+  let ps = [...region.querySelectorAll(BLOCKS)].filter(e => !e.parentElement.closest(BLOCKS) || !region.contains(e.parentElement.closest(BLOCKS)))
+    .map(e => clean(e.textContent)).filter(Boolean);
+  if (ps[0] === title) ps.shift();
+  if (ps.join("").length < 200) {  // few <p> tags: maybe the text is in plain lines instead
+    const lines = region.textContent.split(/\n/).map(clean).filter(p => p.length > 1);
+    if (lines.join("").length > 2 * ps.join("").length) ps = lines;
+  }
+  return {title, host, paragraphs: ps};
+}
+async function fetchPage(url) {
+  const tries = [];
+  if (location.protocol.startsWith("http") && store.get("proxy", true)) tries.push("page?u=" + encodeURIComponent(url));  // serve.py
+  tries.push(url);  // direct: only sites that allow it
+  let last = null;
+  for (const u of tries) {
+    try {
+      const r = await fetch(u, {cache: "no-store"});
+      if (r.status === 404 && u.startsWith("page?")) continue;
+      if (!r.ok) { let why = r.status; try { why = (await r.json()).error || why; } catch (e) {} throw new Error(why); }
+      const bytes = await r.arrayBuffer(), type = r.headers.get("X-Page-Type") || r.headers.get("Content-Type") || "";
+      const head = new TextDecoder("latin1").decode(bytes.slice(0, 4096));
+      const cs = (type.match(/charset=["']?([\w-]+)/i) || head.match(/<meta[^>]+charset=["']?([\w-]+)/i) || [])[1] || "utf-8";
+      let text; try { text = new TextDecoder(cs).decode(bytes); } catch (e) { text = new TextDecoder().decode(bytes); }
+      return {text, plain: type.startsWith("text/plain")};
+    } catch (e) { last = e; }
+  }
+  throw last || new Error("offline");
+}
+function articleSheet() {
+  const url = el("input", {class: "field", type: "url", placeholder: "https://…", dir: "ltr", "aria-label": "Web address", inputmode: "url"});
+  const status = el("p", {class: "sub", style: "margin:0 0 12px"}, "Keeps the text and headings (no ads or menus) as a book in your Library.");
+  const pasted = el("textarea", {class: "field", placeholder: "Or paste the article's text here", dir: "auto"});
+  const btn = el("button", {class: "btn", style: "width:100%"}, icon("download", 22), "Save");
+  const close = sheet("Save a web article", url, status, pasted, btn);
+  const keep = async (title, host, paragraphs, link) => {
+    const file = new File([title + "\n\n" + (link ? link + "\n\n" : "") + paragraphs.join("\n\n") + "\n"], safeName(title) + ".txt", {type: "text/plain"});
+    const id = await addBookFile(file, {title, author: host});
+    close(); toast(t("Saved “{0}”", title));
+    const b = library().find(x => x.id === id); if (b) openBook(b);
+  };
+  btn.addEventListener("click", async () => {
+    const text = pasted.value.trim();
+    if (text) {
+      const lines = text.split(/\r?\n\s*\n/).map(s => s.trim()).filter(Boolean);
+      const title = lines[0].length < 140 ? lines.shift() : tr("Article");
+      return keep(title, "", lines.length ? lines : [title], url.value.trim());
+    }
+    const m = url.value.trim().match(/^https?:\/\/\S+/i);
+    if (!m) { status.textContent = tr("Paste a web address that starts with https://"); return; }
+    btn.disabled = true; status.textContent = tr("Saving…");
+    try {
+      const page = await fetchPage(m[0]);
+      const a = page.plain ? {title: page.text.trim().split("\n")[0].slice(0, 120) || m[0], host: new URL(m[0]).hostname, paragraphs: page.text.split(/\r?\n\s*\n/).map(s => s.trim()).filter(Boolean)}
+        : articleText(page.text, m[0]);
+      if (!a.paragraphs.length) throw new Error(tr("no text found"));
+      await keep(a.title, a.host, a.paragraphs, m[0]);
+    } catch (e) {
+      btn.disabled = false;
+      status.textContent = t("Couldn't fetch it here ({0}). Paste the article's text below, or open AI Reader from the laptop (serve.py), which fetches pages for this device.", e.message);
+      pasted.focus();
+    }
+  });
+}
+
 // ---------------------------------------------------------------- Library
 PAGES.library = () => {
-  nav({title: "Library", right: [navBtn("more", "Sort", sortMenu), navBtn("plus", "Add books", pickFiles)]});
+  nav({title: "Library", right: [navBtn("more", "Sort", sortMenu), navBtn("plus", "Add books", () => menu("Add", [
+    ["Books from Files", pickFiles, "library"], ["Save a web article", articleSheet, "link"]]))]});
   const all = library();
   if (!all.length) {
     app.append(empty("library", "No books yet", "EPUB, PDF and text files from Files, iCloud or a USB stick.",
@@ -1243,17 +1580,21 @@ PAGES.library = () => {
     return;
   }
   const q = el("input", {type: "search", placeholder: "Search your library", "aria-label": "Search your library", enterkeyhint: "search"});
+  const sh = shelves(), onShelf = k => (sh.find(s => "shelf:" + s.name === k) || {books: []}).books;
   let filter = store.get("lfilter", "all");
+  if (filter.startsWith("shelf:") && !sh.some(s => "shelf:" + s.name === filter)) filter = "all";
   const kinds = [["all", "All"], ["epub", "Books"], ["pdf", "PDFs"], ["txt", "Text"], ["done", "Finished"]]
     .filter(([k]) => k === "all" || all.some(b => k === "done" ? progress(b) >= 0.995 : b.type === k));
-  const filters = el("div", {class: "filters"}, kinds.map(([k, label]) => el("button", {class: k === filter ? "on" : "", onclick: e => {
-    filter = k; store.set("lfilter", k); [...filters.children].forEach(b => b.classList.toggle("on", b === e.currentTarget)); draw(); }}, label)));
+  const shelfKinds = sh.filter(s => all.some(b => s.books.includes(b.id))).map(s => ["shelf:" + s.name, tr(s.name)]);
+  const filters = el("div", {class: "filters"}, [...kinds, ...shelfKinds].map(([k, label]) => el("button", {class: k === filter ? "on" : "", dir: "auto",
+    oncontextmenu: k.startsWith("shelf:") ? e => { e.preventDefault(); shelfActions(k.slice(6)); } : null, onclick: e => {
+      filter = k; store.set("lfilter", k); [...filters.children].forEach(b => b.classList.toggle("on", b === e.currentTarget)); draw(); }}, label)));
   const shelf = el("div", {class: "shelf"});
-  app.append(el("label", {class: "search"}, icon("search", 18), q), kinds.length > 2 ? filters : null, shelf);
+  app.append(el("label", {class: "search"}, icon("search", 18), q), kinds.length > 2 || shelfKinds.length ? filters : null, shelf);
   const draw = () => {
     shelf.innerHTML = "";
     const words = q.value.trim().toLowerCase(), sort = store.get("sort", "recent");
-    let list = all.filter(b => (filter === "all" || (filter === "done" ? progress(b) >= 0.995 : b.type === filter))
+    let list = all.filter(b => (filter === "all" || (filter === "done" ? progress(b) >= 0.995 : filter.startsWith("shelf:") ? onShelf(filter).includes(b.id) : b.type === filter))
       && (!words || (b.title + " " + (b.author || "")).toLowerCase().includes(words)));
     list = sort === "title" ? list.sort((a, b) => a.title.localeCompare(b.title)) : sort === "progress" ? list.sort((a, b) => progress(b) - progress(a))
       : list.sort((a, b) => (b.opened || 0) - (a.opened || 0));
@@ -1280,6 +1621,7 @@ function bookMenu(b) {
       if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {});
       else { const a = el("a", {href: URL.createObjectURL(file), download: file.name}); document.body.append(a); a.click(); a.remove(); } }, "share"],
     progress(b) < 0.995 && b.total ? ["Mark as finished", () => { saveBook({...b, pos: b.total - 1, scroll: 1000}); show(current, false); }, "target"] : null,
+    ["Add to shelf…", () => shelfMenu(b), "shelf"],
     ["Remove from Library", () => { if (!confirm(t("Remove “{0}”?", b.title))) return;
       store.set("library", library().filter(x => x.id !== b.id)); delFile(b.id); delFile("cover:" + b.id); show(current, false); }, "trash", true],
   ]);
@@ -1299,7 +1641,7 @@ const THEMES = {
 };
 const rOpts = () => ({theme: store.get("rtheme", store.get("night", false) ? "night" : "original"), match: store.get("rmatch", true),
   fs: store.get("fs", 1), bold: store.get("rbold", false), vazir: store.get("vazir", true), font: store.get("rfont", "serif"),
-  lh: store.get("rlh", 1.65), just: store.get("rjust", false)});
+  lh: store.get("rlh", 1.65), just: store.get("rjust", false), pages: store.get("rpages", false)});
 function readerLook(bookEl) {
   const o = rOpts(), chosen = THEMES[o.theme] || THEMES.original;
   const t = o.match && darkNow() && !chosen.dark ? THEMES.night : chosen;
@@ -1310,6 +1652,7 @@ function readerLook(bookEl) {
     bookEl.classList.toggle("bold", o.bold || !!t.bold); bookEl.classList.toggle("vazir", o.vazir);
     bookEl.classList.toggle("sans", o.font === "sans"); bookEl.classList.toggle("justify", o.just);
   }
+  document.documentElement.classList.toggle("pages", !!bookEl && o.pages);
   themeColor();
 }
 function themesSheet(apply, pdf) {
@@ -1329,6 +1672,7 @@ function themesSheet(apply, pdf) {
       row(null, null, "Match device", "Night theme when the iPhone is dark", toggle(o.match, v => set("rmatch", v))),
       pdf ? null : row(null, null, "Bold text", null, toggle(o.bold, v => set("rbold", v))),
       pdf ? null : row(null, null, "Justify text", null, toggle(o.just, v => set("rjust", v))),
+      pdf ? null : row(null, null, "Turn pages like a book", "No scrolling: tap or swipe the sides", toggle(o.pages, v => set("rpages", v))),
       pdf ? null : row(null, null, "Persian font: Vazirmatn", null, toggle(o.vazir, v => set("vazir", v)))));
     if (pdf) return;
     body.append(el("div", {class: "h"}, "Font"), seg([["serif", "Georgia"], ["sans", "San Francisco"]], o.font, v => set("rfont", v)),
@@ -1414,6 +1758,12 @@ PAGES.read = async ({id}) => {
   part = Math.min(part, total - 1);
 
   countReadingTime();
+  cleanup.push(() => document.documentElement.classList.remove("pages"));
+  recapOffer(b, (days, pct) => {
+    const txt = bookEl.innerText || "", k = Math.round(txt.length * where() / 1000);
+    askAI(recapQuestion(title, days, pct, total > 1 ? "part " + (part + 1) + " of " + total : "")
+      + "\n\nThis is the text where I stopped:\n---\n" + txt.slice(Math.max(0, k - 6000), k + 500));
+  });
 
   const where = () => Math.round(1000 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
   const chapter = () => { const t = epub && epub.toc.filter(t => t.part <= part).pop(); return t ? t.label : tr("Part {0} of {1}").replace("{0}", num(part + 1)).replace("{1}", num(total)); };
@@ -1436,9 +1786,64 @@ PAGES.read = async ({id}) => {
     requestAnimationFrame(() => { window.scrollTo(0, scrollTo ? scrollTo * (document.documentElement.scrollHeight - innerHeight) / 1000 : 0); tell(); });
     save();
   }
-  function go(p) {
-    if (p < 0 || p >= total) return toast(p < 0 ? "This is the beginning" : "The end 🎉");
-    part = p; ch.show(); render(0);
+  function go(p, at = 0) {
+    if (p < 0 || p >= total) { toast(p < 0 ? "This is the beginning" : "The end 🎉"); return Promise.resolve(); }
+    part = p; ch.show(); return render(at);
+  }
+  // page-turn mode: one screen on or back, then the next part
+  const pagesOn = () => document.documentElement.classList.contains("pages");
+  function turn(dir) {
+    const y = scrollY, end = document.documentElement.scrollHeight - innerHeight;
+    if (dir > 0 && y >= end - 4) return go(part + 1);
+    if (dir < 0 && y <= 4) return part > 0 ? go(part - 1, 1000) : toast("This is the beginning");
+    window.scrollTo(0, Math.max(0, Math.min(end, y + dir * (innerHeight - 150))));
+    const rtl = bookEl.dir === "rtl";
+    if (bookEl.animate) bookEl.animate([{opacity: 0.35, transform: "translateX(" + ((rtl ? dir : -dir) * 24) + "px)"}, {opacity: 1, transform: "none"}],
+      {duration: 180, easing: "ease-out"});
+  }
+  let touch = null;
+  bookEl.addEventListener("touchstart", e => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive: true});
+  bookEl.addEventListener("touchend", e => {
+    if (!touch || !pagesOn() || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+    touch = null;
+    const s = getSelection(); if (s && !s.isCollapsed) return;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn((dx < 0) !== (bookEl.dir === "rtl") ? 1 : -1);
+  }, {passive: true});
+  const onKey = e => { if (!pagesOn() || document.querySelector(".modal")) return;
+    const keys = {PageDown: 1, " ": 1, PageUp: -1, ArrowRight: bookEl.dir === "rtl" ? -1 : 1, ArrowLeft: bookEl.dir === "rtl" ? 1 : -1};
+    if (keys[e.key]) { e.preventDefault(); turn(keys[e.key]); } };
+  document.addEventListener("keydown", onKey);
+  cleanup.push(() => document.removeEventListener("keydown", onKey));
+
+  // Search: every part's text, then the chosen match is marked and shown
+  async function partText(i) {
+    if (!epub) return parts[i].join("\n");
+    const d = new DOMParser().parseFromString(await epub.zip.text(epub.chapters[i]), "text/html");
+    return (d.body || d.documentElement).textContent;
+  }
+  async function findWords(words) {
+    const hits = [];
+    for (let i = 0; i < total && hits.length < 200; i++) matches(await partText(i).catch(() => ""), words, i, hits);
+    return hits;
+  }
+  async function showFound(h, words) {
+    if (h.part !== part) await go(h.part);
+    const nodes = [], walk = document.createTreeWalker(bookEl, NodeFilter.SHOW_TEXT);
+    let all = "";
+    while (walk.nextNode()) { nodes.push([walk.currentNode, all.length]); all += walk.currentNode.nodeValue; }
+    const low = all.toLowerCase(), w = words.toLowerCase();
+    let at = low.indexOf(w);
+    for (let k = 0; k < h.k && at >= 0; k++) at = low.indexOf(w, at + w.length);
+    if (at < 0) return;
+    let first = null;
+    for (const [n, start] of nodes) {
+      const a = Math.max(at, start), e = Math.min(at + w.length, start + n.nodeValue.length);
+      if (a >= e) continue;
+      const r = document.createRange(); r.setStart(n, a - start); r.setEnd(n, e - start);
+      const m = el("mark", {class: "find"}); r.surroundContents(m); first = first || m;
+    }
+    if (first) first.scrollIntoView({block: "center"});
   }
   cleanup.push(() => { if (revoke) revoke(); });
 
@@ -1464,6 +1869,7 @@ PAGES.read = async ({id}) => {
     const s = getSelection(); if (s && !s.isCollapsed) return;
     const m = e.target.closest("mark[data-t]");
     if (m) return markMenu(+m.dataset.t);
+    if (pagesOn()) { const x = e.clientX / innerWidth; if (x < 0.28 || x > 0.72) return turn((x > 0.72) !== (bookEl.dir === "rtl") ? 1 : -1); }
     ch.toggle();
   });
   function markMenu(time) {
@@ -1518,9 +1924,19 @@ PAGES.read = async ({id}) => {
   window.addEventListener("scroll", place, {passive: true});
   cleanup.push(() => { document.removeEventListener("selectionchange", onSel); window.removeEventListener("scroll", place); hidePop(); });
 
+  // Contents: search, bookmarks, then the chapters
   function contents() {
-    const items = epub && epub.toc.length ? epub.toc.map(t => [t.label, () => go(t.part), t.part === part ? "book" : null])
-      : Array.from({length: total}, (_, i) => [t("Part {0}", i + 1), () => go(i), i === part ? "book" : null]);
+    const pos = where(), marks = bookmarksOf(id), here = marks.find(m => m.part === part && Math.abs(m.pos - pos) < 25);
+    const first = [...bookEl.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,blockquote,div")]
+      .find(e => !e.querySelector("p,div,li") && e.getBoundingClientRect().bottom > 70 && e.textContent.trim());
+    const items = [["Search in this book", () => searchSheet(findWords, showFound, h => total > 1 ? t("Part {0}", h.part + 1) : ""), "search"],
+      here ? ["Remove this bookmark", () => { removeBookmark(here.time); toast("Bookmark removed"); }, "trash", true]
+        : ["Bookmark this page", () => { addBookmark({book: id, title, part, pos, text: first ? first.textContent.trim().slice(0, 140) : ""}); toast("Bookmarked"); }, "bookmark"]];
+    marks.forEach(m => items.push([(total > 1 ? t("Part {0}", m.part + 1) + " · " : "") + t("{0}%", Math.round(m.pos / 10))
+      + (m.text ? "  ·  " + (m.text.length > 70 ? m.text.slice(0, 70) + "…" : m.text) : ""),
+      () => m.part === part ? window.scrollTo(0, m.pos * (document.documentElement.scrollHeight - innerHeight) / 1000) : go(m.part, m.pos), "bookmark"]));
+    (epub && epub.toc.length ? epub.toc.map(x => [x.label, () => go(x.part), x.part === part ? "book" : null])
+      : total > 1 ? Array.from({length: total}, (_, i) => [t("Part {0}", i + 1), () => go(i), i === part ? "book" : null]) : []).forEach(x => items.push(x));
     menu("Contents", items);
   }
   function helper(ai = mainAI(), sel = (getSelection() || "").toString().trim()) {
@@ -1583,7 +1999,7 @@ PAGES.pdf = async ({id}) => {
   const pagesEl = el("div", {class: "pdfpages"}), wrap = el("div", {class: "pdfwrap"}, pagesEl);
   const status = el("p", {class: "opening"}, "Opening…");
   const sayBtn = navBtn("speaker", "Read aloud", () => listen());
-  const ch = readerChrome(b.title, [navBtn("zoomout", "Smaller", () => zoomBy(-0.25)), navBtn("zoomin", "Bigger", () => zoomBy(0.25)),
+  const ch = readerChrome(b.title, [navBtn("list", "Contents", () => contents()), navBtn("zoomout", "Smaller", () => zoomBy(-0.25)), navBtn("zoomin", "Bigger", () => zoomBy(0.25)),
     navBtn("moon", "Themes", () => themesSheet(() => readerLook(), true)), sayBtn, navBtn("sparkles", "AI helper", () => helper())],
   () => goTo(current - 1), () => goTo(current + 1));
   readerLook();
@@ -1604,6 +2020,7 @@ PAGES.pdf = async ({id}) => {
   cleanup.push(() => doc.destroy());
   status.remove();
   countReadingTime();
+  recapOffer(b, (days, pct) => askAI(recapQuestion(b.title, days, pct, "page " + (current + 1) + " of " + total)));
   total = doc.numPages;
   current = Math.min(b.pos || 0, total - 1);
   let zoom = store.get("pdfzoom", 1);
@@ -1717,6 +2134,21 @@ PAGES.pdf = async ({id}) => {
     listening = true; sayBtn.classList.add("on"); sayPage(); toast("Reading this page aloud. Tap the speaker again to stop.");
   }
   cleanup.push(stopListening);
+
+  // Contents: search the pages' text, bookmarks
+  function contents() {
+    const marks = bookmarksOf(id), here = marks.find(m => m.part === current);
+    const items = [["Search in this book", () => searchSheet(async words => {
+        const hits = [];
+        for (let i = 0; i < total && hits.length < 200; i++) matches(await pageText(i).catch(() => ""), words, i, hits);
+        return hits;
+      }, h => goTo(h.part), h => t("Page {0}", h.part + 1)), "search"],
+      here ? ["Remove this bookmark", () => { removeBookmark(here.time); toast("Bookmark removed"); }, "trash", true]
+        : ["Bookmark this page", () => { addBookmark({book: id, title: b.title, part: current, pos: 0, text: ""}); toast("Bookmarked"); }, "bookmark"]];
+    marks.forEach(m => items.push([t("Page {0}", m.part + 1), () => goTo(m.part), "bookmark"]));
+    items.push(["Go to page", () => ch.mid.click(), "page"]);
+    menu("Contents", items);
+  }
 
   refresh();
   if (current > 0) requestAnimationFrame(() => goTo(current));
@@ -1963,6 +2395,8 @@ PAGES.settings = () => {
     el("div", {class: "h"}, "Reading"),
     el("div", {class: "group"},
       row("target", "orange", "Daily goal", null, el("span", {class: "val"}, t("{0} min", goal())), chooseGoal),
+      row("bell", "red", "Daily reminder", "Adds a daily event with an alert to Calendar", chev(), reminderSheet),
+      row("chart", "blue", "Reading stats", "Minutes per week and month, books finished", chev(), () => show("stats")),
       row("speaker", "blue", "Read-aloud speed", null, el("span", {class: "val"}, num(RATES[store.get("tts_rate", 1)]) + "×"),
         () => menu("Read-aloud speed", RATES.map((r, i) => [num(r) + "×", () => { store.set("tts_rate", i); re(); }, i === store.get("tts_rate", 1) ? "speaker" : null])))),
     el("div", {class: "h"}, "AI"),
@@ -1984,7 +2418,7 @@ PAGES.settings = () => {
       el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader/blob/main/PRIVACY.md", target: "_blank", rel: "noopener"},
         chip("target", "purple"), el("div", {class: "grow"}, "Privacy", el("small", {}, "No accounts, no ads, no tracking")), chev())));
 };
-const BACKUP_KEYS = ["highlights", "words", "notes", "minutes", "goal"];
+const BACKUP_KEYS = ["highlights", "words", "notes", "bookmarks", "minutes", "goal"];
 function backup() {
   const data = {app: "ai-reader", v: 1}; BACKUP_KEYS.forEach(k => data[k] = store.get(k, null));
   const a = el("a", {href: URL.createObjectURL(new Blob([JSON.stringify(data)], {type: "application/json"})), download: "ai-reader-backup.json"});
@@ -1997,7 +2431,7 @@ function restore() {
       const data = JSON.parse(await input.files[0].text());
       if (data.app !== "ai-reader") throw new Error(tr("not an AI Reader backup"));
       // adds what isn't here yet (same rules as the Android app's Backup.java), so nothing is lost
-      const ids = {highlights: h => h.time + "\n" + h.text, words: w => String(w.word).toLowerCase(), notes: n => n.id + "\n" + n.text};
+      const ids = {highlights: h => h.time + "\n" + h.text, words: w => String(w.word).toLowerCase(), notes: n => n.id + "\n" + n.text, bookmarks: b => b.time + "\n" + b.text};
       let added = 0;
       Object.entries(ids).forEach(([k, id]) => {
         if (!Array.isArray(data[k])) return;

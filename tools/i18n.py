@@ -30,8 +30,12 @@ _JS_RUN = re.compile(r'(?:' + _JS_LIT + r')(?:\s*\+\s*(?:' + _JS_LIT + r'))*')
 
 def _unescape(lit):
     body = lit[1:-1]
-    return json.loads('"' + body.replace("\\'", "'").replace('"', '\\"').replace('\\\\"', '\\"') + '"') \
-        if '\\' in body else body
+    if '\\' not in body:
+        return body
+    try:
+        return json.loads('"' + body.replace("\\'", "'").replace('"', '\\"').replace('\\\\"', '\\"') + '"')
+    except ValueError:  # not a string at all: a piece of a regular expression such as /charset=["']?([\w-]+)/
+        return body
 
 
 def _join(run, lit_re):
@@ -42,15 +46,18 @@ def _join(run, lit_re):
 # the AI answers in Persian when asked), names, and code the extractor can't tell apart.
 KEEP = re.compile(r"%s|^\n|^[\"(*/ ]|^(Explain|From|What does|Quiz me on these|This is my Fal)\b|[«“]$"
                   r"|^M\d|\w\(|:\S|^%|,$|[a-z]\?$|^» |^[a-z][a-z0-9,\[\]=/+.-]*$|^[a-z]{2}-[A-Z]{2}$|Exception$|^[A-Z][a-z]+[A-Z]\w+$|^(Aa\n?|PDF|Claude|ChatGPT|Gemini|Georgia|San Francisco"
-                  r"|AIReader(:audiobook)?|IR|FP|UTF-8|User-Agent|EEEEE|d MMM yyyy|yyyy-MM-dd)$")
+                  r"|AIReader(:audiobook)?|IR|FP|UTF-8|User-Agent|EEEEE|d MMM yyyy|yyyy-MM-dd)$"
+                  # the recap question to the AI; HTTP headers, calendar-file fields and other code
+                  r"|^(\. Without any spoilers|” after )|^@|^(android\.permission|io\.github)\.|^fa-IR-u-nu-latn$"
+                  r"|^Mozilla/|^(Accept|Location|MMM|Content-Type|X-Page-Type|DESCRIPTION:|DTSTAMP:|DTSTART:|SUMMARY:|px\))$")
 
 
 def looks_like_text(s):
     """Interface text, not code, CSS, a URL, a file name or an id."""
     if not re.search(r"[A-Za-z]{2}", s) or len(s) < 2 or s.startswith("#"):
         return False
-    if re.search(r"[{};=<>\\|]|https?:|\.(js|json|html|epub|pdf|txt|md|apk|jpg|png|ttf|xml)\b|\$\{|^[\s.,:]*[a-z]+[A-Z(]", s):
-        return re.search(r"\{\d\}", s) is not None and not re.search(r"[;=<>\\]", s)
+    if re.search(r"[{}=<>\\|]|;(?!\s)|https?:|\.(js|json|html|epub|pdf|txt|md|apk|jpg|png|ttf|xml)\b|\$\{|^[\s.,:]*[a-z]+[A-Z(]", s):
+        return re.search(r"\{\d\}", s) is not None and not re.search(r"[=<>\\]|;(?!\s)", s)
     if re.fullmatch(r"[a-z0-9_\-.:/ ]+", s):  # ids, keys, mime types, selectors
         return False
     return True

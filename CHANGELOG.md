@@ -3,6 +3,18 @@
 Each numbered version is a release on GitHub. The Android app's updater (Settings › App update)
 shows the newest section to people.
 
+## 1.2.0
+
+- 🔖 Bookmarks: mark a page, see all of a book's bookmarks, jump back in one tap.
+- 🔍 Search inside a book (EPUB and text; PDF too on iPhone).
+- 📄 Page-turn mode: no scrolling, tap or swipe the sides like a real book (Aa › Turn pages like a book).
+- ✨ "Previously in this book": after a few days away, one tap asks your AI for a short recap, with no spoilers.
+- 📊 Reading Stats: minutes per day and month, streaks, and the books you finished this year (tap Reading Goals on Home).
+- 🔔 Daily reminder at the time you choose, skipped when you've already met your goal.
+  On iPhone it is a daily event in the Calendar app.
+- 📚 Shelves: your own collections, like "Want to read" (book menu › Add to shelf…).
+- 🔗 Save a web article as a book: paste a link (or Share › AI Reader on Android); only the text is kept.
+
 ## 1.1.0
 
 - Persian interface: Settings › Language › فارسی. Everything right-to-left, Persian digits,

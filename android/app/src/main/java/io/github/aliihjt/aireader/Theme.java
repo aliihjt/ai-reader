@@ -384,7 +384,8 @@ final class Theme {
     LinearLayout group(View... rows) {
         LinearLayout c = card();
         for (int i = 0; i < rows.length; i++) {
-            if (i > 0) {
+            if (rows[i] == null) continue;  // a row that doesn't apply here
+            if (c.getChildCount() > 0) {
                 View line = new View(ctx);
                 line.setBackgroundColor(separator);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

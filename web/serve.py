@@ -9,18 +9,25 @@ Then open the address it prints on the phone, and in Safari: Share > Add to Home
 Besides the app's own files it has one helper, /net, that fetches free books
 (Project Gutenberg) and Persian poetry (Ganjoor) for the phone: Safari is not
 allowed to download them from those sites itself. Only those sites, only
-HTTPS, at most 60 MB. Nothing else is shared, and nothing is changed on the
-laptop: if the firewall blocks the phone, the command to allow it is printed.
+HTTPS, at most 60 MB. A second helper, /page, fetches one web article for
+"Save a web article": public sites only (never the laptop, the router or other
+devices at home), web pages only, at most 5 MB, handed to the app as a download
+so it never runs as part of the app. Nothing else is shared, and nothing is
+changed on the laptop: if the firewall blocks the phone, the command to allow it
+is printed.
 """
 import argparse
+import http.client
+import ipaddress
 import json
 import os
 import socket
+import ssl
 import sys
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 PORT = 8790
@@ -37,6 +44,8 @@ FILES = {"/": "index.html", "/index.html": "index.html", "/sw.js": "sw.js",
          "/fonts/Vazirmatn-Bold.ttf": "fonts/Vazirmatn-Bold.ttf"}
 NET_HOSTS = {"gutendex.com", "www.gutenberg.org", "gutenberg.org", "api.ganjoor.net"}
 NET_MAX = 60 * 1024 * 1024
+PAGE_MAX = 5 * 1024 * 1024
+PAGE_TYPES = {"text/html", "application/xhtml+xml", "text/plain"}
 
 
 def allowed(url):
@@ -85,6 +94,92 @@ def fetch(url):
     return 200, ctype, data
 
 
+def public_address(host, port):
+    """An address for host when every address it has is on the public internet, else None."""
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        ips = [ipaddress.ip_address(i[4][0].split("%")[0]) for i in infos]
+    except (OSError, UnicodeError, ValueError):
+        return None
+    ips = [ip.ipv4_mapped if ip.version == 6 and ip.ipv4_mapped else ip for ip in ips]
+    if not ips or not all(ip.is_global and not ip.is_multicast for ip in ips):
+        return None
+    return str(ips[0])
+
+
+def page_target(url):
+    """(scheme, host, port, path, address) for a web article /page may fetch, or None."""
+    try:
+        u = urlsplit(url)
+        port = u.port
+    except ValueError:
+        return None
+    if u.scheme not in ("http", "https") or not u.hostname or u.username or u.password:
+        return None
+    default = 443 if u.scheme == "https" else 80
+    if port not in (None, default):
+        return None
+    ip = public_address(u.hostname, default)
+    if not ip:
+        return None
+    return u.scheme, u.hostname, default, (u.path or "/") + ("?" + u.query if u.query else ""), ip
+
+
+class _PinnedHTTP(http.client.HTTPConnection):
+    """Connects to the address that was checked, not to whatever the name resolves to a moment later."""
+
+    def __init__(self, host, port, ip):
+        super().__init__(host, port, timeout=30)
+        self.ip = ip
+
+    def connect(self):
+        self.sock = socket.create_connection((self.ip, self.port), self.timeout)
+
+
+class _PinnedHTTPS(http.client.HTTPSConnection):
+    def __init__(self, host, port, ip):
+        super().__init__(host, port, timeout=30, context=ssl.create_default_context())
+        self.ip = ip
+
+    def connect(self):
+        sock = socket.create_connection((self.ip, self.port), self.timeout)
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+
+
+def fetch_page(url):
+    """(status, content type, body) for the web app's /page helper (Save a web article)."""
+    def error(status, why):
+        return status, "application/json", json.dumps({"error": why[:200]}).encode()
+
+    for _ in range(6):  # the page, or up to 5 redirects, each one checked again
+        target = page_target(url)
+        if not target:
+            return error(403, "not allowed")
+        scheme, host, port, path, ip = target
+        con = (_PinnedHTTPS if scheme == "https" else _PinnedHTTP)(host, port, ip)
+        try:
+            con.request("GET", path, headers={"User-Agent": "Mozilla/5.0 AIReader",
+                                              "Accept": "text/html,application/xhtml+xml,text/plain"})
+            r = con.getresponse()
+            if r.status in (301, 302, 303, 307, 308) and r.getheader("Location"):
+                url = urljoin(url, r.getheader("Location"))
+                continue
+            if r.status >= 400:
+                return error(502, f"{r.status} {r.reason}")
+            ctype = r.getheader("Content-Type") or "text/html"
+            if ctype.split(";")[0].strip().lower() not in PAGE_TYPES:
+                return error(415, "not a web page")
+            data = r.read(PAGE_MAX + 1)
+        except (OSError, http.client.HTTPException, ValueError) as err:
+            return error(502, str(err))
+        finally:
+            con.close()
+        if len(data) > PAGE_MAX:
+            return error(413, "too big")
+        return 200, ctype, data
+    return error(502, "too many redirects")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "AIReader"
 
@@ -93,6 +188,13 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/net":
             status, ctype, data = fetch((parse_qs(url.query).get("u") or [""])[0])
             return self.reply(status, ctype, data, "no-store")
+        if url.path == "/page":
+            status, ctype, data = fetch_page((parse_qs(url.query).get("u") or [""])[0])
+            if status != 200:
+                return self.reply(status, ctype, data)
+            # handed over as a download: the page's own HTML never runs as part of the app
+            return self.reply(200, "application/octet-stream", data, "no-store",
+                              {"X-Page-Type": ctype, "Content-Disposition": "attachment"})
         name = FILES.get(url.path) or pdfjs_file(url.path)
         if not name:
             return self.reply(404, "text/plain", b"not found")
@@ -103,8 +205,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(404, "text/plain", b"missing")
         return self.reply(200, TYPES.get(os.path.splitext(name)[1], "application/octet-stream"), data, "no-cache")
 
-    def reply(self, status, ctype, data, cache="no-store"):
+    def reply(self, status, ctype, data, cache="no-store", extra=None):
         self.send_response(status)
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", cache)

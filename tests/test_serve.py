@@ -27,6 +27,26 @@ class Allowed(unittest.TestCase):
         self.assertIn(b"not allowed", body)
 
 
+class Articles(unittest.TestCase):
+    """/page (Save a web article) reaches public sites only: never the laptop or the home network."""
+
+    def test_private_and_odd_addresses_are_refused(self):
+        for url in ("http://127.0.0.1/", "http://localhost/admin", "http://192.168.1.1/", "http://10.0.0.8/",
+                    "http://172.16.0.1/", "http://169.254.169.254/latest/meta-data", "http://[::1]/",
+                    "http://[::ffff:127.0.0.1]/", "http://0.0.0.0/", "http://100.64.0.1/", "ftp://1.1.1.1/",
+                    "file:///etc/passwd", "https://1.1.1.1:8443/", "http://user:pw@1.1.1.1/", "", "not a url"):
+            self.assertIsNone(serve.page_target(url), url)
+
+    def test_public_address(self):
+        self.assertEqual(serve.page_target("https://1.1.1.1/a/b?x=1"), ("https", "1.1.1.1", 443, "/a/b?x=1", "1.1.1.1"))
+        self.assertEqual(serve.page_target("http://8.8.8.8")[3], "/")
+
+    def test_fetch_page_refuses(self):
+        status, _, body = serve.fetch_page("http://127.0.0.1:8790/")
+        self.assertEqual(status, 403)
+        self.assertIn(b"not allowed", body)
+
+
 class Server(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -72,6 +92,10 @@ class Server(unittest.TestCase):
     def test_net_refuses_other_sites(self):
         self.assertEqual(self.get("/net?u=https%3A%2F%2Fexample.com%2F")[0], 403)
         self.assertEqual(self.get("/net")[0], 403)
+
+    def test_page_refuses_the_laptop(self):
+        self.assertEqual(self.get("/page?u=http%3A%2F%2F127.0.0.1%2F")[0], 403)
+        self.assertEqual(self.get("/page")[0], 403)
 
 
 if __name__ == "__main__":

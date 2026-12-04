@@ -34,7 +34,7 @@ public class BooksActivity extends Page {
     static final class Book {
         final String uri, title, type, author;
         final int position, total, scroll;
-        final long opened;
+        final long opened, done;  // done: when it was finished (0 = not yet)
 
         Book(JSONObject o) {
             uri = o.optString("uri");
@@ -45,6 +45,7 @@ public class BooksActivity extends Page {
             total = o.optInt("total", 0);
             scroll = o.optInt("scroll", 0);
             opened = o.optLong("opened", 0);
+            done = o.optLong("done", 0);
         }
 
         /** 0..1 through the whole book. */
@@ -128,7 +129,7 @@ public class BooksActivity extends Page {
             page.addView(scroll, th.fullWidth(0));
         }
         HomeCards hc = new HomeCards(this, th, this::redraw);
-        page.addView(heading("Reading Goals", null));
+        page.addView(heading("Reading Goals", () -> startActivity(new Intent(this, StatsActivity.class))));
         page.addView(hc.todayCard(), th.fullWidth(0));
         page.addView(heading("More to Explore", null));
         page.addView(hc.tiles(), th.fullWidth(0));
@@ -229,8 +230,137 @@ public class BooksActivity extends Page {
                 redraw();
             }));
         }
+        items.add(new Sheet.Item("Add to shelf…", "shelf", () -> shelfMenu(b)));
         items.add(new Sheet.Item("Remove from Library", "trash", true, () -> remove(b)));
         Sheet.menu(this, b.title, items);
+    }
+
+    // ---- shelves: your own collections, like "Want to read" ----
+
+    private static final String SHELVES = "shelves";
+
+    /** [{"name": "Want to read", "books": [uri, …]}, …] in the order they were made. */
+    static JSONArray shelves(Context c) {
+        try {
+            return new JSONArray(prefs(c).getString(SHELVES, "[{\"name\":\"Want to read\",\"books\":[]}]"));
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
+    private static void saveShelves(Context c, JSONArray all) {
+        prefs(c).edit().putString(SHELVES, all.toString()).apply();
+    }
+
+    static List<String> shelfNames(Context c) {
+        List<String> out = new ArrayList<>();
+        JSONArray all = shelves(c);
+        for (int i = 0; i < all.length(); i++) out.add(all.optJSONObject(i).optString("name"));
+        return out;
+    }
+
+    /** The books (uris) on a shelf, or null when there is no such shelf. */
+    static List<String> shelf(Context c, String name) {
+        JSONArray all = shelves(c);
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (!o.optString("name").equals(name)) continue;
+            List<String> out = new ArrayList<>();
+            JSONArray b = o.optJSONArray("books");
+            for (int j = 0; b != null && j < b.length(); j++) out.add(b.optString(j));
+            return out;
+        }
+        return null;
+    }
+
+    /** Puts a book on a shelf, or takes it off; makes the shelf if needed. True when it is on the shelf now. */
+    static boolean toggleShelf(Context c, String name, String uri) {
+        JSONArray all = shelves(c);
+        try {
+            for (int i = 0; i < all.length(); i++) {
+                JSONObject o = all.getJSONObject(i);
+                if (!o.optString("name").equals(name)) continue;
+                JSONArray b = o.optJSONArray("books");
+                if (b == null) o.put("books", b = new JSONArray());
+                for (int j = 0; j < b.length(); j++) {
+                    if (b.optString(j).equals(uri)) {
+                        b.remove(j);
+                        saveShelves(c, all);
+                        return false;
+                    }
+                }
+                b.put(uri);
+                saveShelves(c, all);
+                return true;
+            }
+            if (uri == null) all.put(new JSONObject().put("name", name).put("books", new JSONArray()));
+            else all.put(new JSONObject().put("name", name).put("books", new JSONArray().put(uri)));
+        } catch (JSONException ignored) {
+        }
+        saveShelves(c, all);
+        return uri != null;
+    }
+
+    /** Renames a shelf (to == null deletes it). */
+    static void changeShelf(Context c, String name, String to) {
+        JSONArray all = shelves(c), out = new JSONArray();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (!o.optString("name").equals(name)) out.put(o);
+            else if (to != null) {
+                try {
+                    out.put(o.put("name", to));
+                } catch (JSONException ignored) {
+                }
+            }
+        }
+        saveShelves(c, out);
+    }
+
+    private void shelfMenu(Book b) {
+        List<Sheet.Item> items = new ArrayList<>();
+        for (String name : shelfNames(this)) {
+            List<String> on = shelf(this, name);
+            boolean has = on != null && on.contains(b.uri);
+            items.add(new Sheet.Item(L.tr(name) + (has ? "  ✓" : ""), "shelf", () -> {
+                boolean now = toggleShelf(this, name, b.uri);
+                L.toast(this, L.t(now ? "Added to {0}" : "Removed from {0}", L.tr(name)), android.widget.Toast.LENGTH_SHORT).show();
+                redraw();
+            }));
+        }
+        items.add(new Sheet.Item("New shelf…", "plus", () -> askName("New shelf", "", name -> {
+            toggleShelf(this, name, b.uri);
+            L.toast(this, L.t("Added to {0}", name), android.widget.Toast.LENGTH_SHORT).show();
+            redraw();
+        })));
+        Sheet.menu(this, "Add to shelf", items);
+    }
+
+    /** A sheet asking for a short name (a new shelf, a new name for one). */
+    protected void askName(String title, String now, java.util.function.Consumer<String> done) {
+        Sheet s = Sheet.titled(this, title);
+        android.widget.EditText q = new android.widget.EditText(this);
+        q.setHint(L.tr("Name"));
+        q.setText(now);
+        q.setSingleLine(true);
+        q.setTextColor(th.text);
+        q.setHintTextColor(th.secondary);
+        q.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        q.setBackground(th.surface(th.mono ? th.card : th.dark ? 0xFF2C2C2E : 0xFFFFFFFF, th.dp(10)));
+        q.setPadding(th.dp(12), th.dp(10), th.dp(12), th.dp(10));
+        s.add(q, 0);
+        s.add(th.primaryButton("Save", v -> {
+            String name = q.getText().toString().trim();
+            if (name.isEmpty()) return;
+            if (!name.equals(now) && shelf(this, name) != null) {
+                L.toast(this, "There is already a shelf with that name.", android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            s.dismiss();
+            done.accept(name);
+        }), 14);
+        s.show();
+        q.requestFocus();
     }
 
     // ---- library ----
@@ -265,6 +395,7 @@ public class BooksActivity extends Page {
                 JSONObject o = all.getJSONObject(i);
                 if (!o.optString("uri").equals(uri)) continue;
                 o.put("pos", pos).put("total", total).put("scroll", scroll).put("opened", System.currentTimeMillis());
+                if (!o.has("done") && new Book(o).finished()) o.put("done", System.currentTimeMillis());  // for Stats
                 // most recently read first
                 all.remove(i);
                 JSONArray sorted = new JSONArray().put(o);

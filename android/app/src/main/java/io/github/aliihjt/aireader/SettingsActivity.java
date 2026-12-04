@@ -70,6 +70,11 @@ public class SettingsActivity extends Page {
         add(th.group(
                 link(th.row("target", Theme.ORANGE, "Daily goal", L.t("{0} minutes a day", ReadingData.goal(this)), th.chevron()),
                         this::chooseGoal),
+                link(th.row("bell", Theme.RED, "Daily reminder", Reminder.on(this)
+                        ? L.t("Every day at {0}, unless you've met your goal", Reminder.time(this)) : L.tr("Off"), th.chevron()),
+                        this::chooseReminder),
+                link(th.row("chart", Theme.BLUE, "Reading stats", "Minutes per week and month, books finished", th.chevron()),
+                        () -> startActivity(new Intent(this, StatsActivity.class))),
                 link(th.row("speaker", Theme.BLUE, "Read-aloud speed", speeds[rate], th.chevron()), () ->
                         {
                             java.util.List<Sheet.Item> items = new java.util.ArrayList<>();
@@ -152,6 +157,29 @@ public class SettingsActivity extends Page {
             }));
         }
         Sheet.menu(this, "Main AI", items);
+    }
+
+    private void chooseReminder() {
+        java.util.List<Sheet.Item> items = new java.util.ArrayList<>();
+        items.add(new Sheet.Item(Reminder.on(this) ? "Change the time" : "Turn on", "bell", () -> {
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 8);
+            }
+            int at = Reminder.at(this);
+            new android.app.TimePickerDialog(this, (picker, h, m) -> {
+                Reminder.set(this, true, h * 60 + m);
+                L.toast(this, L.t("Reminder set for {0}", Reminder.time(this)), android.widget.Toast.LENGTH_SHORT).show();
+                recreate();
+            }, at / 60, at % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
+        }));
+        if (Reminder.on(this)) {
+            items.add(new Sheet.Item("Turn off", "close", true, () -> {
+                Reminder.set(this, false, Reminder.at(this));
+                recreate();
+            }));
+        }
+        Sheet.menu(this, "Daily reminder", items);
     }
 
     private void chooseGoal() {

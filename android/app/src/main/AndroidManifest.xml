@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Settings › Daily reminder: set again after the tablet restarts -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Settings › App update: installs the newest release from GitHub (Android asks to confirm) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -39,7 +41,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".LibraryActivity" android:exported="false" />
+        <!-- Share › AI Reader from a browser saves that web article as a book -->
+        <activity android:name=".LibraryActivity" android:exported="true" android:label="Save to AI Reader">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".Update$Done" android:exported="false" />
         <activity android:name=".GetBooksActivity" android:exported="false" />
         <activity android:name=".ReaderActivity" android:exported="false"
@@ -49,6 +58,13 @@
         <activity android:name=".PoemActivity" android:exported="false" />
         <activity android:name=".NotesActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".StatsActivity" android:exported="false" />
+        <receiver android:name=".Reminder" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- audiobook mode: reads a book aloud in the background -->
         <service android:name=".AudiobookService" android:exported="false"
             android:foregroundServiceType="mediaPlayback" />

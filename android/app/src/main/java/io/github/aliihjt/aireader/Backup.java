@@ -28,7 +28,7 @@ import java.util.Set;
 final class Backup {
     static final int SAVE = 7301, OPEN = 7302;
     /** key in the file → key in this app's settings */
-    static final String[][] KEYS = {{"highlights", "highlights"}, {"words", "vocab"}, {"notes", "notes"}};
+    static final String[][] KEYS = {{"highlights", "highlights"}, {"words", "vocab"}, {"notes", "notes"}, {"bookmarks", "bookmarks"}};
 
     private Backup() {
     }

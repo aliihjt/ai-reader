@@ -100,6 +100,10 @@ public class ReaderActivity extends Page {
     private boolean bold;          // Aa › Bold text: thicker letters, clearer on a black & white screen
     private boolean vazir;         // Aa › Persian font: Vazirmatn (bundled; no download, no Google)
     private boolean volumeKeys;    // Aa › Volume buttons turn pages
+    private boolean pages;         // Aa › Turn pages: no scrolling, tap or swipe the sides
+    private boolean bookRtl;       // this part is Persian / Arabic: "next" is on the left
+    private String findText;       // Search: the words to show once the part has loaded
+    private int findAt;            // … and which match in the part
     private int zoom;  // PDF: 100..300 %, text: font size %
 
     // PDF
@@ -151,10 +155,13 @@ public class ReaderActivity extends Page {
         bold = prefs.getBoolean("reader_bold", th.mono);
         vazir = prefs.getBoolean("reader_vazir", true);
         volumeKeys = prefs.getBoolean("reader_volume_keys", true);
+        pages = prefs.getBoolean("reader_pages", false);
         zoom = "pdf".equals(type) ? 100 : prefs.getInt("reader_font", 110);
 
         content.addView(toolbar());
         content.addView(listenBar());
+        View back = recapBanner();
+        if (back != null) content.addView(back);
         body = new FrameLayout(this);
         body.setBackgroundColor(paper);
         content.addView(body, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -191,6 +198,8 @@ public class ReaderActivity extends Page {
         aa.setContentDescription(L.tr("Themes & Settings"));
         th.click(aa, v -> themesSheet());
         tools.addView(aa, new LinearLayout.LayoutParams(th.dp(44), th.dp(44)));
+        tools.addView(icon("search", "Search in this book", v -> searchSheet()));
+        tools.addView(icon("bookmark", "Bookmarks", v -> bookmarksSheet()));
         if ("pdf".equals(type)) {
             tools.addView(icon("zoomout", "Smaller", v -> scale(-1)));
             tools.addView(icon("zoomin", "Bigger", v -> scale(1)));
@@ -273,10 +282,16 @@ public class ReaderActivity extends Page {
     }
 
     private void go(int i) {
+        go(i, 0);
+    }
+
+    /** Opens part (or page) i at a place 0..1000 inside it. */
+    private void go(int i, int at) {
         if (total <= 0 || i < 0 || i >= total) return;
         savePosition(0);
         index = i;
-        restoreScroll = 0;
+        restoreScroll = at;
+        if (web != null) web.clearMatches();
         if (pdf != null) renderPage();
         else loadChapter();
     }
@@ -371,6 +386,11 @@ public class ReaderActivity extends Page {
                 th.row(null, 0, "Volume buttons turn pages", null, th.toggle(volumeKeys, on -> {
                     volumeKeys = on;
                     prefs.edit().putBoolean("reader_volume_keys", on).apply();
+                })),
+                pdf != null ? null : th.row(null, 0, "Turn pages like a book", "No scrolling: tap or swipe the sides", th.toggle(pages, on -> {
+                    pages = on;
+                    prefs.edit().putBoolean("reader_pages", on).apply();
+                    applyStyle();
                 })));
         group.setBackground(th.surface(cardBg, th.dp(12)));
         group.setElevation(0);
@@ -575,6 +595,29 @@ public class ReaderActivity extends Page {
         web.getSettings().setAllowContentAccess(false);
         web.setBackgroundColor(Color.TRANSPARENT);
         web.addJavascriptInterface(new Bridge(), "FP");
+        GestureDetector turner = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
+                if (!pages || a == null || Math.abs(vx) < 1.5f * Math.abs(vy) || Math.abs(vx) < 600) return false;
+                boolean forward = vx < 0 != bookRtl;  // a Persian book turns the other way
+                turn(forward ? 1 : -1);
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapConfirmed(MotionEvent e) {
+                if (!pages) return false;
+                float x = e.getX() / Math.max(1, web.getWidth());
+                if (x > 0.28f && x < 0.72f) return false;
+                boolean right = x >= 0.72f;
+                turn(right != bookRtl ? 1 : -1);
+                return true;
+            }
+        });
+        web.setOnTouchListener((v, ev) -> {
+            turner.onTouchEvent(ev);
+            return false;
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -618,6 +661,9 @@ public class ReaderActivity extends Page {
             @Override
             public void onPageFinished(WebView v, String url) {
                 applyStyle();
+                v.evaluateJavascript("/[\\u0600-\\u06FF]/.test((document.body.innerText||'').substring(0,600))",
+                        r -> bookRtl = "true".equals(r));
+                if (findText != null) showFound();
                 v.evaluateJavascript(TAP_WORD, null);
                 applyHighlights();
                 int at = restoreScroll;
@@ -633,6 +679,7 @@ public class ReaderActivity extends Page {
 
     private void loadChapter() {
         showWhere();
+        if (web != null) web.clearMatches();
         if (plainHtml != null) web.loadDataWithBaseURL(HOST, plainHtml, "text/html", "utf-8", null);
         else web.loadUrl(HOST + Uri.encode(chapters.get(index), "/"));
         savePosition(0);
@@ -665,9 +712,12 @@ public class ReaderActivity extends Page {
         if (web != null) {
             web.evaluateJavascript("(function(){var h=innerHeight*0.92,y=scrollY,end=document.documentElement.scrollHeight-innerHeight;"
                     + "if(" + dir + ">0&&y>=end-4)return 'next';if(" + dir + "<0&&y<=4)return 'prev';"
-                    + "window.scrollTo(0,y+" + dir + "*h);return 'moved';})()", r -> {
+                    + "window.scrollTo(0,y+" + dir + "*h);"
+                    + (pages ? "if(document.body.animate)document.body.animate([{opacity:.35,transform:'translateX('+("
+                    + (bookRtl ? -dir : dir) + "*-24)+'px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});" : "")
+                    + "return 'moved';})()", r -> {
                 if ("\"next\"".equals(r)) go(index + 1);
-                else if ("\"prev\"".equals(r)) go(index - 1);
+                else if ("\"prev\"".equals(r)) go(index - 1, pages ? 1000 : 0);
             });
         } else if (pageScroll != null) {  // a PDF page taller than the screen: its next part first
             int y = pageScroll.getScrollY(), view = pageScroll.getHeight();
@@ -686,6 +736,7 @@ public class ReaderActivity extends Page {
                 + persian + "}@font-face{font-family:FPVazir;font-weight:600 900;src:url(" + HOST
                 + "fp-font/Vazirmatn-Bold.ttf);" + persian + "}" : "";
         String css = fonts + "html{font-size:" + zoom + "% !important;scroll-behavior:auto !important}"
+                + (pages ? "html,body{overflow:hidden !important}" : "")
                 + "body{max-width:44em;margin:0 auto !important;padding:1.2em 1.4em 4em !important;line-height:1.75;"
                 + "font-family:" + (vazir ? "FPVazir," : "") + "sans-serif !important;"
                 + (bold || themeBold() ? "font-weight:600 !important;" : "")
@@ -1117,6 +1168,210 @@ public class ReaderActivity extends Page {
         } catch (RuntimeException e) {
             L.toast(this, L.t("Couldn't share: {0}", e.getMessage()), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    // ---- search in this book ----
+
+    private void searchSheet() {
+        if (pdf != null) {
+            L.toast(this, "Search works in EPUB and text books.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Sheet s = Sheet.titled(this, "Search in this book");
+        EditText q = new EditText(this);
+        q.setHint(L.tr("Words to find"));
+        q.setSingleLine(true);
+        q.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        q.setTextColor(th.text);
+        q.setHintTextColor(th.secondary);
+        q.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        q.setBackground(th.surface(th.mono ? th.card : th.dark ? 0xFF2C2C2E : 0xFFFFFFFF, th.dp(10)));
+        q.setPadding(th.dp(12), th.dp(10), th.dp(12), th.dp(10));
+        if (findText != null) q.setText(findText);
+        s.add(q, 0);
+        LinearLayout results = new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        s.add(results, 12);
+        q.setOnEditorActionListener((v, action, ev) -> {
+            String words = q.getText().toString().trim();
+            if (words.length() < 2) return true;
+            results.removeAllViews();
+            results.addView(th.caption("Searching…"));
+            worker.execute(() -> {
+                List<int[]> hits = new ArrayList<>();
+                List<String> snippets = new ArrayList<>();
+                String low = words.toLowerCase(Locale.ROOT);
+                try (BookText book = new BookText(this, uri, type)) {
+                    for (int p = 0; p < book.parts() && hits.size() < 200; p++) {
+                        String text = String.join("\n", book.paragraphs(p));
+                        String lower = text.toLowerCase(Locale.ROOT);
+                        int k = 0;
+                        for (int at = lower.indexOf(low); at >= 0 && hits.size() < 200; at = lower.indexOf(low, at + low.length())) {
+                            hits.add(new int[]{p, k++});
+                            int a = Math.max(0, at - 50), b = Math.min(text.length(), at + low.length() + 70);
+                            snippets.add((a > 0 ? "…" : "") + text.substring(a, b).replace('\n', ' ') + (b < text.length() ? "…" : ""));
+                        }
+                    }
+                } catch (Exception e) {
+                    snippets.clear();
+                }
+                main.post(() -> {
+                    if (isDestroyed()) return;
+                    results.removeAllViews();
+                    if (hits.isEmpty()) {
+                        results.addView(th.caption(L.t("Nothing found for “{0}”.", words)));
+                        return;
+                    }
+                    results.addView(th.caption(L.t(hits.size() == 1 ? "{0} match" : "{0} matches", hits.size())));
+                    List<View> rows = new ArrayList<>();
+                    for (int i = 0; i < hits.size() && i < 100; i++) {
+                        int[] h = hits.get(i);
+                        LinearLayout r = th.row(null, 0, snippets.get(i), total > 1 ? L.t("Part {0}", h[0] + 1) : null, null);
+                        ((TextView) ((LinearLayout) r.getChildAt(0)).getChildAt(0)).setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+                        th.click(r, v2 -> {
+                            s.dismiss();
+                            findText = words;
+                            findAt = h[1];
+                            if (h[0] == index) showFound();
+                            else go(h[0]);
+                        });
+                        rows.add(r);
+                    }
+                    results.addView(th.group(rows.toArray(new View[0])), th.fullWidth(8));
+                });
+            });
+            return true;
+        });
+        s.show();
+        q.requestFocus();
+    }
+
+    /** Marks the words found by Search and scrolls to the chosen one. */
+    private void showFound() {
+        String words = findText;
+        int which = findAt;
+        web.setFindListener((active, count, done) -> {
+            if (!done) return;
+            web.setFindListener(null);
+            for (int i = 0; i < Math.min(which, count - 1); i++) web.findNext(true);
+        });
+        web.findAllAsync(words);
+    }
+
+    // ---- bookmarks ----
+
+    /** The first words at the top of the screen, and the place 0..1000 in this part. */
+    private void here(java.util.function.BiConsumer<Integer, String> then) {
+        if (web == null) {
+            int pos = pageScroll == null || pageBitmap == null ? 0 : 1000 * pageScroll.getScrollY() / Math.max(1, pageBitmap.getHeight());
+            then.accept(pos, L.t("Page {0}", index + 1));
+            return;
+        }
+        web.evaluateJavascript("(function(){var els=document.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,div'),t='';"
+                + "for(var i=0;i<els.length;i++){var e=els[i];if(e.querySelector('p,div,li'))continue;"
+                + "if(e.getBoundingClientRect().bottom>8&&(e.innerText||'').trim()){t=e.innerText.trim();break;}}"
+                + "return JSON.stringify({p:Math.round(1000*scrollY/Math.max(1,document.body.scrollHeight)),t:t.substring(0,140)});})()", v -> {
+            int pos = 0;
+            String text = "";
+            try {
+                JSONObject o = new JSONObject(new JSONArray("[" + v + "]").getString(0));
+                pos = o.optInt("p");
+                text = o.optString("t");
+            } catch (Exception ignored) {
+            }
+            then.accept(pos, text);
+        });
+    }
+
+    private void bookmarksSheet() {
+        here((pos, text) -> {
+            List<ReadingData.Bookmark> marks = ReadingData.bookmarks(this, uri);
+            ReadingData.Bookmark atHere = null;
+            for (ReadingData.Bookmark m : marks) if (m.part == index && Math.abs(m.pos - pos) < 25) atHere = m;
+            List<Sheet.Item> items = new ArrayList<>();
+            ReadingData.Bookmark found = atHere;
+            if (found == null) {
+                items.add(new Sheet.Item("Bookmark this page", "bookmark", () -> {
+                    ReadingData.addBookmark(this, uri, bookTitle, index, pos, text);
+                    L.toast(this, "Bookmarked", Toast.LENGTH_SHORT).show();
+                }));
+            } else {
+                items.add(new Sheet.Item("Remove this bookmark", "trash", true, () -> {
+                    ReadingData.removeBookmark(this, found.time);
+                    L.toast(this, "Bookmark removed", Toast.LENGTH_SHORT).show();
+                }));
+            }
+            for (ReadingData.Bookmark m : marks) {
+                String where = pdf != null ? L.t("Page {0}", m.part + 1)
+                        : total > 1 ? L.t("Part {0}", m.part + 1) + " · " + L.t("{0}%", m.pos / 10) : L.t("{0}%", m.pos / 10);
+                String label = m.text.isEmpty() || pdf != null ? where : where + "  ·  " + (m.text.length() > 70 ? m.text.substring(0, 70) + "…" : m.text);
+                items.add(new Sheet.Item(label, m == found ? "bookmark" : "book", () -> {
+                    if (m.part == index && web != null) {
+                        web.evaluateJavascript("window.scrollTo(0," + m.pos + "*document.body.scrollHeight/1000)", null);
+                    } else {
+                        go(m.part, m.pos);
+                    }
+                }));
+            }
+            Sheet.menu(this, marks.isEmpty() ? L.tr("Bookmarks") : L.t(marks.size() == 1 ? "{0} bookmark" : "{0} bookmarks", marks.size()), items);
+        });
+    }
+
+    // ---- "Previously in this book": after a few days away, the AI reminds you, without spoilers ----
+
+    private View recapBanner() {
+        BooksActivity.Book b = null;
+        for (BooksActivity.Book x : BooksActivity.library(this)) if (x.uri.equals(uri)) b = x;
+        if (b == null || b.opened <= 0 || b.finished() || b.progress() < 0.03f) return null;
+        long days = (System.currentTimeMillis() - b.opened) / 86_400_000L;
+        if (days < 3) return null;
+        int pct = Math.round(b.progress() * 100);
+        LinearLayout box = new LinearLayout(this);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setBackground(th.surface(th.mono ? th.card : Theme.alpha(th.accent, 0x1F), th.dp(12)));
+        box.setPadding(th.dp(12), th.dp(8), th.dp(6), th.dp(8));
+        box.addView(th.icon("sparkles", th.accent, 22));
+        TextView t = th.text(L.t("Back after {0} days? Get a short recap from {1}, with no spoilers.", days, AiApp.name(this)),
+                14, th.text, false);
+        t.setPaddingRelative(th.dp(10), 0, th.dp(6), 0);
+        box.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView go = th.text("Recap", 15, th.accent, true);
+        go.setPadding(th.dp(10), th.dp(8), th.dp(10), th.dp(8));
+        box.addView(go);
+        View close = th.icon("close", th.secondary, 20);
+        close.setContentDescription(L.tr("Close"));
+        box.addView(close);
+        th.click(close, v -> box.setVisibility(View.GONE));
+        th.click(go, v -> {
+            box.setVisibility(View.GONE);
+            recap(pct, days);
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(th.dp(10), 0, th.dp(10), th.dp(8));
+        box.setLayoutParams(lp);
+        return box;
+    }
+
+    private void recap(int pct, long days) {
+        String lang = prefs.getBoolean("ai_persian", false) || L.fa ? "\n\nAnswer in Persian (فارسی)." : "";
+        String ask = "I'm coming back to the book “" + bookTitle + "” after " + days + " days. I'm about " + pct
+                + "% of the way through" + (total > 1 ? " (" + ("pdf".equals(type) ? "page " : "part ") + (index + 1) + " of " + total + ")" : "")
+                + ". Without any spoilers beyond this point, remind me in a few short paragraphs what has happened so far "
+                + "and who the main people are." + lang;
+        if (web == null) {
+            AiApp.ask(this, ask, null);
+            return;
+        }
+        // the text just before where I stopped, so the AI knows the place
+        web.evaluateJavascript("(function(){var t=document.body.innerText||'',k=Math.round(t.length*scrollY/Math.max(1,document.body.scrollHeight));"
+                + "return t.substring(Math.max(0,k-6000),k+500);})()", v -> {
+            String text = "";
+            try {
+                text = new JSONArray("[" + v + "]").getString(0).trim();
+            } catch (Exception ignored) {
+            }
+            AiApp.ask(this, text.isEmpty() ? ask : ask + "\n\nThis is the text where I stopped:\n---\n" + text, null);
+        });
     }
 
     // ---- remember the place ----

@@ -23,6 +23,7 @@ final class ReadingData {
     private static final String GOAL = "read_goal";         // minutes a day
     private static final String HIGHLIGHTS = "highlights";
     private static final String WORDS = "vocab";
+    private static final String BOOKMARKS = "bookmarks";
     static final String[] COLORS = {"yellow", "green", "blue", "pink"};
     static final int[] PAINT = {0xFFFFE066, 0xFF9BE58F, 0xFF8FC8FF, 0xFFFFA3C2};
 
@@ -111,6 +112,125 @@ final class ReadingData {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.DAY_OF_YEAR, -daysAgo);
         return new SimpleDateFormat("EEEEE", L.locale()).format(cal.getTime());
+    }
+
+    // ---- stats ----
+
+    /** The calendar shown on screen: the Iranian (Solar Hijri) one in Persian. */
+    static android.icu.util.ULocale calendarLocale() {
+        return L.fa ? new android.icu.util.ULocale("fa_IR@calendar=persian") : android.icu.util.ULocale.forLocale(L.locale());
+    }
+
+    static android.icu.util.Calendar calendar() {
+        return android.icu.util.Calendar.getInstance(calendarLocale());
+    }
+
+    /** Minutes read in each of the last n calendar months, oldest first; their names go in labels. */
+    static int[] months(Context c, int n, String[] labels) {
+        android.icu.util.Calendar cal = calendar();
+        int now = cal.get(android.icu.util.Calendar.YEAR) * 12 + cal.get(android.icu.util.Calendar.MONTH);
+        android.icu.text.SimpleDateFormat name = new android.icu.text.SimpleDateFormat("MMM", calendarLocale());
+        long[] secs = new long[n];
+        SimpleDateFormat key = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        JSONObject all = obj(c, MINUTES);
+        for (java.util.Iterator<String> it = all.keys(); it.hasNext(); ) {
+            String k = it.next();
+            try {
+                Date d = key.parse(k);
+                if (d == null) continue;
+                cal.setTime(d);
+                int ago = now - (cal.get(android.icu.util.Calendar.YEAR) * 12 + cal.get(android.icu.util.Calendar.MONTH));
+                if (ago >= 0 && ago < n) secs[n - 1 - ago] += all.optLong(k);
+            } catch (java.text.ParseException ignored) {
+            }
+        }
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) {
+            out[i] = (int) (secs[i] / 60);
+            cal.setTimeInMillis(System.currentTimeMillis());
+            cal.set(android.icu.util.Calendar.DAY_OF_MONTH, 1);
+            cal.add(android.icu.util.Calendar.MONTH, -(n - 1 - i));
+            if (labels != null) labels[i] = name.format(cal.getTime());
+        }
+        return out;
+    }
+
+    /** "45 min", "2 h 5 min". */
+    static String duration(int minutes) {
+        if (minutes < 60) return L.t("{0} min", minutes);
+        return minutes % 60 == 0 ? L.t("{0} h", minutes / 60) : L.t("{0} h {1} min", minutes / 60, minutes % 60);
+    }
+
+    /** Minutes read in the last n days, today included. */
+    static int lastDays(Context c, int n) {
+        int m = 0;
+        for (int d = 0; d < n; d++) m += minutes(c, d);
+        return m;
+    }
+
+    /** Days with any reading in the last year. */
+    static int daysRead(Context c) {
+        int n = 0;
+        for (int d = 0; d < 365; d++) if (minutes(c, d) > 0) n++;
+        return n;
+    }
+
+    /** The longest run of days that met the goal, in the last year. */
+    static int bestStreak(Context c) {
+        int goal = goal(c), best = 0, run = 0;
+        for (int d = 0; d < 370; d++) {
+            run = minutes(c, d) >= goal ? run + 1 : 0;
+            best = Math.max(best, run);
+        }
+        return best;
+    }
+
+    // ---- bookmarks ----
+
+    static final class Bookmark {
+        final String book, title, text;
+        final int part, pos;
+        final long time;
+
+        Bookmark(JSONObject o) {
+            book = o.optString("book");
+            title = o.optString("title");
+            text = o.optString("text");
+            part = o.optInt("part");
+            pos = o.optInt("pos");
+            time = o.optLong("time");
+        }
+    }
+
+    static void addBookmark(Context c, String book, String title, int part, int pos, String text) {
+        JSONArray all = arr(c, BOOKMARKS);
+        try {
+            all.put(new JSONObject().put("book", book).put("title", title).put("part", part).put("pos", pos)
+                    .put("text", text == null ? "" : text).put("time", System.currentTimeMillis()));
+        } catch (JSONException ignored) {
+        }
+        prefs(c).edit().putString(BOOKMARKS, all.toString()).apply();
+    }
+
+    static void removeBookmark(Context c, long time) {
+        JSONArray all = arr(c, BOOKMARKS), kept = new JSONArray();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o != null && o.optLong("time") != time) kept.put(o);
+        }
+        prefs(c).edit().putString(BOOKMARKS, kept.toString()).apply();
+    }
+
+    /** One book's bookmarks, in reading order. */
+    static List<Bookmark> bookmarks(Context c, String book) {
+        List<Bookmark> out = new ArrayList<>();
+        JSONArray all = arr(c, BOOKMARKS);
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o != null && book.equals(o.optString("book"))) out.add(new Bookmark(o));
+        }
+        out.sort((a, b) -> a.part != b.part ? Integer.compare(a.part, b.part) : Integer.compare(a.pos, b.pos));
+        return out;
     }
 
     // ---- highlights ----
