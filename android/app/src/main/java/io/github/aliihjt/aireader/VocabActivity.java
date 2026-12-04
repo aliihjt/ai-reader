@@ -10,7 +10,7 @@ import android.widget.TextView;
 import java.util.List;
 import java.util.Locale;
 
-/** Words: the words you saved while reading, with their sentence; quiz yourself with Claude. */
+/** Words: the words you saved while reading, with their sentence; quiz yourself with the AI. */
 public class VocabActivity extends Page {
     private LinearLayout list;
     private String filter = "";
@@ -63,7 +63,7 @@ public class VocabActivity extends Page {
         });
         top.addView(search, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         add(top, 16);
-        add(th.secondaryButton("sparkles", "Quiz me with Claude", v -> quiz()), 10);
+        add(th.secondaryButton("sparkles", "Quiz me with " + AiApp.name(this), v -> quiz()), 10);
         add(th.caption("In a book, double-tap a word, then “Save to Words”."), 8);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -102,7 +102,7 @@ public class VocabActivity extends Page {
                 }));
     }
 
-    /** Sends the newest 30 words to Claude for a short quiz. */
+    /** Sends the newest 30 words to the main AI for a short quiz. */
     private void quiz() {
         List<ReadingData.Word> words = ReadingData.words(this);
         if (words.isEmpty()) {
@@ -118,6 +118,6 @@ public class VocabActivity extends Page {
             if (!w.sentence.isEmpty()) q.append(" (in: \"").append(w.sentence).append("\")");
             q.append('\n');
         }
-        ClaudeApp.ask(this, q.toString(), null);
+        AiApp.ask(this, q.toString(), null);
     }
 }

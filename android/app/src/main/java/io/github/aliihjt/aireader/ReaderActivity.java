@@ -61,7 +61,7 @@ import java.util.zip.ZipFile;
 /**
  * Reads one book: PDF pages (swipe or ◀ ▶, zoom, night mode), or EPUB / text
  * chapters in a web view (text size, night mode, read aloud, highlights,
- * double-tap a word to translate it). Select text to ask Claude about it or
+ * double-tap a word to translate it). Select text to ask the AI about it or
  * keep it as a note. Remembers where you stopped and how long you read.
  */
 public class ReaderActivity extends Page {
@@ -199,7 +199,7 @@ public class ReaderActivity extends Page {
         tools.addView(icon("headphones", "Audiobook", v -> audiobook()));
         tools.addView(icon("highlighter", "Highlight", v -> highlight()));
         tools.addView(icon("note", "Note", v -> note()));
-        tools.addView(icon("sparkles", "Ask Claude", v -> askAi()));
+        tools.addView(icon("sparkles", "Ask " + AiApp.name(this), v -> askAi(AiApp.main(this))));
         tools.addView(icon("share", "Share", v -> handoff()));
         tools.addView(icon("saved", "Highlights in this book", v -> startActivity(new Intent(this, HighlightsActivity.class)
                 .putExtra("uri", uri).putExtra("title", bookTitle))));
@@ -745,7 +745,7 @@ public class ReaderActivity extends Page {
         });
     }
 
-    /** Claude as a reading helper: summary, quiz, explain simply, key words, Persian summary. */
+    /** The AI as a reading helper: summary, quiz, explain simply, key words, Persian summary. */
     private static final String[][] HELP = {
             {"note", "Summarise this part", "Summarise this part of “%s” in a few short lines."},
             {"target", "Quiz me on this part", "Ask me 5 questions about this part of “%s”, one at a time. Wait for my answer each time, "
@@ -756,7 +756,8 @@ public class ReaderActivity extends Page {
             {"globe", "خلاصه به فارسی", "این بخش از کتاب «%s» را به فارسی ساده خلاصه کن."},
             {"list", "What happened so far", "I'm at this part of “%s”. Without spoilers beyond it, remind me what has happened so far."}};
 
-    private void askAi() {
+    /** The reading helper's sheet, asking one AI (the main one, or another picked for this question). */
+    private void askAi(String ai) {
         selection(sel -> {
             boolean fa = prefs.getBoolean("ai_persian", false);
             List<Sheet.Item> items = new ArrayList<>();
@@ -766,12 +767,12 @@ public class ReaderActivity extends Page {
                 items.add(new Sheet.Item(i < 0 ? "Explain the selected text" : HELP[i][1], i < 0 ? "quote" : HELP[i][0], () -> {
                     String lang = fa ? "\n\nAnswer in Persian (فارسی)." : "";
                     if (i < 0) {
-                        open("Explain this passage from “" + bookTitle + "”:\n\n" + sel + lang);
+                        AiApp.ask(this, ai, "Explain this passage from “" + bookTitle + "”:\n\n" + sel + lang, null);
                         return;
                     }
                     String prompt = String.format(HELP[i][2], bookTitle) + lang;
-                    if (pdf != null) {  // a PDF page goes to Claude as a picture
-                        if (pageBitmap != null) ClaudeApp.ask(this, prompt + "\n\n(This is page " + (index + 1) + ".)", pageBitmap);
+                    if (pdf != null) {  // a PDF page goes to the AI as a picture
+                        if (pageBitmap != null) AiApp.ask(this, ai, prompt + "\n\n(This is page " + (index + 1) + ".)", pageBitmap);
                         return;
                     }
                     web.evaluateJavascript("document.body.innerText.substring(0,20000)", v -> {
@@ -780,21 +781,20 @@ public class ReaderActivity extends Page {
                             text = new JSONArray("[" + v + "]").getString(0).trim();
                         } catch (Exception ignored) {
                         }
-                        open(prompt + "\n\n---\n" + text);
+                        AiApp.ask(this, ai, prompt + "\n\n---\n" + text, null);
                     });
                 }));
             }
             items.add(new Sheet.Item(fa ? "Answers in Persian: on" : "Answers in Persian: off", "globe", () -> {
                 prefs.edit().putBoolean("ai_persian", !fa).apply();
-                askAi();
+                askAi(ai);
             }));
-            Sheet.menu(this, "Reading helper", items);
+            items.add(items.size() - 1, AiApp.other(this, this::askAi));
+            Sheet.menu(this, "Reading helper · " + AiApp.name(ai), items);
         });
     }
 
-    private void open(String question) {
-        ClaudeApp.ask(this, question, null);
-    }
+
 
     private void note() {
         selection(sel -> {

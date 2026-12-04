@@ -109,12 +109,16 @@ public class HighlightsActivity extends Page {
         return c;
     }
 
+    private static String question(ReadingData.Highlight h) {
+        return "From “" + h.title + "”:\n\n" + h.text + (h.note.isEmpty() ? "" : "\n\nMy note: " + h.note)
+                + "\n\nExplain this passage and why it matters.";
+    }
+
     private void actions(ReadingData.Highlight h) {
         Sheet.menu(this, h.text.length() > 140 ? h.text.substring(0, 140) + "…" : h.text,
                 new Sheet.Item("Open in the book", "book", () -> openBook(h)),
-                new Sheet.Item("Ask Claude about it", "sparkles", () -> ClaudeApp.ask(this, "From “" + h.title + "”:\n\n" + h.text
-                        + (h.note.isEmpty() ? "" : "\n\nMy note: " + h.note)
-                        + "\n\nExplain this passage and why it matters.", null)),
+                new Sheet.Item("Ask " + AiApp.name(this) + " about it", "sparkles", () -> AiApp.ask(this, question(h), null)),
+                AiApp.other(this, ai -> AiApp.ask(this, ai, question(h), null)),
                 new Sheet.Item("Copy to Notes", "note", () -> {
                     NotesActivity.addNote(this, "“" + h.text + "”\n— " + h.title + (h.note.isEmpty() ? "" : "\n\n" + h.note));
                     toast("Saved in Notes");

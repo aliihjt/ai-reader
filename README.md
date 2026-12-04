@@ -10,10 +10,11 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | Reading themes: Original, Quiet, Paper, Bold, Calm, Night (tap **Aa**) | ✅ | ✅ |
 | EPUB and text books | ✅ | ✅ |
 | PDF | ✅ in the app (zoom, reading themes) | ✅ in the app (zoom, reading themes, AI on the page's text) |
-| ✨ AI reading helper (summary, quiz, explain, key words, Persian summary) | ✅ Claude app | ✅ claude.ai / Claude app |
-| Select text → Ask Claude, Highlight, Save word, Note | ✅ | ✅ |
+| ✨ AI reading helper (summary, quiz, explain, key words, Persian summary) | ✅ Claude, ChatGPT or Gemini app (or website) | ✅ claude.ai, chatgpt.com or Gemini (or their apps) |
+| Pick your main AI in Settings, plus “Ask another AI…” in every AI menu | ✅ | ✅ |
+| Select text → Ask the AI, Highlight, Save word, Note | ✅ | ✅ |
 | Highlights (colours, notes, export to Markdown) | ✅ | ✅ |
-| Words list with meaning from Claude / Wiktionary | ✅ | ✅ |
+| Words list with meaning from the AI / Wiktionary | ✅ | ✅ |
 | Read aloud | ✅ also in the background (audiobook) | ✅ while the page is open |
 | Daily goal, streak, week | ✅ | ✅ |
 | Free classics (Project Gutenberg) | ✅ | ✅ via the laptop helper |
@@ -24,8 +25,10 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | Notes | ✅ | ✅ |
 | Back up / restore highlights, words, notes | — | ✅ |
 
-Nothing depends on Google servers. AI goes to Claude: on Android the official Claude app, on iPhone claude.ai
-(or the Claude app); the question is also copied, so you can paste it if needed.
+AI goes to **Claude, ChatGPT or Gemini** (Settings › Main AI): on Android the AI's own app (or its website when the
+app isn't installed), on iPhone its website (which opens the app when installed). The question is also copied, so you
+can paste it if needed. Nothing else depends on Google servers; Gemini is a Google service, so it needs a VPN where
+Google is blocked.
 
 ---
 
@@ -38,7 +41,7 @@ Nothing depends on Google servers. AI goes to Claude: on Android the official Cl
    ✅ done when **AI Reader** (indigo book icon) is on the home screen.
 3. Open it, tap **＋ Add books** and pick your PDF / EPUB files, or **📚 Get free books**.
    ✅ done when your books appear in the Library.
-4. Optional: install the free **Claude** app, so the ✨ helper can answer.
+4. Optional: install the free **Claude** or **ChatGPT** app (or **Gemini**), and pick it in Settings › Main AI.
 
 To update: install the newest AIReader.apk the same way (your books and highlights stay).
 It installs next to Fedora Pad; the two don't share data.

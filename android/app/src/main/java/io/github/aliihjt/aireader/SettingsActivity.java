@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 /** Look and reading options, grouped like iPad Settings. */
 public class SettingsActivity extends Page {
@@ -70,19 +71,40 @@ public class SettingsActivity extends Page {
                 pref("page", Theme.GRAY, "Bold text in books", "Easier on black & white screens", "reader_bold", th.mono),
                 pref("ف", Theme.GREEN, "Persian font: Vazirmatn", "Built in, no download", "reader_vazir", true)));
 
-        section("AI · Claude");
-        boolean claude = ClaudeApp.installed(this);
+        section("AI");
+        String ai = AiApp.main(this);
+        boolean app = AiApp.installed(this, ai);
         add(th.group(
-                pref("globe", Theme.PURPLE, "AI answers in Persian", "The reading helper asks Claude to answer in فارسی",
-                        "ai_persian", false),
-                link(th.row("sparkles", Theme.ORANGE, claude ? "Claude app: installed" : "Install the Claude app (free)",
-                        "The reading helper sends your questions and pages to it", th.chevron()), () -> ClaudeApp.open(this))));
+                link(th.row("sparkles", AiApp.color(ai), "Main AI", AiApp.name(ai), th.chevron()), this::chooseAi),
+                link(th.row("download", Theme.TEAL, app ? AiApp.name(ai) + " app: installed" : "Get the " + AiApp.name(ai) + " app (free)",
+                        app ? "Questions and PDF pages go to it" : "Until then, questions open its website",
+                        th.chevron()), () -> AiApp.open(this, ai)),
+                pref("globe", Theme.PURPLE, "AI answers in Persian", "The reading helper asks the AI to answer in فارسی",
+                        "ai_persian", false)));
+        TextView note = th.text("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini."
+                + ("gemini".equals(ai) ? " Gemini is a Google service: it needs a VPN where Google is blocked." : ""),
+                13, th.secondary, false);
+        note.setPadding(th.dp(16), 0, th.dp(16), 0);
+        add(note, 6);
 
         section("More");
         add(th.group(
                 pref("settings", Theme.GRAY, "Vibrate on tap", null, "haptics", true),
                 link(th.row("info", Theme.BLUE, "About AI Reader", "Version " + version() + " · updates on GitHub",
                         th.chevron()), () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO + "/releases"))))));
+    }
+
+    private void chooseAi() {
+        java.util.List<Sheet.Item> items = new java.util.ArrayList<>();
+        String main = AiApp.main(this);
+        for (String[] ai : AiApp.AIS) {
+            items.add(new Sheet.Item(ai[1] + (AiApp.installed(this, ai[0]) ? "" : " · website"),
+                    ai[0].equals(main) ? "sparkles" : null, () -> {
+                AiApp.setMain(this, ai[0]);
+                recreate();
+            }));
+        }
+        Sheet.menu(this, "Main AI", items);
     }
 
     private void chooseGoal() {

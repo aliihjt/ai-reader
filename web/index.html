@@ -466,13 +466,28 @@ const failed = (box, err, what) => { box.innerHTML = ""; box.append(el("p", {cla
   "Couldn't reach " + what + " (" + err.message + "). Check the internet; for free books, open AI Reader from the laptop "
   + "(serve.py), which fetches them for this device.")); };
 
-// ---------------------------------------------------------------- AI: Claude, and read aloud
-function askClaude(question) {
+// ---------------------------------------------------------------- AI: Claude, ChatGPT or Gemini, and read aloud
+// The question opens in the AI's own site (or its app, when installed) and is copied too.
+const AIS = {
+  claude: {name: "Claude", color: "orange", url: q => "https://claude.ai/new?q=" + encodeURIComponent(q)},
+  chatgpt: {name: "ChatGPT", color: "green", url: q => "https://chatgpt.com/?q=" + encodeURIComponent(q)},
+  gemini: {name: "Gemini", color: "blue", url: () => "https://gemini.google.com/app", paste: true,
+    note: "Gemini is a Google service: it needs a VPN on a network that blocks Google."}};
+const mainAI = () => AIS[store.get("ai", "claude")] ? store.get("ai", "claude") : "claude";
+const aiName = (k = mainAI()) => AIS[k].name;
+function askAI(question, k = mainAI()) {
+  const ai = AIS[k];
   if (navigator.clipboard) navigator.clipboard.writeText(question).catch(() => {});
   const q = question.length > 6000 ? question.slice(0, 6000) + "…" : question;
-  window.open("https://claude.ai/new?q=" + encodeURIComponent(q), "_blank");
-  toast("Opening Claude. The question is also copied, in case you need to paste it.");
+  window.open(ai.url(q), "_blank");
+  toast(ai.paste ? "Opening " + ai.name + ". The question is copied: paste it there."
+    : "Opening " + ai.name + ". The question is also copied, in case you need to paste it.");
 }
+/** "Ask another AI…": pick Claude, ChatGPT or Gemini for this one question. */
+function chooseAI(then) {
+  menu("Ask with", Object.keys(AIS).map(k => [AIS[k].name + (k === mainAI() ? " · main" : ""), () => then(k), "sparkles"]));
+}
+const otherAI = then => ["Ask another AI…", () => chooseAI(then), "more"];
 const aiLang = () => store.get("ai_fa", false) ? "\n\nAnswer in Persian (فارسی)." : "";
 function voiceFor(lang) {
   return (window.speechSynthesis ? speechSynthesis.getVoices() : [])
@@ -1053,8 +1068,10 @@ PAGES.read = async ({id}) => {
   });
   function markMenu(time) {
     const h = highlights(id).find(x => x.time === time); if (!h) return;
+    const q = () => "Explain this passage from “" + title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + aiLang();
     menu(h.text.length > 140 ? h.text.slice(0, 140) + "…" : h.text, [
-      ["Ask Claude about it", () => askClaude("Explain this passage from “" + title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + aiLang()), "sparkles"],
+      ["Ask " + aiName() + " about it", () => askAI(q()), "sparkles"],
+      otherAI(k => askAI(q(), k)),
       [h.note ? "Edit note" : "Add a note", () => { const n = prompt("Your note", h.note || ""); if (n === null) return;
         store.set("highlights", store.get("highlights", []).map(x => x.time === time ? {...x, note: n.trim()} : x)); toast("Saved"); }, "pencil"],
       ["Change colour", () => { const keys = Object.keys(HL), next = keys[(keys.indexOf(h.color) + 1) % keys.length];
@@ -1089,7 +1106,7 @@ PAGES.read = async ({id}) => {
         Object.entries(HL).map(([k, c]) => el("button", {class: "dot" + (store.get("hl_color", "yellow") === k ? " on" : ""), style: "background:" + c,
           "aria-label": "Highlight " + k, title: "Highlight", onclick: () => mark(k)})),
         el("hr"),
-        btn("sparkles", "Ask Claude", () => askClaude((oneWord ? wordQuestion(text, sentence) : "Explain this passage from “" + title + "”:\n\n" + text) + aiLang())),
+        btn("sparkles", "Ask " + aiName(), () => askAI((oneWord ? wordQuestion(text, sentence) : "Explain this passage from “" + title + "”:\n\n" + text) + aiLang())),
         oneWord ? btn("star", "Word", () => toast(addWord(text, sentence, title) ? "Saved in Words" : "Already in Words")) : null,
         btn("note", "Note", () => addNote("“" + text + "”\n— " + title)),
         btn("copy", "Copy", () => navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast("Copied"))));
@@ -1106,14 +1123,14 @@ PAGES.read = async ({id}) => {
       : Array.from({length: total}, (_, i) => ["Part " + (i + 1), () => go(i), i === part ? "book" : null]);
     menu("Contents", items);
   }
-  function helper() {
-    const sel = (getSelection() || "").toString().trim();
+  function helper(ai = mainAI(), sel = (getSelection() || "").toString().trim()) {
     const text = bookEl.innerText.slice(0, 20000);
     const items = [];
-    if (sel) items.push(["Explain the selected text", () => askClaude("Explain this passage from “" + title + "”:\n\n" + sel + aiLang()), "quote"]);
-    HELP.forEach(([label, prompt, ic]) => items.push([label, () => askClaude(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + text), ic]));
-    items.push(persianToggle(helper));
-    menu("Reading helper · asks Claude about this part", items);
+    if (sel) items.push(["Explain the selected text", () => askAI("Explain this passage from “" + title + "”:\n\n" + sel + aiLang(), ai), "quote"]);
+    HELP.forEach(([label, prompt, ic]) => items.push([label, () => askAI(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + text, ai), ic]));
+    items.push(otherAI(k => helper(k, sel)));
+    items.push(persianToggle(() => helper(ai, sel)));
+    menu("Reading helper · asks " + aiName(ai) + " about this part", items);
   }
 
   // read aloud: paragraph after paragraph, then the next part
@@ -1271,18 +1288,19 @@ PAGES.pdf = async ({id}) => {
     const t = await (await doc.getPage(i + 1)).getTextContent();
     return t.items.map(x => x.str + (x.hasEOL ? "\n" : "")).join(" ").replace(/[ \t]+/g, " ").trim();
   }
-  async function helper() {
+  async function helper(ai = mainAI()) {
     const text = await pageText(current).catch(() => "");
     const where = "(This is page " + (current + 1) + " of “" + b.title + "”.)";
     const items = [];
-    if (!text) items.push(["This page is a picture: how to ask about it", () => toast("Take a screenshot, then share it to the Claude app with your question."), "info"]);
+    if (!text) items.push(["This page is a picture: how to ask about it", () => toast("Take a screenshot, then share it to the " + aiName(ai) + " app with your question."), "info"]);
     else {
-      items.push(["Explain this page", () => askClaude("Explain this page simply. " + where + aiLang() + "\n\n---\n" + text), "quote"]);
-      HELP.forEach(([label, prompt, ic]) => items.push([label, () => askClaude(prompt.replace("%s", b.title) + " " + where + aiLang() + "\n\n---\n" + text), ic]));
+      items.push(["Explain this page", () => askAI("Explain this page simply. " + where + aiLang() + "\n\n---\n" + text, ai), "quote"]);
+      HELP.forEach(([label, prompt, ic]) => items.push([label, () => askAI(prompt.replace("%s", b.title) + " " + where + aiLang() + "\n\n---\n" + text, ai), ic]));
+      items.push(otherAI(k => helper(k)));
     }
     items.push(["Note about this page", () => { const n = prompt("Your note about page " + (current + 1)); if (n && n.trim()) addNote(n.trim() + "\n— " + b.title + ", page " + (current + 1)); }, "pencil"]);
-    items.push(persianToggle(helper));
-    menu("Reading helper · asks Claude about page " + (current + 1), items);
+    items.push(persianToggle(() => helper(ai)));
+    menu("Reading helper · asks " + aiName(ai) + " about page " + (current + 1), items);
   }
   let listening = false;
   function stopListening() { listening = false; sayBtn.classList.remove("on"); if (window.speechSynthesis) speechSynthesis.cancel(); }
@@ -1334,10 +1352,12 @@ PAGES.saved = (arg = {}) => {
     }
   }
   function hlMenu(h) {
+    const q = "From “" + h.title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + "\n\nExplain this passage and why it matters." + aiLang();
     menu(h.text.length > 140 ? h.text.slice(0, 140) + "…" : h.text, [
       ["Open in the book", () => { const b = library().find(x => x.id === h.book); if (!b) return toast("That book is no longer in the Library.");
         saveBook({...b, pos: h.part, scroll: 0}); openBook({...b, pos: h.part, scroll: 0}); }, "book"],
-      ["Ask Claude about it", () => askClaude("From “" + h.title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + "\n\nExplain this passage and why it matters." + aiLang()), "sparkles"],
+      ["Ask " + aiName() + " about it", () => askAI(q), "sparkles"],
+      otherAI(k => askAI(q, k)),
       [h.note ? "Edit note" : "Add a note", () => { const n = prompt("Your note", h.note || ""); if (n === null) return;
         store.set("highlights", store.get("highlights", []).map(x => x.time === h.time ? {...x, note: n.trim()} : x)); draw(); }, "pencil"],
       ["Copy to Notes", () => addNote("“" + h.text + "”\n— " + h.title + (h.note ? "\n\n" + h.note : "")), "note"],
@@ -1356,7 +1376,8 @@ PAGES.saved = (arg = {}) => {
     const all = store.get("words", []).slice().reverse();
     if (!all.length) return box.append(empty("star", "No words yet", "In a book, select one word and tap Word."));
     box.append(el("div", {class: "group"}, all.map(w => row(null, null, el("b", {}, w.word), w.sentence || w.book, undefined, () => menu(w.word, [
-      ["Meaning " + (persian(w.word) ? "in English" : "in Persian") + " (Claude)", () => askClaude(wordQuestion(w.word, w.sentence)), "sparkles"],
+      ["Meaning " + (persian(w.word) ? "in English" : "in Persian") + " (" + aiName() + ")", () => askAI(wordQuestion(w.word, w.sentence)), "sparkles"],
+      otherAI(k => askAI(wordQuestion(w.word, w.sentence), k)),
       ["Wiktionary", () => window.open("https://" + (persian(w.word) ? "fa" : "en") + ".wiktionary.org/wiki/" + encodeURIComponent(w.word), "_blank"), "globe"],
       ["Say it", () => speak(w.word, persian(w.word) ? "fa-IR" : "en-US"), "speaker"],
       ["Delete", () => { store.set("words", store.get("words", []).filter(x => x.time !== w.time)); draw(); }, "trash", true]])))));
@@ -1513,7 +1534,7 @@ PAGES.poem = (arg = {}) => {
       el("div", {class: "acts", dir: "ltr"},
         act("speaker", "خواندن", () => { if (window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel(); else speak(poem.plainText || "", "fa-IR"); }),
         act("info", meanings ? "بدون معنی" : "معنی", () => { meanings = !meanings; draw(); }),
-        act("sparkles", "Claude", () => askClaude((arg.faal ? "This is my Fal-e Hafez (فال حافظ). Interpret it for me in simple Persian and English:\n\n"
+        act("sparkles", aiName(), () => askAI((arg.faal ? "This is my Fal-e Hafez (فال حافظ). Interpret it for me in simple Persian and English:\n\n"
           : "Explain this Persian poem line by line in simple Persian, then summarise it in English:\n\n") + text)),
         act("note", "Notes", () => addNote(text)),
         act("share", "Share", () => shareText(poem.title, text))),
@@ -1542,10 +1563,13 @@ PAGES.settings = () => {
       row("target", "orange", "Daily goal", null, el("span", {class: "val"}, goal() + " min"), chooseGoal),
       row("speaker", "blue", "Read-aloud speed", null, el("span", {class: "val"}, RATES[store.get("tts_rate", 1)] + "×"),
         () => menu("Read-aloud speed", RATES.map((r, i) => [r + "×", () => { store.set("tts_rate", i); re(); }, i === store.get("tts_rate", 1) ? "speaker" : null])))),
-    el("div", {class: "h"}, "AI · Claude"),
+    el("div", {class: "h"}, "AI"),
     el("div", {class: "group"},
-      row("globe", "purple", "Answers in Persian", "The reading helper asks Claude to answer in فارسی", toggle(store.get("ai_fa", false), v => store.set("ai_fa", v)))),
-    el("div", {class: "foot-note"}, "The reading helper opens claude.ai (or the Claude app) with your question ready, and copies it too."),
+      row("sparkles", AIS[mainAI()].color, "Main AI", null, el("span", {class: "val"}, aiName()),
+        () => menu("Main AI", Object.keys(AIS).map(k => [AIS[k].name, () => { store.set("ai", k); re(); }, k === mainAI() ? "sparkles" : null]))),
+      row("globe", "purple", "Answers in Persian", "The reading helper asks the AI to answer in فارسی", toggle(store.get("ai_fa", false), v => store.set("ai_fa", v)))),
+    el("div", {class: "foot-note"}, "Questions open in " + aiName() + " (its app, if installed) and are copied too. "
+      + "Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini. " + (AIS[mainAI()].note || "")),
     el("div", {class: "h"}, "Your data"),
     el("div", {class: "group"},
       row("backup", "green", "Back up", "Highlights, words, notes and reading time", undefined, backup),

@@ -181,7 +181,7 @@ public class PoemActivity extends Page {
             meanings = !meanings;
             showPoem();
         }));
-        tools.addView(act("sparkles", "Claude", () -> ClaudeApp.ask(this, ("faal".equals(mode)
+        tools.addView(act("sparkles", AiApp.name(this), () -> AiApp.ask(this, ("faal".equals(mode)
                 ? "This is my Fal-e Hafez (فال حافظ). Interpret it for me in simple Persian and English:\n\n"
                 : "Explain this Persian poem line by line in simple Persian, then summarise it in English:\n\n")
                 + poem.optString("plainText").trim() + "\n— " + poem.optString("fullTitle"), null)));

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * A word you tapped: translate or look it up with the apps on the tablet
- * (Google Translate, a dictionary…), Wiktionary, Claude, or keep it in Words.
+ * (Google Translate, a dictionary…), Wiktionary, the AI (Claude, ChatGPT or Gemini), or keep it in Words.
  */
 final class WordLookup {
     private WordLookup() {
@@ -38,12 +38,16 @@ final class WordLookup {
                     .setClassName(r.activityInfo.packageName, r.activityInfo.name)));
         }
         icons.add("sparkles");
-        labels.add("Ask Claude: meaning " + (fa ? "in English" : "in Persian"));
-        actions.add(() -> ClaudeApp.ask(a, fa
+        String question = fa
                 ? "What does the Persian word «" + w + "» mean? Give the English meaning, a short explanation and an example."
                 + (sentence.isEmpty() ? "" : "\n\nIt appears here: " + sentence)
                 : "Explain the word \"" + w + "\" simply, give its Persian (فارسی) translation and one example sentence."
-                + (sentence.isEmpty() ? "" : "\n\nIt appears here: " + sentence), null));
+                + (sentence.isEmpty() ? "" : "\n\nIt appears here: " + sentence);
+        labels.add("Ask " + AiApp.name(a) + ": meaning " + (fa ? "in English" : "in Persian"));
+        actions.add(() -> AiApp.ask(a, question, null));
+        icons.add("more");
+        labels.add("Ask another AI…");
+        actions.add(() -> AiApp.choose(a, ai -> AiApp.ask(a, ai, question, null)));
         icons.add("book");
         labels.add("Wiktionary");
         actions.add(() -> a.startActivity(new Intent(Intent.ACTION_VIEW,
