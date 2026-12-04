@@ -1,6 +1,5 @@
 package io.github.aliihjt.aireader;
 
-import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
@@ -30,7 +29,17 @@ public class HighlightsActivity extends Page {
 
     @Override
     protected String title() {
-        return "Highlights";
+        return root() ? "Saved" : "Highlights";
+    }
+
+    @Override
+    protected boolean root() {
+        return getIntent().getStringExtra("uri") == null;
+    }
+
+    @Override
+    protected String tab() {
+        return "saved";
     }
 
     @Override
@@ -38,7 +47,9 @@ public class HighlightsActivity extends Page {
         only = getIntent().getStringExtra("uri");
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        add(list, 6);
+        if (root()) add(savedSwitcher("highlights"), 0);
+        else add(th.caption(getIntent().getStringExtra("title")), 0);
+        add(list, 18);
     }
 
     @Override
@@ -57,7 +68,7 @@ public class HighlightsActivity extends Page {
         }
         if (books.isEmpty()) {
             list.addView(th.caption("No highlights yet. In a book, select text (long-press and drag), "
-                    + "then tap 🖍 Highlight. Add a note to it if you like."));
+                    + "then tap Highlight. Add a note to it if you like."));
             return;
         }
         for (Map.Entry<String, List<ReadingData.Highlight>> e : books.entrySet()) {
@@ -66,7 +77,7 @@ public class HighlightsActivity extends Page {
             head.setGravity(android.view.Gravity.CENTER_VERTICAL);
             TextView t = th.text(name, 20, th.text, true);
             head.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            head.addView(th.secondaryButton("⇪ Export", v -> export(book, name)));
+            head.addView(th.secondaryButton("share", "Export", v -> export(book, name)));
             list.addView(head, th.fullWidth(list.getChildCount() == 0 ? 0 : 26));
             list.addView(th.caption(e.getValue().size() + " highlight" + (e.getValue().size() == 1 ? "" : "s")), th.fullWidth(2));
             for (ReadingData.Highlight h : e.getValue()) list.addView(card(h), th.fullWidth(10));
@@ -86,7 +97,7 @@ public class HighlightsActivity extends Page {
         quote.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         texts.addView(quote);
         if (!h.note.isEmpty()) {
-            TextView note = th.text("🗒 " + h.note, 15, th.accent, false);
+            TextView note = th.text(h.note, 15, th.text, false);
             note.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
             texts.addView(note, th.fullWidth(8));
         }
@@ -99,33 +110,24 @@ public class HighlightsActivity extends Page {
     }
 
     private void actions(ReadingData.Highlight h) {
-        new AlertDialog.Builder(this).setTitle(h.title)
-                .setItems(new String[]{"📖 Open in the book", "✨ Ask Claude about it", "🗒 Copy to Notes",
-                        "📋 Copy", "🗑 Delete"}, (d, w) -> {
-                    switch (w) {
-                        case 0:
-                            openBook(h);
-                            break;
-                        case 1:
-                            ClaudeApp.ask(this, "From “" + h.title + "”:\n\n" + h.text
-                                    + (h.note.isEmpty() ? "" : "\n\nMy note: " + h.note)
-                                    + "\n\nExplain this passage and why it matters.", null);
-                            break;
-                        case 2:
-                            NotesActivity.addNote(this, "“" + h.text + "”\n— " + h.title
-                                    + (h.note.isEmpty() ? "" : "\n\n" + h.note));
-                            toast("Saved in Notes");
-                            break;
-                        case 3:
-                            getSystemService(android.content.ClipboardManager.class)
-                                    .setPrimaryClip(android.content.ClipData.newPlainText("highlight", h.text));
-                            toast("Copied");
-                            break;
-                        default:
-                            ReadingData.removeHighlight(this, h.time);
-                            refresh();
-                    }
-                }).show();
+        Sheet.menu(this, h.text.length() > 140 ? h.text.substring(0, 140) + "…" : h.text,
+                new Sheet.Item("Open in the book", "book", () -> openBook(h)),
+                new Sheet.Item("Ask Claude about it", "sparkles", () -> ClaudeApp.ask(this, "From “" + h.title + "”:\n\n" + h.text
+                        + (h.note.isEmpty() ? "" : "\n\nMy note: " + h.note)
+                        + "\n\nExplain this passage and why it matters.", null)),
+                new Sheet.Item("Copy to Notes", "note", () -> {
+                    NotesActivity.addNote(this, "“" + h.text + "”\n— " + h.title + (h.note.isEmpty() ? "" : "\n\n" + h.note));
+                    toast("Saved in Notes");
+                }),
+                new Sheet.Item("Copy", "copy", () -> {
+                    getSystemService(android.content.ClipboardManager.class)
+                            .setPrimaryClip(android.content.ClipData.newPlainText("highlight", h.text));
+                    toast("Copied");
+                }),
+                new Sheet.Item("Delete", "trash", true, () -> {
+                    ReadingData.removeHighlight(this, h.time);
+                    refresh();
+                }));
     }
 
     private void openBook(ReadingData.Highlight h) {
@@ -144,19 +146,15 @@ public class HighlightsActivity extends Page {
     private void export(String book, String name) {
         String md = ReadingData.markdown(this, book, name);
         String file = name.replaceAll("[\\\\/:*?\"<>|]", " ").trim() + " - highlights.md";
-        new AlertDialog.Builder(this).setTitle("Export “" + name + "”")
-                .setItems(new String[]{"⬇️ Save to Downloads", "🗒 Copy to Notes",
-                        "📤 Share (Obsidian, Keep, email…)"}, (d, w) -> {
-                    if (w == 0) saveToDownloads(file, md);
-                    else if (w == 1) {
-                        NotesActivity.addNote(this, md);
-                        toast("Saved in Notes");
-                    } else {
-                        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
-                                .putExtra(Intent.EXTRA_SUBJECT, name + " – highlights")
-                                .putExtra(Intent.EXTRA_TEXT, md), "Share highlights"));
-                    }
-                }).show();
+        Sheet.menu(this, "Export highlights of “" + name + "”",
+                new Sheet.Item("Share (Obsidian, Keep, email…)", "share", () -> startActivity(Intent.createChooser(
+                        new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, name + " – highlights")
+                                .putExtra(Intent.EXTRA_TEXT, md), "Share highlights"))),
+                new Sheet.Item("Save to Downloads", "download", () -> saveToDownloads(file, md)),
+                new Sheet.Item("Copy to Notes", "note", () -> {
+                    NotesActivity.addNote(this, md);
+                    toast("Saved in Notes");
+                }));
     }
 
     private void saveToDownloads(String file, String md) {

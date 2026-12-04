@@ -73,7 +73,30 @@ public class ReaderActivity extends Page {
     private int index, total;
     private TextView where;
     private FrameLayout body;
-    private boolean night;
+    private boolean night;  // a dark reading theme
+    private String theme;
+
+    /** Reading themes, like Apple Books: key, name, paper, ink, bold. */
+    static final String[][] THEMES = {
+            {"original", "Original", "#FFFFFF", "#1D1D1F", ""}, {"quiet", "Quiet", "#4A4A4D", "#D8D8DA", ""},
+            {"paper", "Paper", "#F8F1E3", "#4A3B2C", ""}, {"bold", "Bold", "#FFFFFF", "#000000", "b"},
+            {"calm", "Calm", "#ECE6D6", "#2F2B24", ""}, {"night", "Night", "#000000", "#E5E5EA", ""}};
+    private int paper = Color.WHITE, ink = 0xFF1D1D1F;
+
+    private void loadTheme() {
+        theme = prefs.getString("reader_theme", prefs.getBoolean("reader_night", th.dark) ? "night" : "original");
+        if (th.mono) theme = th.dark ? "night" : "original";  // black & white screen: plain black on white
+        for (String[] t : THEMES) {
+            if (!t[0].equals(theme)) continue;
+            paper = Color.parseColor(t[2]);
+            ink = Color.parseColor(t[3]);
+        }
+        night = Color.luminance(paper) < 0.4f;
+    }
+
+    private boolean themeBold() {
+        return "bold".equals(theme);
+    }
     private boolean bold;          // Aa › Bold text: thicker letters, clearer on a black & white screen
     private boolean vazir;         // Aa › Persian font: Vazirmatn (bundled; no download, no Google)
     private boolean volumeKeys;    // Aa › Volume buttons turn pages
@@ -124,7 +147,7 @@ public class ReaderActivity extends Page {
         bookTitle = getIntent().getStringExtra("title");
         index = getIntent().getIntExtra("pos", 0);
         restoreScroll = BooksActivity.savedScroll(this, uri);
-        night = prefs.getBoolean("reader_night", th.dark);
+        loadTheme();
         bold = prefs.getBoolean("reader_bold", th.mono);
         vazir = prefs.getBoolean("reader_vazir", true);
         volumeKeys = prefs.getBoolean("reader_volume_keys", true);
@@ -133,8 +156,7 @@ public class ReaderActivity extends Page {
         content.addView(toolbar());
         content.addView(listenBar());
         body = new FrameLayout(this);
-        body.setBackground(Theme.round(night ? 0xFF1C1C1E : Color.WHITE, th.dp(12)));
-        body.setClipToOutline(true);
+        body.setBackgroundColor(paper);
         content.addView(body, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         try {
@@ -154,31 +176,39 @@ public class ReaderActivity extends Page {
     private View toolbar() {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.addView(tool("◀", v -> go(index - 1)));
-        where = th.text("", 14, th.secondary, true);
+        bar.addView(icon("back", "Previous", v -> go(index - 1)));
+        where = th.text("", 13, th.secondary, true);
         where.setGravity(Gravity.CENTER);
-        where.setPadding(th.dp(8), 0, th.dp(2), 0);
+        where.setMinWidth(th.dp(64));
         bar.addView(where);
-        bar.addView(tool("▶", v -> go(index + 1)));
+        bar.addView(icon("chevron", "Next", v -> go(index + 1)));
         // the rest scrolls sideways when the tablet is upright
         LinearLayout tools = new LinearLayout(this);
-        tools.addView(tool("A−", v -> scale(-1)));
-        tools.addView(tool("A+", v -> scale(1)));
-        tools.addView(tool("Aa", v -> textMenu()));
-        tools.addView(tool("🌙", v -> toggleNight()));
-        tools.addView(tool("🔊 Listen", v -> startListening()));
-        tools.addView(tool("🎧 Audiobook", v -> audiobook()));
-        tools.addView(tool("🖍 Highlight", v -> highlight()));
-        tools.addView(tool("🗒 Note", v -> note()));
-        tools.addView(tool("✨ Ask Claude", v -> askAi()));
-        tools.addView(tool("📤", v -> handoff()));
-        tools.addView(tool("📑", v -> startActivity(new Intent(this, HighlightsActivity.class)
+        tools.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        TextView aa = th.text("Aa", 19, th.accent, false);
+        aa.setTypeface(android.graphics.Typeface.SERIF);
+        aa.setGravity(Gravity.CENTER);
+        aa.setContentDescription("Themes & Settings");
+        th.click(aa, v -> themesSheet());
+        tools.addView(aa, new LinearLayout.LayoutParams(th.dp(44), th.dp(44)));
+        if ("pdf".equals(type)) {
+            tools.addView(icon("zoomout", "Smaller", v -> scale(-1)));
+            tools.addView(icon("zoomin", "Bigger", v -> scale(1)));
+        }
+        tools.addView(icon("speaker", "Read aloud", v -> startListening()));
+        tools.addView(icon("headphones", "Audiobook", v -> audiobook()));
+        tools.addView(icon("highlighter", "Highlight", v -> highlight()));
+        tools.addView(icon("note", "Note", v -> note()));
+        tools.addView(icon("sparkles", "Ask Claude", v -> askAi()));
+        tools.addView(icon("share", "Share", v -> handoff()));
+        tools.addView(icon("saved", "Highlights in this book", v -> startActivity(new Intent(this, HighlightsActivity.class)
                 .putExtra("uri", uri).putExtra("title", bookTitle))));
         HorizontalScrollView scroll = new HorizontalScrollView(this);
         scroll.setHorizontalScrollBarEnabled(false);
-        scroll.addView(tools);
+        scroll.setFillViewport(true);
+        scroll.addView(tools, new FrameLayout.LayoutParams(-1, -2, Gravity.END));
         bar.addView(scroll, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        bar.setPadding(0, 0, 0, th.dp(8));
+        bar.setPadding(th.dp(6), 0, th.dp(8), th.dp(4));
         return bar;
     }
 
@@ -187,7 +217,7 @@ public class ReaderActivity extends Page {
         listenBar = new LinearLayout(this);
         listenBar.setGravity(Gravity.CENTER_VERTICAL);
         listenBar.setVisibility(View.GONE);
-        TextView label = th.text("🔊 Reading aloud", 14, th.secondary, true);
+        TextView label = th.text("Reading aloud", 14, th.secondary, true);
         listenBar.addView(label, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         listenBar.addView(tool("⏮", v -> speakFrom(Math.max(0, sayAt - 1))));
         playButton = tool("⏸", v -> {
@@ -207,13 +237,24 @@ public class ReaderActivity extends Page {
         sleepButton = tool("⏲", v -> sleepTimer());
         listenBar.addView(sleepButton);
         listenBar.addView(tool("✕", v -> stopListening()));
-        listenBar.setPadding(0, 0, 0, th.dp(8));
+        listenBar.setPadding(th.dp(14), 0, th.dp(8), th.dp(8));
         return listenBar;
     }
 
     private String rateLabel() {
         float r = RATES[rate];
         return (r == (int) r ? String.valueOf((int) r) : String.valueOf(r)) + "×";
+    }
+
+    /** A toolbar button: a line icon in the accent colour, with a name for TalkBack. */
+    private View icon(String name, String label, View.OnClickListener l) {
+        ImageView i = th.icon(name, th.accent, 44);
+        i.setPadding(th.dp(10), th.dp(10), th.dp(10), th.dp(10));
+        i.setContentDescription(label);
+        i.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(Theme.alpha(th.accent, 0x33)), null, null));
+        th.click(i, l);
+        return i;
     }
 
     private TextView tool(String label, View.OnClickListener l) {
@@ -251,10 +292,105 @@ public class ReaderActivity extends Page {
         }
     }
 
-    private void toggleNight() {
-        night = !night;
-        prefs.edit().putBoolean("reader_night", night).apply();
-        body.setBackground(Theme.round(night ? 0xFF1C1C1E : Color.WHITE, th.dp(12)));
+    /** Apple Books' "Themes & Settings": text size, six themes, bold, the Persian font, volume buttons. */
+    private void themesSheet() {
+        Sheet s = Sheet.titled(this, "Themes & Settings");
+        int cardBg = th.mono ? th.card : th.dark ? 0xFF2C2C2E : 0xFFFFFFFF;
+        LinearLayout size = new LinearLayout(this);
+        size.setGravity(Gravity.CENTER_VERTICAL);
+        size.setBackground(th.surface(cardBg, th.dp(12)));
+        TextView small = th.text("A", 16, th.text, false), big = th.text("A", 26, th.text, false);
+        TextView pct = th.text("", 13, th.secondary, false);
+        Runnable showPct = () -> pct.setText(zoom + "%");
+        showPct.run();
+        for (TextView a : new TextView[]{small, big}) {
+            a.setTypeface(android.graphics.Typeface.SERIF);
+            a.setGravity(Gravity.CENTER);
+        }
+        th.click(small, v -> {
+            scale(-1);
+            showPct.run();
+        });
+        th.click(big, v -> {
+            scale(1);
+            showPct.run();
+        });
+        small.setContentDescription("Smaller text");
+        big.setContentDescription("Bigger text");
+        size.addView(small, new LinearLayout.LayoutParams(0, th.dp(52), 1f));
+        pct.setGravity(Gravity.CENTER);
+        size.addView(pct, new LinearLayout.LayoutParams(th.dp(64), -2));
+        size.addView(big, new LinearLayout.LayoutParams(0, th.dp(52), 1f));
+        s.add(size, 0);
+
+        if (!th.mono) {
+            LinearLayout grid = new LinearLayout(this);
+            grid.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout row = null;
+            List<TextView> tiles = new ArrayList<>();
+            for (int i = 0; i < THEMES.length; i++) {
+                String[] t = THEMES[i];
+                if (i % 3 == 0) {
+                    row = new LinearLayout(this);
+                    grid.addView(row, th.fullWidth(i == 0 ? 0 : 10));
+                }
+                TextView tile = th.text("Aa\n" + t[1], 13, Color.parseColor(t[3]), false);
+                android.text.SpannableString sp = new android.text.SpannableString("Aa\n" + t[1]);
+                sp.setSpan(new android.text.style.RelativeSizeSpan(2f), 0, 2, 0);
+                sp.setSpan(new android.text.style.TypefaceSpan("serif"), 0, 2, 0);
+                if (!t[4].isEmpty()) sp.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, 2, 0);
+                tile.setText(sp);
+                tile.setGravity(Gravity.CENTER);
+                tile.setLineSpacing(0, 1.1f);
+                tile.setPadding(0, th.dp(12), 0, th.dp(10));
+                tile.setTag(t[0]);
+                tiles.add(tile);
+                th.click(tile, v -> {
+                    prefs.edit().putString("reader_theme", t[0]).apply();
+                    loadTheme();
+                    paintThemes(tiles);
+                    applyTheme();
+                });
+                row.addView(tile, th.weighted(i % 3 == 0 ? 0 : 10));
+            }
+            paintThemes(tiles);
+            s.add(grid, 16);
+        }
+
+        LinearLayout group = th.group(
+                th.row(null, 0, "Bold text", null, th.toggle(bold, on -> {
+                    bold = on;
+                    prefs.edit().putBoolean("reader_bold", on).apply();
+                    applyStyle();
+                })),
+                th.row(null, 0, "Persian font: Vazirmatn", "Built in, no download", th.toggle(vazir, on -> {
+                    vazir = on;
+                    prefs.edit().putBoolean("reader_vazir", on).apply();
+                    applyStyle();
+                })),
+                th.row(null, 0, "Volume buttons turn pages", null, th.toggle(volumeKeys, on -> {
+                    volumeKeys = on;
+                    prefs.edit().putBoolean("reader_volume_keys", on).apply();
+                })));
+        group.setBackground(th.surface(cardBg, th.dp(12)));
+        group.setElevation(0);
+        s.add(group, 18);
+        s.show();
+    }
+
+    private void paintThemes(List<TextView> tiles) {
+        for (TextView tile : tiles) {
+            String key = (String) tile.getTag();
+            String[] t = THEMES[0];
+            for (String[] x : THEMES) if (x[0].equals(key)) t = x;
+            android.graphics.drawable.GradientDrawable g = Theme.round(Color.parseColor(t[2]), th.dp(14));
+            g.setStroke(key.equals(theme) ? th.dp(2.5f) : Math.max(1, th.dp(0.75f)), key.equals(theme) ? th.accent : 0x66808080);
+            tile.setBackground(g);
+        }
+    }
+
+    private void applyTheme() {
+        body.setBackgroundColor(paper);
         if (pdf != null) paintNight();
         else applyStyle();
     }
@@ -318,15 +454,22 @@ public class ReaderActivity extends Page {
         });
     }
 
+    /** The page in the reading theme: white paper becomes the theme's paper, black text its ink. */
     private void paintNight() {
-        if (!night) {
+        if (pageView == null) return;
+        if ("original".equals(theme) || "bold".equals(theme)) {
             pageView.setColorFilter(null);
             return;
         }
-        // white paper becomes dark grey, black text light grey
-        float k = -0.85f;
-        pageView.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(new float[]{
-                k, 0, 0, 0, 240, 0, k, 0, 0, 240, 0, 0, k, 0, 240, 0, 0, 0, 1, 0})));
+        float[] m = new float[20];
+        int[] shift = {16, 8, 0};
+        for (int c = 0; c < 3; c++) {
+            int p = (paper >> shift[c]) & 0xFF, i = (ink >> shift[c]) & 0xFF;
+            m[c * 5 + c] = (p - i) / 255f;  // 0 (black) -> ink, 255 (white) -> paper
+            m[c * 5 + 4] = i;
+        }
+        m[18] = 1;
+        pageView.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(m)));
     }
 
     // ---- EPUB ----
@@ -495,22 +638,6 @@ public class ReaderActivity extends Page {
         savePosition(0);
     }
 
-    /** Aa: bold text, the Persian font, and the volume buttons as page buttons. */
-    private void textMenu() {
-        String[] items = {"Bold text", "Persian font: Vazirmatn", "Volume buttons turn pages"};
-        boolean[] on = {bold, vazir, volumeKeys};
-        new android.app.AlertDialog.Builder(this).setTitle("Aa  Text")
-                .setMultiChoiceItems(items, on, (d, w, checked) -> on[w] = checked)
-                .setPositiveButton("Done", (d, w) -> {
-                    bold = on[0];
-                    vazir = on[1];
-                    volumeKeys = on[2];
-                    prefs.edit().putBoolean("reader_bold", bold).putBoolean("reader_vazir", vazir)
-                            .putBoolean("reader_volume_keys", volumeKeys).apply();
-                    applyStyle();
-                }).show();
-    }
-
     // ---- the volume buttons (and a keyboard's Page Down / Up, space) turn the page, without animation
 
     @Override
@@ -561,11 +688,11 @@ public class ReaderActivity extends Page {
         String css = fonts + "html{font-size:" + zoom + "% !important;scroll-behavior:auto !important}"
                 + "body{max-width:44em;margin:0 auto !important;padding:1.2em 1.4em 4em !important;line-height:1.75;"
                 + "font-family:" + (vazir ? "FPVazir," : "") + "sans-serif !important;"
-                + (bold ? "font-weight:600 !important;" : "")
-                + (night ? "background:#1c1c1e !important;color:#e5e5ea !important;" : "")
-                + (th.mono && !night ? "color:#000 !important;" : "")
+                + (bold || themeBold() ? "font-weight:600 !important;" : "")
+                + "background:" + css(paper) + " !important;color:" + css(ink) + " !important;"
                 + "}img,svg{max-width:100% !important;height:auto !important}"
-                + (night ? "a{color:#0a84ff}*{background-color:transparent !important;color:inherit !important}" : "")
+                + (!"original".equals(theme) ? "a{color:" + (night ? "#8e85ff" : "#5a4fd6") + "}"
+                + "*{background-color:transparent !important;color:inherit !important}" : "")
                 + ".fp-say{background-color:rgba(10,132,255,.18) !important;border-radius:6px}"
                 + ".fp-yellow{background-color:#ffe066 !important;color:#000 !important}"
                 + ".fp-green{background-color:#9be58f !important;color:#000 !important}"
@@ -578,6 +705,10 @@ public class ReaderActivity extends Page {
         web.evaluateJavascript("(function(){var s=document.getElementById('fp-style');"
                 + "if(!s){s=document.createElement('style');s.id='fp-style';(document.head||document.body).appendChild(s);}"
                 + "s.textContent=" + JSONObject.quote(css) + ";})()", null);
+    }
+
+    private static String css(int color) {
+        return String.format(Locale.ROOT, "#%06x", color & 0xFFFFFF);
     }
 
     private static String mime(String path) {
@@ -616,49 +747,48 @@ public class ReaderActivity extends Page {
 
     /** Claude as a reading helper: summary, quiz, explain simply, key words, Persian summary. */
     private static final String[][] HELP = {
-            {"📝  Summarise this part", "Summarise this part of “%s” in a few short lines."},
-            {"❓  Quiz me on this part", "Ask me 5 questions about this part of “%s”, one at a time. Wait for my answer each time, "
+            {"note", "Summarise this part", "Summarise this part of “%s” in a few short lines."},
+            {"target", "Quiz me on this part", "Ask me 5 questions about this part of “%s”, one at a time. Wait for my answer each time, "
                     + "tell me if I was right, then ask the next."},
-            {"🧒  Explain like I'm 10", "Explain this part of “%s” as if I were 10 years old."},
-            {"🔤  Key words and meanings", "List the hardest words in this part of “%s” with a simple meaning "
+            {"sparkles", "Explain like I’m 10", "Explain this part of “%s” as if I were 10 years old."},
+            {"star", "Key words and meanings", "List the hardest words in this part of “%s” with a simple meaning "
                     + "and their Persian (فارسی) translation."},
-            {"🇮🇷  خلاصه به فارسی", "این بخش از کتاب «%s» را به فارسی ساده خلاصه کن."},
-            {"🧭  What happened so far", "I'm at this part of “%s”. Without spoilers beyond it, remind me what has happened so far."}};
+            {"globe", "خلاصه به فارسی", "این بخش از کتاب «%s» را به فارسی ساده خلاصه کن."},
+            {"list", "What happened so far", "I'm at this part of “%s”. Without spoilers beyond it, remind me what has happened so far."}};
 
     private void askAi() {
         selection(sel -> {
-            java.util.List<String> labels = new java.util.ArrayList<>();
-            if (!sel.isEmpty()) labels.add("💬  Explain the selected text");
-            for (String[] h : HELP) labels.add(h[0]);
             boolean fa = prefs.getBoolean("ai_persian", false);
-            labels.add(fa ? "🌐  Answers in Persian: on (tap to turn off)" : "🌐  Answers in Persian: off (tap to turn on)");
-            new AlertDialog.Builder(this).setTitle("✨ Reading helper")
-                    .setItems(labels.toArray(new String[0]), (d, w) -> {
-                        int i = sel.isEmpty() ? w : w - 1;
-                        if (w == labels.size() - 1) {
-                            prefs.edit().putBoolean("ai_persian", !fa).apply();
-                            askAi();
-                            return;
+            List<Sheet.Item> items = new ArrayList<>();
+            int first = sel.isEmpty() ? 0 : -1;
+            for (int n = first; n < HELP.length; n++) {
+                int i = n;
+                items.add(new Sheet.Item(i < 0 ? "Explain the selected text" : HELP[i][1], i < 0 ? "quote" : HELP[i][0], () -> {
+                    String lang = fa ? "\n\nAnswer in Persian (فارسی)." : "";
+                    if (i < 0) {
+                        open("Explain this passage from “" + bookTitle + "”:\n\n" + sel + lang);
+                        return;
+                    }
+                    String prompt = String.format(HELP[i][2], bookTitle) + lang;
+                    if (pdf != null) {  // a PDF page goes to Claude as a picture
+                        if (pageBitmap != null) ClaudeApp.ask(this, prompt + "\n\n(This is page " + (index + 1) + ".)", pageBitmap);
+                        return;
+                    }
+                    web.evaluateJavascript("document.body.innerText.substring(0,20000)", v -> {
+                        String text = "";
+                        try {
+                            text = new JSONArray("[" + v + "]").getString(0).trim();
+                        } catch (Exception ignored) {
                         }
-                        String lang = fa ? "\n\nAnswer in Persian (فارسی)." : "";
-                        if (i < 0) {
-                            open("Explain this passage from “" + bookTitle + "”:\n\n" + sel + lang);
-                            return;
-                        }
-                        String prompt = String.format(HELP[i][1], bookTitle) + lang;
-                        if (pdf != null) {  // a PDF page goes to Claude as a picture
-                            if (pageBitmap != null) ClaudeApp.ask(this, prompt + "\n\n(This is page " + (index + 1) + ".)", pageBitmap);
-                            return;
-                        }
-                        web.evaluateJavascript("document.body.innerText.substring(0,20000)", v -> {
-                            String text = "";
-                            try {
-                                text = new JSONArray("[" + v + "]").getString(0).trim();
-                            } catch (Exception ignored) {
-                            }
-                            open(prompt + "\n\n---\n" + text);
-                        });
-                    }).show();
+                        open(prompt + "\n\n---\n" + text);
+                    });
+                }));
+            }
+            items.add(new Sheet.Item(fa ? "Answers in Persian: on" : "Answers in Persian: off", "globe", () -> {
+                prefs.edit().putBoolean("ai_persian", !fa).apply();
+                askAi();
+            }));
+            Sheet.menu(this, "Reading helper", items);
         });
     }
 
@@ -931,13 +1061,17 @@ public class ReaderActivity extends Page {
     private void sleepTimer() {
         String[] names = {"Off", "15 minutes", "30 minutes", "60 minutes", "End of this part"};
         int[] minutes = {0, 15, 30, 60, -1};
-        new AlertDialog.Builder(this).setTitle("Stop reading after")
-                .setItems(names, (d, w) -> {
-                    main.removeCallbacks(sleepStop);
-                    stopAtPartEnd = minutes[w] < 0;
-                    if (minutes[w] > 0) main.postDelayed(sleepStop, minutes[w] * 60_000L);
-                    sleepButton.setText(minutes[w] == 0 ? "⏲" : minutes[w] < 0 ? "⏲ part" : "⏲ " + minutes[w] + "m");
-                }).show();
+        List<Sheet.Item> items = new ArrayList<>();
+        for (int n = 0; n < names.length; n++) {
+            int w = n;
+            items.add(new Sheet.Item(names[w], w == 0 ? "close" : w == 4 ? "book" : "moon", () -> {
+                main.removeCallbacks(sleepStop);
+                stopAtPartEnd = minutes[w] < 0;
+                if (minutes[w] > 0) main.postDelayed(sleepStop, minutes[w] * 60_000L);
+                sleepButton.setText(minutes[w] == 0 ? "⏲" : minutes[w] < 0 ? "⏲ part" : "⏲ " + minutes[w] + "m");
+            }));
+        }
+        Sheet.menu(this, "Stop reading after", items);
     }
 
     // ---- audiobook: keeps reading with the screen off ----

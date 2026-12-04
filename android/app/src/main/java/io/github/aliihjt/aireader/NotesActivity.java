@@ -25,17 +25,32 @@ public class NotesActivity extends Page {
 
     @Override
     protected String title() {
-        return "Notes";
+        return "Saved";
+    }
+
+    @Override
+    protected boolean root() {
+        return true;
+    }
+
+    @Override
+    protected View navButtons() {
+        LinearLayout row = new LinearLayout(this);
+        row.addView(navButton("share", v -> shareAll()));
+        row.addView(navButton("plus", v -> edit(-1)));
+        return row;
+    }
+
+    @Override
+    protected String tab() {
+        return "saved";
     }
 
     @Override
     protected void build() {
         prefs = getSharedPreferences(Prefs.NAME, MODE_PRIVATE);
-        LinearLayout top = new LinearLayout(this);
-        top.addView(th.primaryButton("＋  New note", v -> edit(-1)), th.weighted(0));
-        top.addView(th.secondaryButton("📤  Share all", v -> shareAll()), th.weighted(10));
-        add(top, 6);
-        add(th.caption("Tap a note to edit it. Share all sends them as one text (Obsidian, Keep, email…)."), 8);
+        add(savedSwitcher("notes"), 0);
+        add(th.caption("Tap + for a new note, a note to edit it. Share sends them all as one text (Obsidian, Keep, email…)."), 14);
         grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         add(grid, 16);

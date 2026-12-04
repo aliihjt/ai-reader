@@ -31,15 +31,16 @@ final class Theme {
     static final int RED = 0xFFFF3B30;
     static final int PINK = 0xFFFF2D55;
     static final int PURPLE = 0xFFAF52DE;
-    static final int INDIGO = 0xFF5856D6;
+    static final int INDIGO = 0xFF5A4FD6;
     static final int TEAL = 0xFF30B0C7;
     static final int GRAY = 0xFF8E8E93;
     static final int YELLOW = 0xFFFFCC00;
 
     final Context ctx;
     final boolean dark;
-    final int background;   // page background
-    final int card;         // cards and grouped lists
+    int background;         // page background (grey, or white on Home / Library / Discover)
+    int card;               // cards and grouped lists
+    boolean plainPage;      // white page, light grey cards (Apple Books)
     final int text;         // primary text
     final int secondary;    // secondary text
     final int separator;
@@ -74,12 +75,50 @@ final class Theme {
             secondary = dark ? 0x99EBEBF5 : 0x993C3C43;
             separator = dark ? 0xFF38383A : 0xFFC6C6C8;
             fill = dark ? 0xFF2C2C2E : 0xFFE5E5EA;
-            accent = dark ? 0xFF0A84FF : BLUE;
+            accent = dark ? 0xFF8E85FF : INDIGO;
             onAccent = 0xFFFFFFFF;
             onWall = 0xFFFFFFFF;
             wallShadow = 0x99000000;
             outline = 0;
         }
+    }
+
+    /** Apple Books pages: white (black) background and soft grey cards instead of the grouped grey. */
+    void plain() {
+        plainPage = true;
+        if (mono) return;
+        background = dark ? 0xFF000000 : 0xFFFFFFFF;
+        card = dark ? 0xFF1C1C1E : 0xFFF2F2F7;
+    }
+
+    // ---- line icons (res/drawable/ic_*.xml, made by tools/icons.py; the web app has the same ones) ----
+
+    @android.annotation.SuppressLint("DiscouragedApi")
+    static int iconId(Context c, String name) {
+        if (name == null || !name.matches("[a-z]+")) return 0;
+        return c.getResources().getIdentifier("ic_" + name, "drawable", c.getPackageName());
+    }
+
+    Drawable iconDrawable(String name, int color, float sizeDp) {
+        int id = iconId(ctx, name);
+        if (id == 0) return null;
+        Drawable d = ctx.getDrawable(id).mutate();
+        d.setTint(color);
+        d.setBounds(0, 0, dp(sizeDp), dp(sizeDp));
+        return d;
+    }
+
+    android.widget.ImageView icon(String name, int color, float sizeDp) {
+        android.widget.ImageView v = new android.widget.ImageView(ctx);
+        v.setImageDrawable(iconDrawable(name, color, sizeDp));
+        v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        v.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)));
+        return v;
+    }
+
+    /** A colour with alpha 0..255. */
+    static int alpha(int color, int a) {
+        return (color & 0x00FFFFFF) | (a << 24);
     }
 
     static final String BW = "bw_screen";  // "auto" (follow Android's grayscale), "on" or "off"
@@ -120,7 +159,7 @@ final class Theme {
     }
 
     TextView largeTitle(String s) {
-        TextView t = text(s, 32, text, false);
+        TextView t = text(s, 33, text, false);
         t.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         return t;
     }
@@ -168,12 +207,21 @@ final class Theme {
         LinearLayout c = new LinearLayout(ctx);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setBackground(surface(card, dp(18)));
-        if (!dark && !mono) c.setElevation(dp(1));
+        if (!dark && !mono && !plainPage) c.setElevation(dp(1));
         return c;
     }
 
     /** Coloured rounded square with a white symbol, as in iPad Settings. */
-    TextView iconChip(String symbol, int color, int sizeDp) {
+    View iconChip(String symbol, int color, int sizeDp) {
+        if (iconId(ctx, symbol) != 0) {
+            android.widget.ImageView v = icon(symbol, mono ? text : 0xFFFFFFFF, sizeDp);
+            int pad = Math.round(dp(sizeDp) * 0.18f);
+            v.setPadding(pad, pad, pad, pad);
+            GradientDrawable g = round(mono ? card : color, dp(sizeDp * 0.24f));
+            if (mono) g.setStroke(Math.max(1, dp(1f)), outline);
+            v.setBackground(g);
+            return v;
+        }
         if (mono) {  // white square, black outline and symbol: colours would all be the same grey
             TextView t = text(symbol, sizeDp * 0.45f, text, true);
             t.setGravity(Gravity.CENTER);
@@ -261,7 +309,7 @@ final class Theme {
             b.setBackground(new RippleDrawable(ColorStateList.valueOf(dark ? 0x33FFFFFF : 0x1F000000),
                     surface(card, dp(14)), round(0xFFFFFFFF, dp(14))));
         } else {
-            b.setBackground(pressable((accent & 0x00FFFFFF) | 0x1F000000, dp(14)));
+            b.setBackground(pressable((accent & 0x00FFFFFF) | (dark ? 0x2E000000 : 0x1F000000), dp(14)));
         }
         click(b, l);
         return b;
@@ -297,7 +345,7 @@ final class Theme {
         r.setMinimumHeight(dp(52));
         r.setPadding(dp(14), dp(8), dp(14), dp(8));
         if (symbol != null) {
-            TextView chip = iconChip(symbol, color, 30);
+            View chip = iconChip(symbol, color, 30);
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) chip.getLayoutParams();
             lp.rightMargin = dp(14);
             r.addView(chip);
@@ -364,8 +412,30 @@ final class Theme {
         return s;
     }
 
-    TextView chevron() {
-        return text("›", 22, secondary, false);
+    View chevron() {
+        android.widget.ImageView v = icon("chevron", alpha(secondary, 0x99), 18);
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) v.getLayoutParams();
+        lp.leftMargin = dp(6);
+        return v;
+    }
+
+    /** A button with a line icon before the label. */
+    TextView withIcon(TextView b, String icon) {
+        Drawable d = iconDrawable(icon, b.getCurrentTextColor(), 21);
+        if (d != null) {
+            b.setCompoundDrawablesRelative(d, null, null, null);
+            b.setCompoundDrawablePadding(dp(8));
+            b.setPadding(dp(16), 0, dp(16), 0);
+        }
+        return b;
+    }
+
+    TextView primaryButton(String icon, String label, View.OnClickListener l) {
+        return withIcon(primaryButton(label, l), icon);
+    }
+
+    TextView secondaryButton(String icon, String label, View.OnClickListener l) {
+        return withIcon(secondaryButton(label, l), icon);
     }
 
     SeekBar slider(int max, int value, java.util.function.IntConsumer change) {

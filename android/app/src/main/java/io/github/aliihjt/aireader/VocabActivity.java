@@ -1,6 +1,5 @@
 package io.github.aliihjt.aireader;
 
-import android.app.AlertDialog;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -18,15 +17,35 @@ public class VocabActivity extends Page {
 
     @Override
     protected String title() {
-        return "Words";
+        return "Saved";
+    }
+
+    @Override
+    protected boolean root() {
+        return true;
+    }
+
+    @Override
+    protected String tab() {
+        return "saved";
     }
 
     @Override
     protected void build() {
+        add(savedSwitcher("words"), 0);
         LinearLayout top = new LinearLayout(this);
+        top.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        top.setPadding(th.dp(10), 0, th.dp(10), 0);
+        top.setBackground(th.surface(th.mono ? th.card : Theme.alpha(Theme.GRAY, 0x1F), th.dp(10)));
+        top.addView(th.icon("search", th.secondary, 18));
         EditText search = new EditText(this);
         search.setHint("Search words");
         search.setSingleLine(true);
+        search.setBackground(null);
+        search.setTextSize(16 * Ui.scale);
+        search.setTextColor(th.text);
+        search.setHintTextColor(th.secondary);
+        search.setPadding(th.dp(8), th.dp(10), 0, th.dp(10));
         search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -43,9 +62,9 @@ public class VocabActivity extends Page {
             }
         });
         top.addView(search, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        top.addView(th.primaryButton("✨ Quiz me", v -> quiz()));
-        add(top, 6);
-        add(th.caption("In a book, double-tap a word, then “Save to Words”."), 6);
+        add(top, 16);
+        add(th.secondaryButton("sparkles", "Quiz me with Claude", v -> quiz()), 10);
+        add(th.caption("In a book, double-tap a word, then “Save to Words”."), 8);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         add(list, 14);
@@ -75,14 +94,12 @@ public class VocabActivity extends Page {
     }
 
     private void actions(ReadingData.Word w) {
-        new AlertDialog.Builder(this).setTitle(w.word)
-                .setItems(new String[]{"🔎 Look it up", "🗑 Remove"}, (d, i) -> {
-                    if (i == 0) WordLookup.show(this, w.word, w.sentence, w.book);
-                    else {
-                        ReadingData.removeWord(this, w.time);
-                        refresh();
-                    }
-                }).show();
+        Sheet.menu(this, w.word,
+                new Sheet.Item("Look it up", "search", () -> WordLookup.show(this, w.word, w.sentence, w.book)),
+                new Sheet.Item("Remove", "trash", true, () -> {
+                    ReadingData.removeWord(this, w.time);
+                    refresh();
+                }));
     }
 
     /** Sends the newest 30 words to Claude for a short quiz. */

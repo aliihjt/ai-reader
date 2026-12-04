@@ -34,6 +34,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".LibraryActivity" android:exported="false" />
         <activity android:name=".GetBooksActivity" android:exported="false" />
         <activity android:name=".ReaderActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />

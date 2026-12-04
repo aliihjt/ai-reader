@@ -1,149 +1,164 @@
 package io.github.aliihjt.aireader;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** The top of the library: the book you're reading, and today's goal, streak and week. */
+/** Home's cards: today's reading goal (ring, streak, week) and the More to Explore tiles. */
 final class HomeCards {
     private final Activity a;
     private final Theme th;
-    private final Runnable resume;
+    private final Runnable redraw;
 
-    HomeCards(Activity a, Theme th, Runnable resume) {
+    HomeCards(Activity a, Theme th, Runnable redraw) {
         this.a = a;
         this.th = th;
-        this.resume = resume;
-    }
-
-    // ---- continue reading ----
-
-    View continueCard() {
-        LinearLayout card = th.card();
-        card.setPadding(th.dp(16), th.dp(16), th.dp(16), th.dp(16));
-        List<BooksActivity.Book> books = BooksActivity.library(a);
-        if (books.isEmpty()) {
-            card.addView(th.text("Start a book", 20, th.text, true));
-            card.addView(th.caption("Add your PDFs and EPUBs, or download free classics and Persian poetry."), th.fullWidth(6));
-            LinearLayout b = new LinearLayout(a);
-            b.addView(th.primaryButton("＋ Add books", v -> a.startActivity(new Intent(a, BooksActivity.class))), th.weighted(0));
-            b.addView(th.secondaryButton("📚 Get free books", v -> a.startActivity(new Intent(a, GetBooksActivity.class))),
-                    th.weighted(10));
-            card.addView(b, th.fullWidth(14));
-            return card;
-        }
-        BooksActivity.Book book = books.get(0);  // the most recently read
-        LinearLayout row = new LinearLayout(a);
-        FrameLayout cover = new FrameLayout(a);
-        int color = book.type.equals("pdf") ? Theme.RED : book.type.equals("epub") ? Theme.INDIGO : Theme.GRAY;
-        cover.setBackground(th.mono ? th.surface(th.card, th.dp(8)) : Theme.round(color, th.dp(8)));
-        cover.setClipToOutline(true);
-        cover.setElevation(th.dp(3));
-        TextView name = th.text(book.title, 12, th.mono ? th.text : Color.WHITE, true);
-        name.setPadding(th.dp(8), th.dp(8), th.dp(8), th.dp(8));
-        name.setMaxLines(5);
-        cover.addView(name);
-        ImageView page = new ImageView(a);
-        page.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        cover.addView(page, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
-        if (book.type.equals("pdf")) BooksActivity.pdfCover(a, book, th.dp(92), page);
-        row.addView(cover, new LinearLayout.LayoutParams(th.dp(92), th.dp(130)));
-
-        LinearLayout texts = new LinearLayout(a);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(th.dp(16), 0, 0, 0);
-        texts.addView(th.caption("CONTINUE READING"));
-        TextView title = th.text(book.title, 20, th.text, true);
-        title.setMaxLines(2);
-        texts.addView(title, th.fullWidth(4));
-        String where = book.total > 0 ? (book.type.equals("pdf") ? "Page " : "Part ") + (book.position + 1)
-                + " of " + book.total : "Not started";
-        texts.addView(th.caption(where), th.fullWidth(4));
-        ProgressBar bar = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(1000);
-        bar.setProgress(book.total > 0 ? (book.position + 1) * 1000 / book.total : 0);
-        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(th.accent));
-        texts.addView(bar, th.fullWidth(8));
-        texts.addView(th.primaryButton("📖  Continue", v -> BooksActivity.open(a, book)), th.fullWidth(10));
-        row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        card.addView(row);
-        th.click(cover, v -> BooksActivity.open(a, book));
-        return card;
+        this.redraw = redraw;
     }
 
     // ---- today's goal, streak, week ----
 
     View todayCard() {
         LinearLayout card = th.card();
-        card.setPadding(th.dp(16), th.dp(16), th.dp(16), th.dp(16));
+        card.setPadding(th.dp(18), th.dp(18), th.dp(18), th.dp(16));
         LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
         int goal = ReadingData.goal(a), today = ReadingData.minutes(a, 0), streak = ReadingData.streak(a);
-        Ring ring = new Ring(a, Math.min(1f, today / (float) goal), th.accent, th.fill);
-        row.addView(ring, new LinearLayout.LayoutParams(th.dp(84), th.dp(84)));
+
+        FrameLayout ringBox = new FrameLayout(a);
+        ringBox.addView(new Ring(a, Math.min(1f, today / (float) goal), th.accent,
+                th.mono ? th.fill : Theme.alpha(th.secondary, 0x33)), new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout num = new LinearLayout(a);
+        num.setOrientation(LinearLayout.VERTICAL);
+        num.setGravity(Gravity.CENTER);
+        TextView n = th.text(String.valueOf(today), 22, th.text, false);
+        n.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        num.addView(n);
+        num.addView(th.text("of " + goal + " min", 10.5f, th.secondary, false));
+        ringBox.addView(num, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        row.addView(ringBox, new LinearLayout.LayoutParams(th.dp(88), th.dp(88)));
 
         LinearLayout texts = new LinearLayout(a);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(th.dp(16), 0, 0, 0);
-        texts.addView(th.caption("TODAY"));
-        texts.addView(th.text(today + " of " + goal + " min", 20, th.text, true), th.fullWidth(2));
-        texts.addView(th.caption(today >= goal ? "🎉 Goal reached!" : (goal - today) + " min to go"), th.fullWidth(2));
-        texts.addView(th.text(streak > 0 ? "🔥 " + streak + "-day streak" : "Read today to start a streak",
-                15, streak > 0 ? Theme.ORANGE : th.secondary, true), th.fullWidth(6));
+        texts.setPadding(th.dp(18), 0, 0, 0);
+        TextView head = th.text("Today’s Reading", 20, th.text, false);
+        head.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        texts.addView(head);
+        TextView sub = th.text(today >= goal ? "Goal reached. Well done!" : (goal - today) + " minutes to reach your goal",
+                15, th.secondary, false);
+        texts.addView(sub, th.fullWidth(4));
+        texts.addView(th.text(streak > 0 ? "🔥 " + streak + (streak == 1 ? " day" : " days") + " in a row" : "Read today to start a streak",
+                15, streak > 0 ? (th.mono ? th.text : Theme.ORANGE) : th.secondary, streak > 0), th.fullWidth(8));
         row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(week(goal));
         card.addView(row);
+
+        View line = new View(a);
+        line.setBackgroundColor(th.separator);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, Math.max(1, th.dp(0.5f)));
+        llp.topMargin = th.dp(16);
+        llp.bottomMargin = th.dp(12);
+        card.addView(line, llp);
+        card.addView(week(goal));
         th.click(card, v -> chooseGoal());
         return card;
     }
 
-    /** Seven small bars, today on the right; full colour when the goal was met. */
+    /** The last seven days as circles, today on the right: filled when the goal was met. */
     private View week(int goal) {
-        LinearLayout bars = new LinearLayout(a);
-        bars.setGravity(Gravity.BOTTOM);
+        LinearLayout days = new LinearLayout(a);
         int[] w = ReadingData.week(a);
         for (int i = 0; i < 7; i++) {
             LinearLayout col = new LinearLayout(a);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
-            View bar = new View(a);
-            float f = Math.min(1f, w[i] / (float) goal);
-            bar.setBackground(Theme.round(w[i] >= goal ? th.accent : w[i] > 0 ? 0x8C0A84FF : th.fill, th.dp(3)));
-            col.addView(bar, new LinearLayout.LayoutParams(th.dp(10), Math.max(th.dp(4), Math.round(th.dp(56) * f))));
-            TextView day = th.caption(ReadingData.weekdayLetter(6 - i));
-            day.setTextSize(11);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            boolean met = w[i] >= goal, some = w[i] > 0;
+            TextView dot = th.text(met ? "✓" : "", 13, th.mono ? th.background : 0xFFFFFFFF, true);
+            dot.setGravity(Gravity.CENTER);
+            dot.setBackground(Theme.round(met ? th.accent : some ? Theme.alpha(th.accent, 0x40)
+                    : (th.mono ? th.fill : Theme.alpha(th.secondary, 0x22)), th.dp(14)));
+            col.addView(dot, new LinearLayout.LayoutParams(th.dp(28), th.dp(28)));
+            TextView day = th.text(ReadingData.weekdayLetter(6 - i), 11, i == 6 ? th.text : th.secondary, i == 6);
+            day.setPadding(0, th.dp(5), 0, 0);
             col.addView(day);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(th.dp(16), th.dp(76));
-            lp.leftMargin = th.dp(2);
-            bars.addView(col, lp);
+            days.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         }
-        return bars;
+        return days;
     }
 
     private void chooseGoal() {
         int[] options = {10, 15, 20, 30, 45, 60, 90};
-        String[] names = new String[options.length];
-        for (int i = 0; i < options.length; i++) names[i] = options[i] + " minutes a day";
-        new AlertDialog.Builder(a).setTitle("Daily reading goal")
-                .setItems(names, (d, w) -> {
-                    ReadingData.setGoal(a, options[w]);
-                    resume.run();
-                }).show();
+        int now = ReadingData.goal(a);
+        List<Sheet.Item> items = new ArrayList<>();
+        for (int m : options) {
+            items.add(new Sheet.Item(m + " minutes a day", m == now ? "target" : null, () -> {
+                ReadingData.setGoal(a, m);
+                redraw.run();
+            }));
+        }
+        Sheet.menu(a, "Daily reading goal", items);
+    }
+
+    // ---- More to Explore ----
+
+    View tiles() {
+        LinearLayout grid = new LinearLayout(a);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout r1 = new LinearLayout(a), r2 = new LinearLayout(a);
+        r1.addView(tile("dice", "فال حافظ", "Make a wish, then tap", 0xFFB04BD8, 0xFF6A3FD1,
+                () -> a.startActivity(new Intent(a, PoemActivity.class).putExtra("mode", "faal"))), th.weighted(0));
+        r1.addView(tile("globe", "Free Classics", "75,000 books from Gutenberg", 0xFF3D7BF0, 0xFF5A4FD6,
+                () -> Page.openTab(a, "discover")), th.weighted(12));
+        r2.addView(tile("highlighter", "Highlights", ReadingData.highlights(a, null).size() + " saved", 0xFFFF9F0A, 0xFFFF5E3A,
+                () -> saved("highlights")), th.weighted(0));
+        r2.addView(tile("star", "Words", ReadingData.words(a).size() + " to learn", 0xFF30B0C7, 0xFF2E7DD6,
+                () -> saved("words")), th.weighted(12));
+        grid.addView(r1);
+        grid.addView(r2, th.fullWidth(12));
+        return grid;
+    }
+
+    private void saved(String which) {
+        a.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE).edit().putString("saved_tab", which).apply();
+        Page.openTab(a, "saved");
+    }
+
+    private View tile(String icon, String title, String sub, int from, int to, Runnable go) {
+        LinearLayout t = new LinearLayout(a);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setPadding(th.dp(16), th.dp(16), th.dp(16), th.dp(14));
+        t.setMinimumHeight(th.dp(132));
+        int fg = th.mono ? th.text : 0xFFFFFFFF;
+        if (th.mono) {
+            t.setBackground(th.surface(th.card, th.dp(16)));
+        } else {
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{from, to});
+            g.setCornerRadius(th.dp(16));
+            t.setBackground(g);
+        }
+        t.addView(th.icon(icon, fg, 30));
+        t.addView(new View(a), new LinearLayout.LayoutParams(1, 0, 1f));
+        TextView name = th.text(title, 18, fg, false);
+        name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        t.addView(name, th.fullWidth(14));
+        TextView s = th.text(sub, 13, th.mono ? th.secondary : 0xD9FFFFFF, false);
+        s.setSingleLine(true);
+        s.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.addView(s, th.fullWidth(3));
+        th.click(t, v -> go.run());
+        return t;
     }
 
     static final class Ring extends View {
@@ -154,7 +169,7 @@ final class HomeCards {
         Ring(Context c, float done, int color, int trackColor) {
             super(c);
             this.done = done;
-            float w = c.getResources().getDisplayMetrics().density * 10;
+            float w = c.getResources().getDisplayMetrics().density * 8;
             for (Paint p : new Paint[]{track, arc}) {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(w);
@@ -172,5 +187,4 @@ final class HomeCards {
             if (done > 0) c.drawArc(box, -90, Math.max(2, 360 * done), false, arc);
         }
     }
-
 }

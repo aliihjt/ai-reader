@@ -1,22 +1,14 @@
 package io.github.aliihjt.aireader;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.graphics.Bitmap;
-import android.graphics.Color;
-import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -29,30 +21,53 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Books: your PDF, EPUB and text files as a library with covers and reading
- * progress. The files stay where they are; AI Reader only remembers them.
+ * Home, the first screen (like Apple Books): the books you're reading as covers,
+ * today's reading goal, and more to explore. The library itself (every book) is
+ * {@link LibraryActivity}. The files stay where they are; AI Reader only
+ * remembers them.
  */
 public class BooksActivity extends Page {
     private static final String LIBRARY = "books";
     private static final int PICK = 51;
-    private LinearLayout grid, cards;
+    protected LinearLayout page;
 
     static final class Book {
-        final String uri, title, type;
-        final int position, total;
+        final String uri, title, type, author;
+        final int position, total, scroll;
+        final long opened;
 
         Book(JSONObject o) {
             uri = o.optString("uri");
             title = o.optString("title");
             type = o.optString("type");
+            author = o.optString("author");
             position = o.optInt("pos", 0);
             total = o.optInt("total", 0);
+            scroll = o.optInt("scroll", 0);
+            opened = o.optLong("opened", 0);
+        }
+
+        /** 0..1 through the whole book. */
+        float progress() {
+            if (total <= 0) return 0;
+            float inside = "pdf".equals(type) ? 1 : scroll / 1000f;
+            return Math.min(1f, (position + inside) / total);
+        }
+
+        boolean finished() {
+            return total > 0 && progress() >= 0.995f;
+        }
+
+        String progressText() {
+            if (total <= 0) return "New";
+            if (finished()) return "Finished";
+            return Math.max(1, Math.round(progress() * 100)) + "%";
         }
     }
 
     @Override
     protected String title() {
-        return "Library";
+        return "Home";
     }
 
     @Override
@@ -61,50 +76,142 @@ public class BooksActivity extends Page {
     }
 
     @Override
+    protected String tab() {
+        return "home";
+    }
+
+    @Override
+    protected boolean plain() {
+        return true;
+    }
+
+    @Override
     protected View navButtons() {
-        LinearLayout row = new LinearLayout(this);
-        row.addView(navButton("🗒", v -> startActivity(new Intent(this, NotesActivity.class))));
-        row.addView(navButton("⚙️", v -> startActivity(new Intent(this, SettingsActivity.class))));
-        return row;
+        return navButton("settings", v -> startActivity(new Intent(this, SettingsActivity.class)));
     }
 
     @Override
     protected void build() {
-        cards = new LinearLayout(this);
-        cards.setOrientation(LinearLayout.VERTICAL);
-        add(cards, 0);
-        LinearLayout top = new LinearLayout(this);
-        top.addView(th.primaryButton("＋  Add books", v -> pick()), th.weighted(0));
-        top.addView(th.secondaryButton("📚 Get free books", v -> startActivity(new Intent(this, GetBooksActivity.class))),
-                th.weighted(10));
-        add(top, 6);
-        LinearLayout more = new LinearLayout(this);
-        more.addView(th.secondaryButton("🖍 Highlights", v -> startActivity(new Intent(this, HighlightsActivity.class))),
-                th.weighted(0));
-        more.addView(th.secondaryButton("⭐ Words", v -> startActivity(new Intent(this, VocabActivity.class))), th.weighted(10));
-        more.addView(th.secondaryButton("🎲 فال حافظ", v -> startActivity(new Intent(this, PoemActivity.class)
-                .putExtra("mode", "faal"))), th.weighted(10));
-        add(more, 10);
-        add(th.caption("PDF, EPUB and text files from this device, a USB stick or the cloud. "
-                + "In a book: tap ✨ for the AI reading helper, or select text to ask Claude about it."), 8);
-        grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        add(grid, 18);
+        page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        add(page, 0);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        refresh();  // progress changes after reading
+        redraw();  // progress changes after reading
     }
 
-    /** Continue reading and today's goal, above the buttons. */
-    private void refreshCards() {
-        cards.removeAllViews();
-        HomeCards hc = new HomeCards(this, th, this::refreshCards);
-        if (!library(this).isEmpty()) cards.addView(hc.continueCard(), th.fullWidth(0));
-        cards.addView(hc.todayCard(), th.fullWidth(cards.getChildCount() == 0 ? 0 : 12));
-        cards.addView(new View(this), new LinearLayout.LayoutParams(1, th.dp(12)));
+    protected void redraw() {
+        page.removeAllViews();
+        refresh();
+    }
+
+    /** Home: Continue, Reading Goals, More to Explore. */
+    protected void refresh() {
+        List<Book> books = library(this);
+        if (books.isEmpty()) {
+            page.addView(empty("book", "Start your library",
+                    "Add EPUB, PDF or text books from this tablet, a USB stick or the cloud, or get a free classic."), th.fullWidth(10));
+        } else {
+            page.addView(heading("Continue", () -> Page.openTab(this, "library")));
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.BOTTOM);
+            for (int i = 0; i < Math.min(10, books.size()); i++) row.addView(carouselCell(books.get(i)));
+            HorizontalScrollView scroll = new HorizontalScrollView(this);
+            scroll.setHorizontalScrollBarEnabled(false);
+            scroll.setClipToPadding(false);
+            scroll.setPadding(0, th.dp(4), 0, th.dp(8));
+            scroll.addView(row);
+            page.addView(scroll, th.fullWidth(0));
+        }
+        HomeCards hc = new HomeCards(this, th, this::redraw);
+        page.addView(heading("Reading Goals", null));
+        page.addView(hc.todayCard(), th.fullWidth(0));
+        page.addView(heading("More to Explore", null));
+        page.addView(hc.tiles(), th.fullWidth(0));
+    }
+
+    private View carouselCell(Book b) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.addView(Covers.of(this, th, b, false), new LinearLayout.LayoutParams(th.dp(132), LinearLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout meta = new LinearLayout(this);
+        meta.setGravity(Gravity.CENTER_VERTICAL);
+        meta.addView(meter(b.progress()), new LinearLayout.LayoutParams(0, th.dp(4), 1f));
+        TextView pct = th.text(b.progressText(), 12, th.secondary, false);
+        pct.setPadding(th.dp(8), 0, 0, 0);
+        meta.addView(pct);
+        cell.addView(meta, th.fullWidth(10));
+        TextView name = th.text(b.title, 14, th.text, true);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        cell.addView(name, th.fullWidth(5));
+        th.click(cell, v -> open(this, b));
+        cell.setOnLongClickListener(v -> {
+            bookMenu(b);
+            return true;
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(th.dp(132), LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.rightMargin = th.dp(18);
+        cell.setLayoutParams(lp);
+        return cell;
+    }
+
+    /** A thin progress line. */
+    protected View meter(float done) {
+        LinearLayout track = new LinearLayout(this);
+        track.setBackground(Theme.round(th.mono ? th.fill : Theme.alpha(th.secondary, 0x33), th.dp(2)));
+        track.setClipToOutline(true);
+        View fill = new View(this);
+        fill.setBackground(Theme.round(th.accent, th.dp(2)));
+        track.addView(fill, new LinearLayout.LayoutParams(0, -1, Math.max(0.0001f, done)));
+        track.addView(new View(this), new LinearLayout.LayoutParams(0, -1, Math.max(0.0001f, 1 - done)));
+        return track;
+    }
+
+    /** Empty screen: a big icon in a soft circle, a title, a line of help, Add books / Get free books. */
+    protected View empty(String icon, String title, String text) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(th.dp(16), th.dp(24), th.dp(16), th.dp(8));
+        android.widget.ImageView badge = th.icon(icon, th.accent, 84);
+        badge.setPadding(th.dp(20), th.dp(20), th.dp(20), th.dp(20));
+        badge.setBackground(Theme.round(th.mono ? th.fill : Theme.alpha(th.accent, 0x22), th.dp(42)));
+        box.addView(badge);
+        TextView t = th.text(title, 22, th.text, true);
+        t.setPadding(0, th.dp(16), 0, th.dp(6));
+        box.addView(t);
+        TextView s = th.text(text, 15, th.secondary, false);
+        s.setGravity(Gravity.CENTER);
+        s.setLineSpacing(0, 1.25f);
+        int w = Math.min(th.dp(360), getResources().getDisplayMetrics().widthPixels - th.dp(60));
+        box.addView(s, new LinearLayout.LayoutParams(w, -2));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, -2);
+        lp.topMargin = th.dp(22);
+        box.addView(th.primaryButton("plus", "Add books", v -> pick()), lp);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(w, -2);
+        lp2.topMargin = th.dp(10);
+        box.addView(th.secondaryButton("discover", "Get free books", v -> Page.openTab(this, "discover")), lp2);
+        return box;
+    }
+
+    /** What you can do with a book (long press, or ••• in the Library). */
+    protected void bookMenu(Book b) {
+        List<Sheet.Item> items = new ArrayList<>();
+        items.add(new Sheet.Item("Open", "book", () -> open(this, b)));
+        items.add(new Sheet.Item("Highlights", "highlighter", () -> startActivity(new Intent(this, HighlightsActivity.class)
+                .putExtra("uri", b.uri).putExtra("title", b.title))));
+        if (b.total > 0 && !b.finished()) {
+            items.add(new Sheet.Item("Mark as finished", "target", () -> {
+                savePosition(this, b.uri, b.total - 1, b.total, 1000);
+                redraw();
+            }));
+        }
+        items.add(new Sheet.Item("Remove from Library", "trash", true, () -> remove(b)));
+        Sheet.menu(this, b.title, items);
     }
 
     // ---- library ----
@@ -159,15 +266,15 @@ public class BooksActivity extends Page {
         return 0;
     }
 
-    /** Adds a book (e.g. one downloaded from Get Books) unless it is already there. */
-    static void addBook(Context c, String uri, String title, String type) {
+    /** Adds a book (e.g. one downloaded from Discover) unless it is already there. */
+    static void addBook(Context c, String uri, String title, String type, String author) {
         JSONArray all = raw(c);
         for (int i = 0; i < all.length(); i++) {
             JSONObject o = all.optJSONObject(i);
             if (o != null && uri.equals(o.optString("uri"))) return;
         }
         try {
-            all.put(new JSONObject().put("uri", uri).put("title", title).put("type", type));
+            all.put(new JSONObject().put("uri", uri).put("title", title).put("type", type).put("author", author == null ? "" : author));
         } catch (JSONException ignored) {
         }
         prefs(c).edit().putString(LIBRARY, all.toString()).apply();
@@ -179,7 +286,7 @@ public class BooksActivity extends Page {
                 .putExtra("pos", b.position));
     }
 
-    private void pick() {
+    protected void pick() {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("*/*")
                 .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/pdf", "application/epub+zip", "text/plain"})
@@ -213,12 +320,16 @@ public class BooksActivity extends Page {
             for (int i = 0; i < all.length(); i++) known |= u.toString().equals(all.optJSONObject(i).optString("uri"));
             if (known) continue;
             try {
-                all.put(new JSONObject().put("uri", u.toString()).put("title", title).put("type", type));
+                // newest first, so it is at the front of Continue
+                JSONArray withNew = new JSONArray().put(new JSONObject().put("uri", u.toString()).put("title", title)
+                        .put("type", type).put("opened", System.currentTimeMillis()));
+                for (int i = 0; i < all.length(); i++) withNew.put(all.get(i));
+                all = withNew;
             } catch (JSONException ignored) {
             }
         }
         prefs(this).edit().putString(LIBRARY, all.toString()).apply();
-        refresh();
+        redraw();
     }
 
     private String displayName(Uri u) {
@@ -230,115 +341,23 @@ public class BooksActivity extends Page {
         return s == null ? "Book" : s;
     }
 
-    // ---- shelf ----
-
-    private void refresh() {
-        refreshCards();
-        grid.removeAllViews();
-        List<Book> books = library(this);
-        if (books.isEmpty()) {
-            grid.addView(th.caption("No books yet. Tap “Add books”."));
-            return;
-        }
-        int columns = Math.min(820, getResources().getConfiguration().screenWidthDp) >= 640 ? 4 : 3;
-        LinearLayout row = null;
-        for (int i = 0; i < books.size(); i++) {
-            if (i % columns == 0) {
-                row = new LinearLayout(this);
-                grid.addView(row, th.fullWidth(i == 0 ? 0 : 18));
-            }
-            row.addView(cover(books.get(i)), th.weighted(i % columns == 0 ? 0 : 14));
-        }
-        int rest = books.size() % columns;
-        for (int i = rest; rest != 0 && i < columns; i++) row.addView(new View(this), th.weighted(14));
-    }
-
-    private View cover(Book b) {
-        LinearLayout cell = new LinearLayout(this);
-        cell.setOrientation(LinearLayout.VERTICAL);
-        FrameLayout art = new FrameLayout(this);
-        int color = b.type.equals("pdf") ? Theme.RED : b.type.equals("epub") ? Theme.INDIGO : Theme.GRAY;
-        art.setBackground(Theme.round(color, th.dp(10)));
-        art.setClipToOutline(true);
-        art.setElevation(th.dp(4));
-        TextView name = th.text(b.title, 15, Color.WHITE, true);
-        name.setPadding(th.dp(10), th.dp(12), th.dp(10), th.dp(12));
-        name.setMaxLines(5);
-        art.addView(name);
-        TextView kind = th.text(b.type.toUpperCase(Locale.ROOT), 11, 0xCCFFFFFF, true);
-        kind.setPadding(th.dp(10), 0, 0, th.dp(8));
-        art.addView(kind, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
-        ImageView page = new ImageView(this);
-        page.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        art.addView(page, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
-        cell.addView(art, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, th.dp(190)));
-        if (b.type.equals("pdf")) pdfCover(this, b, th.dp(150), page);
-
-        String progress = b.total > 0 ? (b.type.equals("pdf") ? "Page " : "Chapter ") + (b.position + 1) + " of " + b.total
-                : "Not started";
-        TextView under = th.caption(progress);
-        under.setSingleLine(true);
-        cell.addView(under, th.fullWidth(6));
-        th.click(cell, v -> open(this, b));
-        cell.setOnLongClickListener(v -> {
-            new AlertDialog.Builder(this).setTitle(b.title)
-                    .setItems(new String[]{"Remove from Books"}, (d, w) -> remove(b)).show();
-            return true;
-        });
-        return cell;
-    }
-
-    /** First pages already drawn, so the shelf and the Reader home don't draw them again. */
-    private static final android.util.LruCache<String, Bitmap> COVERS = new android.util.LruCache<String, Bitmap>(8 * 1024 * 1024) {
-        @Override
-        protected int sizeOf(String k, Bitmap b) {
-            return b.getByteCount();
-        }
-    };
-
-    /** First page of the PDF as the cover, drawn in the background (once, then from memory). */
-    static void pdfCover(Context c, Book b, int widthPx, ImageView into) {
-        String key = b.uri + "@" + widthPx;
-        Bitmap cached = COVERS.get(key);
-        if (cached != null) {
-            into.setImageBitmap(cached);
-            return;
-        }
-        Handler main = new Handler(Looper.getMainLooper());
-        new Thread(() -> {
-            try (ParcelFileDescriptor fd = c.getContentResolver().openFileDescriptor(Uri.parse(b.uri), "r");
-                 PdfRenderer r = new PdfRenderer(fd)) {
-                PdfRenderer.Page p = r.openPage(0);
-                int h = Math.round(widthPx * (float) p.getHeight() / p.getWidth());
-                Bitmap bmp = Bitmap.createBitmap(widthPx, h, Bitmap.Config.ARGB_8888);
-                bmp.eraseColor(Color.WHITE);
-                p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-                p.close();
-                COVERS.put(key, bmp);
-                main.post(() -> into.setImageBitmap(bmp));
-            } catch (Exception ignored) {  // moved or deleted: the coloured cover stays
-            }
-        }, "cover").start();
-    }
-
-    private void remove(Book b) {
+    protected void remove(Book b) {
         JSONArray all = raw(this), kept = new JSONArray();
         for (int i = 0; i < all.length(); i++) {
             JSONObject o = all.optJSONObject(i);
             if (o != null && !o.optString("uri").equals(b.uri)) kept.put(o);
         }
         prefs(this).edit().putString(LIBRARY, kept.toString()).apply();
+        Covers.forget(this, b.uri);
         Uri u = Uri.parse(b.uri);
         if ("file".equals(u.getScheme()) && u.getPath() != null && u.getPath().startsWith(getFilesDir().getPath())) {
-            new java.io.File(u.getPath()).delete();  // a book downloaded in Get Books
+            new java.io.File(u.getPath()).delete();  // a book downloaded in Discover
         } else {
             try {
                 getContentResolver().releasePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             } catch (SecurityException ignored) {
             }
         }
-        refresh();
+        redraw();
     }
 }

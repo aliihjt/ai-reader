@@ -37,6 +37,11 @@ public class PoemActivity extends Page {
     }
 
     @Override
+    protected String backLabel() {
+        return "Discover";
+    }
+
+    @Override
     protected void build() {
         mode = getIntent().getStringExtra("mode");
         pane = new LinearLayout(this);
@@ -95,7 +100,7 @@ public class PoemActivity extends Page {
         list.setOrientation(LinearLayout.VERTICAL);
         for (int i = 0; children != null && i < children.length(); i++) {
             JSONObject c = children.optJSONObject(i);
-            LinearLayout r = th.row("📚", Theme.PURPLE, c.optString("title"), null, th.text("‹", 22, th.secondary, false));
+            LinearLayout r = th.row("library", Theme.PURPLE, c.optString("title"), null, th.text("‹", 22, th.secondary, false));
             th.click(r, v -> startActivity(new Intent(this, PoemActivity.class).putExtra("mode", "cat")
                     .putExtra("id", String.valueOf(c.optInt("id"))).putExtra("title", c.optString("title"))));
             list.addView(th.group(r), th.fullWidth(list.getChildCount() == 0 ? 0 : 8));
@@ -170,28 +175,29 @@ public class PoemActivity extends Page {
 
         LinearLayout tools = new LinearLayout(this);
         tools.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        tools.addView(th.secondaryButton("🔊 خواندن", v -> readAloud()), th.weighted(0));
-        tools.addView(th.secondaryButton(meanings ? "📝 بدون معنی" : "📝 معنی", v -> {
+        tools.setGravity(Gravity.CENTER);
+        tools.addView(act("speaker", "خواندن", this::readAloud));
+        tools.addView(act("info", meanings ? "بدون معنی" : "معنی", () -> {
             meanings = !meanings;
             showPoem();
-        }), th.weighted(8));
-        tools.addView(th.secondaryButton("🗒 Notes", v -> {
-            NotesActivity.addNote(this, poem.optString("plainText").trim() + "\n— " + poem.optString("fullTitle"));
-            Toast.makeText(this, "Saved in Notes", Toast.LENGTH_SHORT).show();
-        }), th.weighted(8));
-        tools.addView(th.secondaryButton("📤", v -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
-                .setType("text/plain").putExtra(Intent.EXTRA_TEXT, poem.optString("plainText").trim() + "\n— "
-                        + poem.optString("fullTitle")), "Share"))), th.weighted(8));
-        tools.addView(th.secondaryButton("✨ Claude", v -> ClaudeApp.ask(this, ("faal".equals(mode)
+        }));
+        tools.addView(act("sparkles", "Claude", () -> ClaudeApp.ask(this, ("faal".equals(mode)
                 ? "This is my Fal-e Hafez (فال حافظ). Interpret it for me in simple Persian and English:\n\n"
                 : "Explain this Persian poem line by line in simple Persian, then summarise it in English:\n\n")
-                + poem.optString("plainText").trim() + "\n— " + poem.optString("fullTitle"), null)), th.weighted(8));
-        pane.addView(tools, th.fullWidth(14));
+                + poem.optString("plainText").trim() + "\n— " + poem.optString("fullTitle"), null)));
+        tools.addView(act("note", "Notes", () -> {
+            NotesActivity.addNote(this, poem.optString("plainText").trim() + "\n— " + poem.optString("fullTitle"));
+            Toast.makeText(this, "Saved in Notes", Toast.LENGTH_SHORT).show();
+        }));
+        tools.addView(act("share", "Share", () -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                .setType("text/plain").putExtra(Intent.EXTRA_TEXT, poem.optString("plainText").trim() + "\n— "
+                        + poem.optString("fullTitle")), "Share"))));
+        pane.addView(tools, th.fullWidth(18));
 
         LinearLayout nav = new LinearLayout(this);
         nav.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         if ("faal".equals(mode)) {
-            nav.addView(th.primaryButton("🎲 فال دوباره", v -> loadPoem(GetBooksActivity.GANJOOR + "hafez/faal")),
+            nav.addView(th.primaryButton("dice", "فال دوباره", v -> loadPoem(GetBooksActivity.GANJOOR + "hafez/faal")),
                     th.weighted(0));
         } else {
             JSONObject prev = poem.optJSONObject("previous"), next = poem.optJSONObject("next");
@@ -201,6 +207,24 @@ public class PoemActivity extends Page {
                     loadPoem(poemUrl(String.valueOf(next.optInt("id"))))), th.weighted(prev == null ? 0 : 8));
         }
         pane.addView(nav, th.fullWidth(10));
+    }
+
+    /** A round icon button with a small label under it (like Apple Books' share row). */
+    private View act(String icon, String label, Runnable r) {
+        LinearLayout b = new LinearLayout(this);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER_HORIZONTAL);
+        android.widget.ImageView i = th.icon(icon, th.accent, 52);
+        i.setPadding(th.dp(13), th.dp(13), th.dp(13), th.dp(13));
+        i.setBackground(Theme.round(th.mono ? th.fill : Theme.alpha(th.accent, 0x22), th.dp(26)));
+        b.addView(i);
+        TextView t = th.text(label, 12, th.accent, false);
+        t.setPadding(0, th.dp(6), 0, 0);
+        b.addView(t);
+        th.click(b, v -> r.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(th.dp(66), -2);
+        b.setLayoutParams(lp);
+        return b;
     }
 
     private void readAloud() {

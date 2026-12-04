@@ -16,6 +16,11 @@ public class SettingsActivity extends Page {
     }
 
     @Override
+    protected String backLabel() {
+        return "Home";
+    }
+
+    @Override
     protected void build() {
         prefs = getSharedPreferences(Prefs.NAME, MODE_PRIVATE);
 
@@ -47,42 +52,49 @@ public class SettingsActivity extends Page {
         String[] speeds = {"0.8×", "1×", "1.25×", "1.5×", "2×"};
         int rate = Math.max(0, Math.min(speeds.length - 1, prefs.getInt("tts_rate", 1)));
         add(th.group(
-                link(th.row("🎯", Theme.ORANGE, "Daily goal", ReadingData.goal(this) + " minutes a day", th.chevron()),
+                link(th.row("target", Theme.ORANGE, "Daily goal", ReadingData.goal(this) + " minutes a day", th.chevron()),
                         this::chooseGoal),
-                link(th.row("🔊", Theme.BLUE, "Read-aloud speed", speeds[rate], th.chevron()), () ->
-                        new android.app.AlertDialog.Builder(this).setTitle("Read-aloud speed")
-                                .setItems(speeds, (d, w) -> {
+                link(th.row("speaker", Theme.BLUE, "Read-aloud speed", speeds[rate], th.chevron()), () ->
+                        {
+                            java.util.List<Sheet.Item> items = new java.util.ArrayList<>();
+                            for (int i = 0; i < speeds.length; i++) {
+                                int w = i;
+                                items.add(new Sheet.Item(speeds[i], i == rate ? "speaker" : null, () -> {
                                     prefs.edit().putInt("tts_rate", w).apply();
                                     recreate();
-                                }).show()),
-                pref("📖", Theme.INDIGO, "Volume buttons turn pages", null, "reader_volume_keys", true),
-                pref("🅱️", Theme.GRAY, "Bold text in books", "Easier on black & white screens", "reader_bold", th.mono),
+                                }));
+                            }
+                            Sheet.menu(this, "Read-aloud speed", items);
+                        }),
+                pref("book", Theme.INDIGO, "Volume buttons turn pages", null, "reader_volume_keys", true),
+                pref("page", Theme.GRAY, "Bold text in books", "Easier on black & white screens", "reader_bold", th.mono),
                 pref("ف", Theme.GREEN, "Persian font: Vazirmatn", "Built in, no download", "reader_vazir", true)));
 
-        section("AI (Claude)");
+        section("AI · Claude");
         boolean claude = ClaudeApp.installed(this);
         add(th.group(
-                pref("🇮🇷", Theme.PURPLE, "AI answers in Persian", "The reading helper asks Claude to answer in فارسی",
+                pref("globe", Theme.PURPLE, "AI answers in Persian", "The reading helper asks Claude to answer in فارسی",
                         "ai_persian", false),
-                link(th.row("✨", Theme.ORANGE, claude ? "Claude app: installed" : "Install the Claude app (free)",
+                link(th.row("sparkles", Theme.ORANGE, claude ? "Claude app: installed" : "Install the Claude app (free)",
                         "The reading helper sends your questions and pages to it", th.chevron()), () -> ClaudeApp.open(this))));
 
         section("More");
         add(th.group(
-                pref("📳", Theme.GRAY, "Vibrate on tap", null, "haptics", true),
-                link(th.row("ℹ️", Theme.BLUE, "About AI Reader", "Version " + version() + " · updates on GitHub",
+                pref("settings", Theme.GRAY, "Vibrate on tap", null, "haptics", true),
+                link(th.row("info", Theme.BLUE, "About AI Reader", "Version " + version() + " · updates on GitHub",
                         th.chevron()), () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO + "/releases"))))));
     }
 
     private void chooseGoal() {
         int[] options = {10, 15, 20, 30, 45, 60, 90};
-        String[] names = new String[options.length];
-        for (int i = 0; i < options.length; i++) names[i] = options[i] + " minutes a day";
-        new android.app.AlertDialog.Builder(this).setTitle("Daily reading goal")
-                .setItems(names, (d, w) -> {
-                    ReadingData.setGoal(this, options[w]);
-                    recreate();
-                }).show();
+        java.util.List<Sheet.Item> items = new java.util.ArrayList<>();
+        for (int m : options) {
+            items.add(new Sheet.Item(m + " minutes a day", m == ReadingData.goal(this) ? "target" : null, () -> {
+                ReadingData.setGoal(this, m);
+                recreate();
+            }));
+        }
+        Sheet.menu(this, "Daily reading goal", items);
     }
 
     private String version() {

@@ -5,9 +5,11 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 
 | | Android app | iPhone web app |
 |---|---|---|
-| Library with progress, “Continue reading” | ✅ | ✅ |
+| Apple Books look: Home · Library · Discover · Saved tab bar, sheets, line icons | ✅ | ✅ |
+| Library with book covers (from the EPUB / PDF), progress, “Continue reading”, search, sort | ✅ | ✅ |
+| Reading themes: Original, Quiet, Paper, Bold, Calm, Night (tap **Aa**) | ✅ | ✅ |
 | EPUB and text books | ✅ | ✅ |
-| PDF | ✅ in the app (zoom, night mode) | ✅ in the app (zoom, night mode, AI on the page's text) |
+| PDF | ✅ in the app (zoom, reading themes) | ✅ in the app (zoom, reading themes, AI on the page's text) |
 | ✨ AI reading helper (summary, quiz, explain, key words, Persian summary) | ✅ Claude app | ✅ claude.ai / Claude app |
 | Select text → Ask Claude, Highlight, Save word, Note | ✅ | ✅ |
 | Highlights (colours, notes, export to Markdown) | ✅ | ✅ |
