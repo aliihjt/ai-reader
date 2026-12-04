@@ -28,13 +28,15 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       # Optional private signing key (README › Signing key). Without it the public debug.keystore is used.
+      # (checked inside the script: a step's own env is not visible to its `if:`)
       - name: Private signing key
         env:
           KEYSTORE_B64: ${{ secrets.AIREADER_KEYSTORE }}
-        if: env.KEYSTORE_B64 != ''
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/aireader.jks"
+          if [ -z "$KEYSTORE_B64" ]; then echo "No AIREADER_KEYSTORE secret: using the public debug key."; exit 0; fi
+          echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/aireader.jks"
           echo "AIREADER_KEYSTORE_FILE=$RUNNER_TEMP/aireader.jks" >> "$GITHUB_ENV"
+          echo "Signing with the private key."
       - name: Build APK
         env:
           AIREADER_KEYSTORE_PASSWORD: ${{ secrets.AIREADER_KEYSTORE_PASSWORD }}
