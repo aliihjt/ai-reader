@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI Reader: an open book with a spark, on an indigo rounded square -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#4B3FC9" android:pathData="M30,6h48a24,24 0,0 1,24 24v48a24,24 0,0 1,-24 24h-48a24,24 0,0 1,-24 -24v-48a24,24 0,0 1,24 -24z" />
+    <path android:fillColor="#6E63E6" android:pathData="M30,6h48a24,24 0,0 1,24 24v18h-96v-18a24,24 0,0 1,24 -24z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M18,38c10,-4 22,-4 34,4v42c-12,-8 -24,-8 -34,-4z" />
+    <path android:fillColor="#E9E6FF" android:pathData="M90,38c-10,-4 -22,-4 -34,4v42c12,-8 24,-8 34,-4z" />
+    <path android:fillColor="#FFCC00" android:pathData="M76,14l3.5,9.5l9.5,3.5l-9.5,3.5l-3.5,9.5l-3.5,-9.5l-9.5,-3.5l9.5,-3.5z" />
+</vector>

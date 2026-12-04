@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AI Reader">
+<meta name="theme-color" content="#4b3fc9">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AI Reader</title>
+<style>
+@font-face{font-family:ARVazir;font-weight:400;src:url(fonts/Vazirmatn-Regular.ttf);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:ARVazir;font-weight:600 900;src:url(fonts/Vazirmatn-Bold.ttf);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+:root{--bg:#f2f2f7;--card:#fff;--text:#1d1d1f;--sub:#8e8e93;--sep:#d1d1d6;--fill:#e5e5ea;--accent:#007aff;
+ --blue:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;--purple:#af52de;--pink:#ff2d55;--teal:#30b0c7;
+ --indigo:#5856d6;--yellow:#ffcc00;--gray:#8e8e93;--paper:#fff;--ink:#1d1d1f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989f;--sep:#38383a;
+ --fill:#2c2c2e;--accent:#0a84ff;--paper:#000;--ink:#e8e8ea}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989f;--sep:#38383a;--fill:#2c2c2e;--accent:#0a84ff;--paper:#000;--ink:#e8e8ea}
+/* black & white screen: contrast instead of colour */
+:root.bw{--accent:var(--text);--sub:var(--text);--sep:var(--text)}
+:root.bw .chip{background:var(--card)!important;color:var(--text);border:1.5px solid var(--text)}
+:root.bw .btn{background:var(--text);color:var(--bg)}
+:root.bw .btn2,:root.bw .group,:root.bw .card{border:1.25px solid var(--text)}
+:root.bw .toggle.on{background:var(--text)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+ font:17px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,ARVazir,sans-serif;-webkit-text-size-adjust:100%}
+body{zoom:var(--ui,1)}
+#app{min-height:100vh;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px)
+ calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px);max-width:860px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+input,textarea{font:inherit;color:var(--text)}
+a{color:var(--accent)}
+.bar{display:flex;align-items:center;gap:6px;min-height:44px;margin-bottom:4px}
+.bar h1{flex:1;font-size:17px;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{color:var(--accent);font-size:17px;padding:8px 4px;min-width:64px;text-align:left}
+.right{min-width:64px;display:flex;justify-content:flex-end}
+.nb{color:var(--accent);font-size:21px;min-width:40px;min-height:40px}
+.big{font-size:34px;font-weight:700;margin:4px 2px 12px}
+.sub{color:var(--sub);font-size:14px;line-height:1.4}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.group{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:.5px solid var(--sep);min-height:52px;width:100%;text-align:left;text-decoration:none;color:inherit}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.h{font-size:13px;color:var(--sub);text-transform:uppercase;margin:20px 6px 6px;letter-spacing:.03em}
+.chip{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:17px;color:#fff;flex:none}
+.btn{background:var(--accent);color:#fff;border-radius:12px;padding:13px 14px;font-weight:600;text-align:center}
+.btn2{background:var(--fill);color:var(--accent);border-radius:12px;padding:12px 14px;font-weight:600;text-align:center}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.btns>*{flex:1}
+.toggle{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px #0003;transition:left .2s}
+.toggle.on{background:var(--green)}.toggle.on::after{left:22px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:6px}
+.seg button{flex:1;padding:8px 4px;border-radius:8px;font-size:14px;font-weight:600}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+.search{width:100%;padding:11px 14px;border-radius:10px;border:0;background:var(--fill);margin-bottom:10px}
+textarea{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--sep);background:var(--card);padding:12px;resize:vertical}
+.center{text-align:center}
+.modal{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:#000d;
+ color:#fff;padding:10px 18px;border-radius:20px;font-size:15px;z-index:30;pointer-events:none;max-width:90%;text-align:center}
+/* library */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 14px}
+.cover{border-radius:8px;height:150px;padding:10px;color:#fff;font-weight:600;font-size:14px;line-height:1.25;overflow:hidden;
+ display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:0 3px 8px #0003;width:100%}
+.cover span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cover i{font-style:normal;font-size:11px;opacity:.8}
+:root.bw .cover{background:var(--card)!important;color:var(--text);border:1.5px solid var(--text);box-shadow:none}
+.meter{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--accent)}
+.week{display:flex;align-items:flex-end;gap:5px;height:70px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--sub)}
+.week b{display:block;width:10px;border-radius:3px;background:var(--fill)}
+.week b.met{background:var(--accent)}.week b.some{background:color-mix(in srgb,var(--accent) 55%,transparent)}
+/* the reader */
+body.reading{background:var(--paper)}
+body.reading #app{padding-bottom:calc(env(safe-area-inset-bottom) + 76px);max-width:none}
+.book{max-width:720px;margin:0 auto;color:var(--ink);font-size:calc(19px * var(--fs,1));line-height:1.65;
+ font-family:Georgia,"Iowan Old Style","Times New Roman",ARVazir,serif;-webkit-user-select:text;user-select:text;word-wrap:break-word}
+.book.vazir{font-family:Georgia,"Iowan Old Style","Times New Roman",ARVazir,serif}
+.book:not(.vazir){font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
+.book.bold{font-weight:600}
+.book img{max-width:100%;height:auto;display:block;margin:12px auto}
+.book h1,.book h2,.book h3{line-height:1.3}
+.book p{margin:0 0 .9em}
+.book table{border-collapse:collapse;max-width:100%}.book td,.book th{border:1px solid var(--sep);padding:4px}
+.book mark{color:inherit;border-radius:3px;padding:0 1px}
+.book .speaking{background:color-mix(in srgb,var(--accent) 18%,transparent);border-radius:4px}
+.night{--paper:#000;--ink:#e8e8ea}
+.foot{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px calc(env(safe-area-inset-right) + 12px)
+ calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px);background:var(--card);border-top:.5px solid var(--sep);z-index:10}
+.foot .mid{flex:1;text-align:center;font-size:13px;color:var(--sub)}
+.foot button{min-width:52px;min-height:40px;font-size:20px;color:var(--accent)}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 66px);display:flex;gap:4px;
+ background:var(--card);border-radius:14px;padding:6px;box-shadow:0 6px 24px #0004;z-index:15;max-width:96vw;overflow-x:auto}
+.selbar button{padding:9px 10px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap}
+.selbar button:active{background:var(--fill)}
+.poem{font-size:19px;line-height:1.9;font-family:ARVazir,-apple-system,system-ui,sans-serif}
+.bayt{display:flex;gap:18px;margin-top:12px}.bayt>div{flex:1}.bayt>div:last-child{text-align:left}
+@media(max-width:600px){.bayt{flex-direction:column;gap:2px}.bayt>div:first-child{padding-left:12%}.bayt>div:last-child{padding-right:12%}}
+.note{border-radius:14px;padding:14px;color:#1d1d1f;min-height:96px;white-space:pre-wrap;text-align:left;word-break:break-word;font-size:15px}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+// ---------------------------------------------------------------- helpers
+const app = document.getElementById("app");
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem("ar_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: (k, v) => { try { localStorage.setItem("ar_" + k, JSON.stringify(v)); } catch (e) { toast("Storage is full"); } },
+};
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : String(c));
+  return e;
+}
+function toast(text) {
+  const t = el("div", {class: "toast"}, text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2600);
+}
+const COLORS = {blue: "var(--blue)", green: "var(--green)", red: "var(--red)", orange: "var(--orange)", purple: "var(--purple)",
+  pink: "var(--pink)", teal: "var(--teal)", indigo: "var(--indigo)", yellow: "var(--yellow)", gray: "var(--gray)"};
+const chip = (sym, color) => el("div", {class: "chip", style: "background:" + (COLORS[color] || color)}, sym);
+const PAGES = {};
+let cleanup = [];
+function show(name, push = true, arg) {
+  cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = [];
+  app.innerHTML = "";
+  document.body.classList.remove("reading");
+  (PAGES[name] || PAGES.library)(arg);
+  window.scrollTo(0, 0);
+  if (push && name !== "library") history.pushState({p: name, a: arg}, "");
+}
+window.addEventListener("popstate", ev => show(ev.state && ev.state.p || "library", false, ev.state && ev.state.a));
+function page(title, right) {
+  app.append(el("div", {class: "bar"},
+    el("button", {class: "back", onclick: () => history.state && history.state.p ? history.back() : show("library", false)}, "‹ Back"),
+    el("h1", {}, ""), el("div", {class: "right"}, right || "")), el("div", {class: "big"}, title));
+}
+function sheet(...kids) {
+  const m = el("div", {class: "modal"}, el("div", {class: "sheet"}, ...kids));
+  const close = () => m.remove();
+  m.addEventListener("click", e => { if (e.target === m) close(); });
+  document.body.append(m); cleanup.push(close);
+  return close;
+}
+function menu(title, items) {  // items: [[label, fn], …]
+  const close = sheet(el("b", {}, title), el("div", {class: "group", style: "margin-top:12px"},
+    items.map(([label, fn]) => el("button", {class: "row", onclick: () => { close(); fn(); }}, el("div", {class: "grow"}, label)))),
+    el("button", {class: "btn2", style: "width:100%", onclick: () => close()}, "Cancel"));
+  return close;
+}
+const toggle = (on, change) => {
+  const t = el("button", {class: "toggle" + (on ? " on" : ""), "aria-pressed": String(!!on)});
+  t.addEventListener("click", () => { on = !on; t.classList.toggle("on", on); t.setAttribute("aria-pressed", String(on)); change(on); });
+  return t;
+};
+function seg(options, current, pick) {
+  const s = el("div", {class: "seg"});
+  options.forEach(([v, label]) => s.append(el("button", {class: v === current ? "on" : "", onclick: e => {
+    [...s.children].forEach(b => b.classList.toggle("on", b === e.currentTarget)); pick(v); }}, label)));
+  return s;
+}
+const persian = s => { let fa = 0, latin = 0; for (const ch of (s || "").slice(0, 2000)) {
+  const c = ch.charCodeAt(0); if (c >= 0x600 && c <= 0x6ff || c >= 0xfb50 && c <= 0xfeff) fa++; else if (/\p{L}/u.test(ch)) latin++; }
+  return fa > latin; };
+const safeName = s => (s || "book").replace(/[\\/:*?"<>|]/g, " ").slice(0, 80).trim();
+const faDigits = s => String(s).replace(/[0-9]/g, c => "۰۱۲۳۴۵۶۷۸۹"[c]);
+
+// ---------------------------------------------------------------- settings and look
+function applyLook() {
+  const r = document.documentElement, theme = store.get("theme", "auto"), bw = store.get("bw", "off");
+  if (theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", theme);
+  r.classList.toggle("bw", bw === "on");
+  r.style.setProperty("--ui", {small: 0.92, medium: 1, large: 1.12}[store.get("uisize", "medium")] || 1);
+}
+applyLook();
+
+// ---------------------------------------------------------------- the network: direct, or through serve.py on the laptop
+const ALLOWED = ["gutendex.com", "www.gutenberg.org", "gutenberg.org", "api.ganjoor.net"];
+async function net(url, asBlob) {
+  const host = new URL(url).hostname;
+  if (!ALLOWED.includes(host)) throw new Error("not allowed");
+  const tries = [];
+  if (location.protocol.startsWith("http") && store.get("proxy", true)) tries.push("net?u=" + encodeURIComponent(url));  // serve.py
+  tries.push(url);  // direct, when the site allows it (Ganjoor does)
+  let last = null;
+  for (const u of tries) {
+    try {
+      const r = await fetch(u, {cache: "no-store"});
+      if (r.status === 404 && u.startsWith("net?")) { store.set("proxy", false); continue; }  // a plain web host: no helper
+      if (!r.ok) { let why = r.status; try { why = (await r.json()).error || why; } catch (e) {} throw new Error(why); }
+      return asBlob ? r.blob() : r.json();
+    } catch (e) { last = e; }
+  }
+  throw last || new Error("offline");
+}
+const loading = box => { box.innerHTML = ""; box.append(el("p", {class: "sub"}, "Loading…  در حال بارگذاری…")); };
+const failed = (box, err, what) => { box.innerHTML = ""; box.append(el("p", {class: "sub"},
+  "Couldn't reach " + what + " (" + err.message + "). Check the internet; for free books, open AI Reader from the laptop "
+  + "(serve.py), which fetches them for this device.")); };
+
+// ---------------------------------------------------------------- AI: Claude, and read aloud
+function askClaude(question) {
+  if (navigator.clipboard) navigator.clipboard.writeText(question).catch(() => {});
+  const q = question.length > 6000 ? question.slice(0, 6000) + "…" : question;
+  window.open("https://claude.ai/new?q=" + encodeURIComponent(q), "_blank");
+  toast("Opening Claude. The question is also copied, in case you need to paste it.");
+}
+const aiLang = () => store.get("ai_fa", false) ? "\n\nAnswer in Persian (فارسی)." : "";
+function voiceFor(lang) {
+  return (window.speechSynthesis ? speechSynthesis.getVoices() : [])
+    .find(v => v.lang.replace("_", "-").toLowerCase().startsWith(lang.slice(0, 2)));
+}
+const RATES = [0.8, 1, 1.25, 1.5, 2];
+function speak(text, lang, onEnd) {
+  if (!window.speechSynthesis) { toast("This browser can't read aloud"); return null; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = RATES[store.get("tts_rate", 1)] * (lang.startsWith("fa") ? 0.9 : 1);
+  const v = voiceFor(lang); if (v) u.voice = v;
+  if (onEnd) u.onend = onEnd;
+  speechSynthesis.speak(u);
+  return u;
+}
+
+// ---------------------------------------------------------------- reading data: time, goal, streak, highlights, words, notes
+const day = d => d.toISOString().slice(0, 10);
+const daysAgo = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - n); return day(d); };
+function addSeconds(s) {
+  const all = store.get("minutes", {}), t = daysAgo(0);
+  all[t] = (all[t] || 0) + s;
+  const cut = daysAgo(370); for (const k of Object.keys(all)) if (k < cut) delete all[k];
+  store.set("minutes", all);
+}
+const goal = () => store.get("goal", 20);
+const minutes = n => Math.floor((store.get("minutes", {})[daysAgo(n)] || 0) / 60);
+function streak() { let n = 0; for (let d = minutes(0) >= goal() ? 0 : 1; d < 370 && minutes(d) >= goal(); d++) n++; return n; }
+const HL = {yellow: "#ffe066", green: "#9be58f", blue: "#8fc8ff", pink: "#ffa3c2"};
+const highlights = book => store.get("highlights", []).filter(h => !book || h.book === book);
+function addHighlight(h) { const all = store.get("highlights", []); all.push({...h, time: Date.now()}); store.set("highlights", all); }
+function removeHighlight(time) { store.set("highlights", store.get("highlights", []).filter(h => h.time !== time)); }
+function addWord(word, sentence, book) {
+  const all = store.get("words", []);
+  if (all.some(w => w.word.toLowerCase() === word.toLowerCase())) return false;
+  all.push({word, sentence: sentence || "", book: book || "", time: Date.now()}); store.set("words", all); return true;
+}
+const PAPER = {yellow: "#ffe58a", pink: "#ffb3c7", blue: "#a8d4ff", green: "#b5eba8", purple: "#d9b8f5", orange: "#ffcb8a"};
+function addNote(text) {
+  const all = store.get("notes", []);
+  all.push({id: Date.now().toString(36), text: text.slice(0, 5000), color: Object.keys(PAPER)[all.length % 6]});
+  store.set("notes", all); toast("Saved in Notes");
+}
+function markdown(book, title) {
+  let md = "# " + title + "\n\n_Highlights from AI Reader, " + new Date().toLocaleDateString() + "_\n\n", part = -1;
+  for (const h of highlights(book)) {
+    if (h.part !== part) { part = h.part; md += "## Part " + (part + 1) + "\n\n"; }
+    md += "> " + h.text.replace(/\n/g, "\n> ") + "\n" + (h.note ? "\n" + h.note + "\n" : "") + "\n";
+  }
+  return md;
+}
+async function shareText(title, text) {
+  if (navigator.share) return navigator.share({title, text}).catch(() => {});
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("Copied"));
+}
+
+// ---------------------------------------------------------------- book files: IndexedDB
+const db = new Promise((ok, bad) => {
+  const r = indexedDB.open("aireader", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("files");
+  r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error);
+});
+async function fileOp(mode, fn) {
+  const d = await db;
+  return new Promise((ok, bad) => { const t = d.transaction("files", mode); const r = fn(t.objectStore("files"));
+    t.oncomplete = () => ok(r && r.result); t.onerror = () => bad(t.error); });
+}
+const putFile = (id, blob) => fileOp("readwrite", s => s.put(blob, id));
+const getFile = id => fileOp("readonly", s => s.get(id));
+const delFile = id => fileOp("readwrite", s => s.delete(id));
+const library = () => store.get("library", []);
+function saveBook(b) {
+  const all = library().filter(x => x.id !== b.id);
+  all.unshift(b); store.set("library", all);
+}
+async function addBookFile(file, extra = {}) {
+  const name = file.name || "Book", lower = name.toLowerCase();
+  const type = lower.endsWith(".pdf") || file.type.includes("pdf") ? "pdf" : lower.endsWith(".epub") || file.type.includes("epub") ? "epub" : "txt";
+  const id = extra.id || (type + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  let title = extra.title || name.replace(/\.(pdf|epub|txt)$/i, "").replace(/_/g, " ");
+  if (type === "epub" && !extra.title) { try { title = (await Epub.open(file)).title || title; } catch (e) {} }
+  await putFile(id, file);
+  saveBook({id, title, type, pos: 0, total: 0, scroll: 0, opened: Date.now(), ...extra, title});
+  return id;
+}
+function pickFiles() {
+  const input = el("input", {type: "file", multiple: true, accept: ".epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain", style: "display:none"});
+  input.addEventListener("change", async () => {
+    for (const f of input.files) { try { await addBookFile(f); } catch (e) { toast("Couldn't add " + f.name + ": " + e.message); } }
+    input.remove(); show("library", false);
+  });
+  document.body.append(input); input.click();
+}
+
+// ---------------------------------------------------------------- EPUB: a small ZIP reader (no libraries) and the book's spine
+const Zip = {
+  async open(blob) {
+    const buf = new Uint8Array(await blob.arrayBuffer()), v = new DataView(buf.buffer);
+    let end = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { end = i; break; }
+    if (end < 0) throw new Error("not a ZIP / EPUB file");
+    const count = v.getUint16(end + 10, true); let p = v.getUint32(end + 16, true);
+    const entries = {}, dec = new TextDecoder();
+    for (let n = 0; n < count && v.getUint32(p, true) === 0x02014b50; n++) {
+      const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nameLen = v.getUint16(p + 28, true);
+      const extra = v.getUint16(p + 30, true), comment = v.getUint16(p + 32, true), local = v.getUint32(p + 42, true);
+      entries[dec.decode(buf.subarray(p + 46, p + 46 + nameLen))] = {method, size, local};
+      p += 46 + nameLen + extra + comment;
+    }
+    return {
+      has: name => name in entries,
+      async bytes(name) {
+        const e = entries[name]; if (!e) throw new Error("missing " + name);
+        const start = e.local + 30 + v.getUint16(e.local + 26, true) + v.getUint16(e.local + 28, true);
+        const data = buf.subarray(start, start + e.size);
+        if (e.method === 0) return data;
+        if (e.method !== 8) throw new Error("unsupported compression");
+        if (!window.DecompressionStream) throw new Error("this browser is too old for EPUB (update iOS)");
+        return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+      },
+      async text(name) { return new TextDecoder().decode(await this.bytes(name)); },
+    };
+  },
+};
+const norm = path => { const out = []; for (const s of path.split("/")) { if (!s || s === ".") continue; if (s === "..") out.pop(); else out.push(s); } return out.join("/"); };
+const dirOf = p => p.includes("/") ? p.slice(0, p.lastIndexOf("/") + 1) : "";
+const xml = s => new DOMParser().parseFromString(s, "application/xml");
+const byTag = (doc, tag) => [...doc.getElementsByTagName("*")].filter(e => e.localName === tag);
+const Epub = {
+  async open(blob) {
+    const zip = await Zip.open(blob);
+    const opf = byTag(xml(await zip.text("META-INF/container.xml")), "rootfile")[0].getAttribute("full-path");
+    const doc = xml(await zip.text(opf)), base = dirOf(opf), manifest = {};
+    byTag(doc, "item").forEach(i => manifest[i.getAttribute("id")] = {href: norm(base + decodeURIComponent(i.getAttribute("href"))),
+      type: i.getAttribute("media-type"), props: i.getAttribute("properties") || ""});
+    const chapters = byTag(doc, "itemref").map(r => (manifest[r.getAttribute("idref")] || {}).href).filter(Boolean);
+    if (!chapters.length) throw new Error("no chapters found");
+    const title = (byTag(doc, "title")[0] || {}).textContent || "";
+    // table of contents: EPUB 3 nav, else EPUB 2 NCX
+    const toc = [];
+    try {
+      const nav = Object.values(manifest).find(m => m.props.includes("nav"));
+      const ncx = Object.values(manifest).find(m => m.type === "application/x-dtbncx+xml");
+      if (nav) {
+        const d = new DOMParser().parseFromString(await zip.text(nav.href), "application/xhtml+xml");
+        const tocNav = byTag(d, "nav").find(n => (n.getAttribute("epub:type") || n.getAttributeNS("http://www.idpf.org/2007/ops", "type") || "") === "toc") || byTag(d, "nav")[0];
+        if (tocNav) byTag(tocNav, "a").forEach(a => toc.push({label: a.textContent.trim(), href: norm(dirOf(nav.href) + decodeURIComponent((a.getAttribute("href") || "").split("#")[0]))}));
+      } else if (ncx) {
+        const d = xml(await zip.text(ncx.href));
+        byTag(d, "navPoint").forEach(p => { const t = byTag(p, "text")[0], c = byTag(p, "content")[0];
+          if (t && c) toc.push({label: t.textContent.trim(), href: norm(dirOf(ncx.href) + decodeURIComponent((c.getAttribute("src") || "").split("#")[0]))}); });
+      }
+    } catch (e) {}
+    return {zip, chapters, title: title.trim(), toc: toc.map(t => ({label: t.label, part: chapters.indexOf(t.href)})).filter(t => t.part >= 0 && t.label)};
+  },
+};
+// Book HTML is shown in our own page, so only plain reading markup is kept: no scripts, styles, forms or links out.
+const KEEP = new Set("p div span h1 h2 h3 h4 h5 h6 em i b strong u s sub sup small big blockquote q cite ul ol li dl dt dd br hr img table thead tbody tfoot tr td th caption pre code a figure figcaption section article aside header footer abbr center font ruby rt rp".split(" "));
+const DROP = new Set("script style iframe object embed form input button select textarea link meta template noscript audio video source base svg math head title canvas frame frameset applet".split(" "));
+async function cleanChapter(zip, path, into) {
+  const raw = await zip.text(path);
+  let doc = new DOMParser().parseFromString(raw, "application/xhtml+xml");
+  if (byTag(doc, "parsererror").length || !doc.body) doc = new DOMParser().parseFromString(raw, "text/html");
+  const urls = [];
+  const copy = (src, dst) => {
+    for (const n of src.childNodes) {
+      if (n.nodeType === 3) { dst.append(n.nodeValue); continue; }
+      if (n.nodeType !== 1) continue;
+      const tag = n.localName.toLowerCase();
+      if (DROP.has(tag)) {
+        if (tag === "svg") byTag(n, "image").forEach(i => imgFrom(i.getAttribute("href") || i.getAttributeNS("http://www.w3.org/1999/xlink", "href"), dst));
+        continue;
+      }
+      if (!KEEP.has(tag)) { copy(n, dst); continue; }
+      if (tag === "img") { imgFrom(n.getAttribute("src"), dst, n.getAttribute("alt")); continue; }
+      const e = document.createElement(tag === "font" || tag === "center" ? "span" : tag === "a" ? "span" : tag);
+      for (const a of ["dir", "lang", "colspan", "rowspan"]) if (n.getAttribute(a)) e.setAttribute(a, n.getAttribute(a));
+      if (tag === "center") e.style.cssText = "display:block;text-align:center";
+      copy(n, e); dst.append(e);
+    }
+  };
+  const imgFrom = (src, dst, alt) => {
+    if (!src || /^[a-z]+:/i.test(src)) return;
+    const img = document.createElement("img"); img.alt = alt || "";
+    const p = norm(dirOf(path) + decodeURIComponent(src.split("#")[0]));
+    zip.bytes(p).then(b => { const ext = p.split(".").pop().toLowerCase();
+      const u = URL.createObjectURL(new Blob([b], {type: ext === "svg" ? "image/svg+xml" : ext === "png" ? "image/png" : ext === "gif" ? "image/gif" : "image/jpeg"}));
+      urls.push(u); img.src = u; }).catch(() => img.remove());
+    dst.append(img);
+  };
+  copy(doc.body || doc.documentElement, into);
+  return () => urls.forEach(u => URL.revokeObjectURL(u));
+}
+function textParts(text) {  // a text file in parts of ~40 000 characters, cut between paragraphs
+  const paras = text.split(/\r?\n\s*\n/).map(p => p.replace(/\s+/g, " ").trim()).filter(Boolean), parts = [];
+  let cur = [], len = 0;
+  for (const p of paras) { cur.push(p); len += p.length; if (len > 40000) { parts.push(cur); cur = []; len = 0; } }
+  if (cur.length || !parts.length) parts.push(cur);
+  return parts;
+}
+
+// ---------------------------------------------------------------- Library (home)
+PAGES.library = () => {
+  app.append(el("div", {class: "bar"}, el("div", {style: "flex:1"}),
+    el("button", {class: "nb", title: "Notes", onclick: () => show("notes")}, "🗒"),
+    el("button", {class: "nb", title: "Settings", onclick: () => show("settings")}, "⚙️")),
+    el("div", {class: "big"}, "Library"));
+  const books = library();
+  if (books.length) {
+    const b = books[0], pct = b.total ? Math.round((b.pos + 1) * 100 / b.total) : 0;
+    app.append(el("div", {class: "card"}, el("div", {class: "sub"}, "CONTINUE READING"),
+      el("div", {style: "font-size:20px;font-weight:700;margin-top:4px", dir: "auto"}, b.title),
+      el("div", {class: "sub"}, b.total ? "Part " + (b.pos + 1) + " of " + b.total : b.type === "pdf" ? "PDF" : "Not started"),
+      el("div", {class: "meter"}, el("i", {style: "width:" + pct + "%"})),
+      el("button", {class: "btn", style: "width:100%", onclick: () => openBook(b)}, "📖  Continue")));
+  }
+  const today = minutes(0), g = goal(), st = streak();
+  const week = el("div", {class: "week"});
+  for (let i = 6; i >= 0; i--) {
+    const m = minutes(i), d = new Date(); d.setDate(d.getDate() - i);
+    week.append(el("div", {}, el("b", {class: m >= g ? "met" : m > 0 ? "some" : "", style: "height:" + Math.max(4, Math.round(50 * Math.min(1, m / g))) + "px"}),
+      d.toLocaleDateString(undefined, {weekday: "narrow"})));
+  }
+  app.append(el("button", {class: "card", style: "display:flex;align-items:center;gap:14px;width:100%;text-align:left", onclick: chooseGoal},
+    el("div", {style: "flex:1"}, el("div", {class: "sub"}, "TODAY"),
+      el("div", {style: "font-size:20px;font-weight:700"}, today + " of " + g + " min"),
+      el("div", {class: "sub"}, today >= g ? "🎉 Goal reached!" : (g - today) + " min to go"),
+      el("div", {style: "margin-top:6px;font-weight:600;color:" + (st ? "var(--orange)" : "var(--sub)")}, st ? "🔥 " + st + "-day streak" : "Read today to start a streak")),
+    week));
+  app.append(el("div", {class: "btns"},
+    el("button", {class: "btn", onclick: pickFiles}, "＋  Add books"),
+    el("button", {class: "btn2", onclick: () => show("get")}, "📚 Get free books")),
+    el("div", {class: "btns"},
+      el("button", {class: "btn2", onclick: () => show("highlights")}, "🖍 Highlights"),
+      el("button", {class: "btn2", onclick: () => show("words")}, "⭐ Words"),
+      el("button", {class: "btn2", onclick: () => show("poem", true, {faal: 1})}, "🎲 فال حافظ")),
+    el("p", {class: "sub", style: "margin:4px 4px 16px"}, "EPUB, PDF and text files from Files, iCloud or a USB stick. "
+      + "In a book: ✨ for the AI reading helper, or select text to ask Claude, highlight or save a word."));
+  const shelf = el("div", {class: "shelf"});
+  books.forEach(b => {
+    const color = b.type === "pdf" ? "var(--red)" : b.type === "epub" ? "var(--indigo)" : "var(--gray)";
+    const cell = el("div", {}, el("button", {class: "cover", style: "background:" + color, dir: "auto", onclick: () => openBook(b),
+      oncontextmenu: e => { e.preventDefault(); bookMenu(b); }}, el("span", {}, b.title), el("i", {}, b.type.toUpperCase())),
+      el("div", {class: "sub", style: "margin-top:6px;display:flex;justify-content:space-between"},
+        el("span", {}, b.total ? Math.round((b.pos + 1) * 100 / b.total) + " %" : b.type === "pdf" ? "" : "New"),
+        el("button", {style: "color:var(--accent);padding:0 4px", "aria-label": "More", onclick: () => bookMenu(b)}, "•••")));
+    shelf.append(cell);
+  });
+  app.append(books.length ? shelf : el("p", {class: "sub center"}, "No books yet. Tap “Add books”, or get a free one."));
+};
+function chooseGoal() {
+  menu("Daily reading goal", [10, 15, 20, 30, 45, 60, 90].map(m => [m + " minutes a day", () => { store.set("goal", m); show("library", false); }]));
+}
+function bookMenu(b) {
+  menu(b.title, [
+    ["📖 Open", () => openBook(b)],
+    ["🖍 Highlights", () => show("highlights", true, {book: b.id})],
+    ["📤 Share the file", async () => { const f = await getFile(b.id); if (!f) return toast("File missing");
+      const file = new File([f], safeName(b.title) + "." + b.type, {type: f.type});
+      if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {});
+      else { const a = el("a", {href: URL.createObjectURL(file), download: file.name}); document.body.append(a); a.click(); a.remove(); } }],
+    ["🗑 Remove from Library", () => { if (!confirm("Remove “" + b.title + "”?")) return;
+      store.set("library", library().filter(x => x.id !== b.id)); delFile(b.id); show("library", false); }],
+  ]);
+}
+async function openBook(b) {
+  if (b.type === "pdf") {  // Safari's own PDF viewer
+    const f = await getFile(b.id); if (!f) return toast("File missing: add it again");
+    saveBook({...b, opened: Date.now()});
+    window.open(URL.createObjectURL(new Blob([f], {type: "application/pdf"})), "_blank");
+    return;
+  }
+  show("read", true, {id: b.id});
+}
+
+// ---------------------------------------------------------------- the reader
+const HELP = [
+  ["📝  Summarise this part", "Summarise this part of “%s” in a few short lines."],
+  ["❓  Quiz me on this part", "Ask me 5 questions about this part of “%s”, one at a time. Wait for my answer each time, tell me if I was right, then ask the next."],
+  ["🧒  Explain like I'm 10", "Explain this part of “%s” as if I were 10 years old."],
+  ["🔤  Key words and meanings", "List the hardest words in this part of “%s” with a simple meaning and their Persian (فارسی) translation."],
+  ["🇮🇷  خلاصه به فارسی", "این بخش از کتاب «%s» را به فارسی ساده خلاصه کن."],
+  ["🧭  What happened so far", "I'm at this part of “%s”. Without spoilers beyond it, remind me what has happened so far."]];
+PAGES.read = async ({id}) => {
+  const b = library().find(x => x.id === id);
+  if (!b) return show("library", false);
+  document.body.classList.add("reading");
+  const opts = () => ({fs: store.get("fs", 1), night: store.get("night", false), bold: store.get("rbold", false), vazir: store.get("vazir", true)});
+  const bookEl = el("div", {class: "book"}), mid = el("div", {class: "mid"}, "");
+  const look = () => { const o = opts(); bookEl.style.setProperty("--fs", o.fs); bookEl.classList.toggle("bold", o.bold);
+    bookEl.classList.toggle("vazir", o.vazir); document.body.classList.toggle("night", o.night); };
+  cleanup.push(() => document.body.classList.remove("night"));
+  app.append(el("div", {class: "bar"},
+    el("button", {class: "back", onclick: () => history.state && history.state.p ? history.back() : show("library", false)}, "‹ Library"),
+    el("h1", {dir: "auto"}, b.title),
+    el("div", {class: "right"},
+      el("button", {class: "nb", title: "Contents", onclick: () => contents()}, "☰"),
+      el("button", {class: "nb", title: "Text", onclick: () => textSheet()}, "Aa"),
+      el("button", {class: "nb", title: "Read aloud", onclick: () => listen()}, "🔊"),
+      el("button", {class: "nb", title: "AI helper", onclick: () => helper()}, "✨"))), bookEl);
+  const foot = el("div", {class: "foot"}, el("button", {onclick: () => go(part - 1), "aria-label": "Previous part"}, "‹"), mid,
+    el("button", {onclick: () => go(part + 1), "aria-label": "Next part"}, "›"));
+  document.body.append(foot); cleanup.push(() => foot.remove());
+  look();
+  bookEl.append(el("p", {class: "sub"}, "Opening…"));
+
+  let epub = null, parts = null, part = b.pos || 0, total = 1, revoke = null, title = b.title;
+  try {
+    const file = await getFile(b.id);
+    if (!file) throw new Error("the file is missing: add it again");
+    if (b.type === "epub") { epub = await Epub.open(file); total = epub.chapters.length; }
+    else { parts = textParts(await file.text()); total = parts.length; }
+  } catch (e) { bookEl.innerHTML = ""; bookEl.append(el("p", {}, "⚠️ Couldn't open this book: " + e.message)); return; }
+  if (!bookEl.isConnected) return;  // left the page while the book was opening
+
+  // reading time: counts while the page is open and you touched it in the last 3 minutes
+  let touched = Date.now();
+  const poke = () => touched = Date.now();
+  for (const ev of ["scroll", "touchstart", "keydown", "click"]) window.addEventListener(ev, poke, {passive: true});
+  const timer = setInterval(() => { if (document.visibilityState === "visible" && Date.now() - touched < 180000) addSeconds(15); }, 15000);
+  cleanup.push(() => { clearInterval(timer); for (const ev of ["scroll", "touchstart", "keydown", "click"]) window.removeEventListener(ev, poke); });
+
+  const where = () => Math.round(1000 * scrollY / Math.max(1, document.documentElement.scrollHeight));
+  const save = () => { const cur = library().find(x => x.id === id); if (cur) saveBook({...cur, pos: part, total, scroll: where(), opened: Date.now()}); };
+  let saveT = 0;
+  const onScroll = () => { clearTimeout(saveT); saveT = setTimeout(save, 600); };
+  window.addEventListener("scroll", onScroll, {passive: true});
+  document.addEventListener("visibilitychange", save);
+  cleanup.push(() => { save(); window.removeEventListener("scroll", onScroll); document.removeEventListener("visibilitychange", save); });
+
+  async function render(scrollTo) {
+    stopListening();
+    if (revoke) revoke(); revoke = null;
+    bookEl.innerHTML = "";
+    if (epub) revoke = await cleanChapter(epub.zip, epub.chapters[part], bookEl).catch(e => { bookEl.append(el("p", {}, "⚠️ " + e.message)); return null; });
+    else parts[part].forEach(p => bookEl.append(el("p", {}, p)));
+    bookEl.dir = persian(bookEl.textContent) ? "rtl" : "auto";
+    paint();
+    mid.textContent = "Part " + (part + 1) + " of " + total + " · " + Math.round((part + 1) * 100 / total) + " %";
+    requestAnimationFrame(() => window.scrollTo(0, scrollTo ? scrollTo * document.documentElement.scrollHeight / 1000 : 0));
+    save();
+  }
+  function go(p) { if (p < 0 || p >= total) return toast(p < 0 ? "This is the beginning" : "The end 🎉"); part = p; render(0); }
+  cleanup.push(() => { if (revoke) revoke(); });
+
+  // highlights: find each saved text in this part and paint it
+  function paint() {
+    for (const h of highlights(id).filter(h => h.part === part)) markText(bookEl, h.text, HL[h.color] || HL.yellow);
+  }
+  function markText(root, text, color) {
+    const nodes = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let all = "";
+    while (walk.nextNode()) { nodes.push([walk.currentNode, all.length]); all += walk.currentNode.nodeValue; }
+    const at = all.indexOf(text); if (at < 0 || !text) return;
+    const end = at + text.length;
+    for (const [n, start] of nodes) {
+      const s = Math.max(at, start), e = Math.min(end, start + n.nodeValue.length);
+      if (s >= e) continue;
+      const r = document.createRange(); r.setStart(n, s - start); r.setEnd(n, e - start);
+      const m = el("mark", {style: "background:" + color}); r.surroundContents(m);
+    }
+  }
+
+  // selecting text: a bar with what you can do with it
+  let bar = null;
+  const hideBar = () => { if (bar) bar.remove(); bar = null; };
+  const onSel = () => {
+    const s = getSelection(), text = s && !s.isCollapsed ? s.toString().trim() : "";
+    if (!text || !bookEl.contains(s.anchorNode)) return hideBar();
+    hideBar();
+    const sentence = ((s.anchorNode.parentElement || {}).textContent || "").trim().slice(0, 400);
+    const oneWord = !/\s/.test(text) && text.length < 40;
+    bar = el("div", {class: "selbar"},
+      el("button", {onclick: () => { addHighlight({book: id, title, part, text, color: store.get("hl_color", "yellow"), note: ""}); getSelection().removeAllRanges(); hideBar(); render(where()); toast("Highlighted"); }}, "🖍 Highlight"),
+      el("button", {onclick: () => { hideBar(); askClaude((oneWord ? (persian(text)
+        ? "What does the Persian word «" + text + "» mean? Give the English meaning, a short explanation and an example."
+        : "Explain the word \"" + text + "\" simply, give its Persian (فارسی) translation and one example sentence.") + "\n\nIt appears here: " + sentence
+        : "Explain this passage from “" + title + "”:\n\n" + text) + aiLang()); }}, "✨ Ask Claude"),
+      oneWord ? el("button", {onclick: () => { hideBar(); toast(addWord(text, sentence, title) ? "Saved in Words" : "Already in Words"); }}, "⭐ Word") : null,
+      el("button", {onclick: () => { hideBar(); addNote("“" + text + "”\n— " + title); }}, "🗒 Note"),
+      el("button", {onclick: () => { hideBar(); if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("Copied")); }}, "📋"));
+    document.body.append(bar);
+  };
+  document.addEventListener("selectionchange", onSel);
+  cleanup.push(() => { document.removeEventListener("selectionchange", onSel); hideBar(); });
+
+  function contents() {
+    const items = epub && epub.toc.length ? epub.toc.map(t => [t.label + (t.part === part ? "  ●" : ""), () => go(t.part)])
+      : Array.from({length: total}, (_, i) => ["Part " + (i + 1) + (i === part ? "  ●" : ""), () => go(i)]);
+    menu("Contents", items);
+  }
+  function textSheet() {
+    const o = opts();
+    const close = sheet(el("b", {}, "Text"),
+      el("div", {class: "btns", style: "margin-top:12px"},
+        el("button", {class: "btn2", onclick: () => { store.set("fs", Math.max(0.7, +(opts().fs - 0.1).toFixed(2))); look(); }}, "A−"),
+        el("button", {class: "btn2", onclick: () => { store.set("fs", Math.min(2.2, +(opts().fs + 0.1).toFixed(2))); look(); }}, "A+")),
+      el("div", {class: "group"},
+        el("div", {class: "row"}, el("div", {class: "grow"}, "🌙 Night"), toggle(o.night, v => { store.set("night", v); look(); })),
+        el("div", {class: "row"}, el("div", {class: "grow"}, "🅱️ Bold text"), toggle(o.bold, v => { store.set("rbold", v); look(); })),
+        el("div", {class: "row"}, el("div", {class: "grow"}, "ف Persian font: Vazirmatn"), toggle(o.vazir, v => { store.set("vazir", v); look(); }))),
+      el("div", {class: "h"}, "Highlight colour"),
+      seg(Object.keys(HL).map(c => [c, c[0].toUpperCase() + c.slice(1)]), store.get("hl_color", "yellow"), c => store.set("hl_color", c)),
+      el("button", {class: "btn2", style: "width:100%;margin-top:12px", onclick: () => close()}, "Done"));
+  }
+  function helper() {
+    const sel = (getSelection() || "").toString().trim();
+    const text = bookEl.innerText.slice(0, 20000);
+    const items = [];
+    if (sel) items.push(["💬  Explain the selected text", () => askClaude("Explain this passage from “" + title + "”:\n\n" + sel + aiLang())]);
+    HELP.forEach(([label, prompt]) => items.push([label, () => askClaude(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + text)]));
+    items.push([store.get("ai_fa", false) ? "🌐  Answers in Persian: on (tap to turn off)" : "🌐  Answers in Persian: off (tap to turn on)",
+      () => { store.set("ai_fa", !store.get("ai_fa", false)); helper(); }]);
+    menu("✨ Reading helper", items);
+  }
+
+  // read aloud: paragraph after paragraph, then the next part
+  let listening = false, sayAt = 0;
+  const blocks = () => [...bookEl.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,blockquote,div")].filter(e => !e.querySelector("p,div,li") && e.textContent.trim());
+  function stopListening() {
+    listening = false;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    bookEl.querySelectorAll(".speaking").forEach(e => e.classList.remove("speaking"));
+  }
+  function sayNext() {
+    if (!listening) return;
+    const list = blocks();
+    if (sayAt >= list.length) {
+      if (part + 1 < total) { part++; render(0).then(() => { listening = true; sayAt = 0; sayNext(); }); }
+      else stopListening();
+      return;
+    }
+    list.forEach(e => e.classList.remove("speaking"));
+    const p = list[sayAt]; p.classList.add("speaking");
+    p.scrollIntoView({block: "center", behavior: "smooth"});
+    const t = p.textContent.trim();
+    speak(t, persian(t) ? "fa-IR" : (document.documentElement.lang || "en-US"), () => { sayAt++; sayNext(); });
+  }
+  function listen() {
+    if (listening) { stopListening(); toast("Stopped"); return; }
+    const list = blocks(), top = window.innerHeight * 0.15;
+    sayAt = Math.max(0, list.findIndex(e => e.getBoundingClientRect().bottom > top));
+    if (persian(bookEl.textContent) && !voiceFor("fa")) toast("No Persian voice on this device: it reads with another voice");
+    listening = true; sayNext();
+    toast("🔊 Reading aloud. Tap 🔊 again to stop.");
+  }
+  cleanup.push(stopListening);
+
+  await render(b.pos === part ? b.scroll : 0);
+};
+
+// ---------------------------------------------------------------- Highlights, Words, Notes
+PAGES.highlights = (arg = {}) => {
+  page("Highlights");
+  const box = el("div"); app.append(box);
+  const draw = () => {
+    box.innerHTML = "";
+    const all = highlights(arg.book), books = {};
+    all.forEach(h => (books[h.book] = books[h.book] || {title: h.title, list: []}).list.push(h));
+    if (!all.length) box.append(el("p", {class: "sub"}, "Nothing yet. In a book, select text and tap 🖍 Highlight."));
+    for (const [book, {title, list}] of Object.entries(books)) {
+      box.append(el("div", {class: "h", style: "display:flex;justify-content:space-between;align-items:center"},
+        el("span", {dir: "auto"}, title), el("button", {style: "color:var(--accent);text-transform:none;font-size:14px", onclick: () => exportMenu(book, title)}, "Export")));
+      box.append(el("div", {class: "group"}, list.map(h => el("button", {class: "row", style: "flex-direction:column;align-items:stretch", onclick: () => hlMenu(h)},
+        el("div", {dir: "auto", style: "border-inline-start:4px solid " + (HL[h.color] || HL.yellow) + ";padding-inline-start:10px"}, h.text),
+        h.note ? el("small", {dir: "auto", style: "white-space:normal"}, "🗒 " + h.note) : null,
+        el("small", {}, "Part " + (h.part + 1))))));
+    }
+  };
+  function hlMenu(h) {
+    menu(h.title, [
+      ["📖 Open in the book", () => { const b = library().find(x => x.id === h.book); if (!b) return toast("That book is no longer in the Library.");
+        saveBook({...b, pos: h.part, scroll: 0}); openBook({...b, pos: h.part, scroll: 0}); }],
+      ["✨ Ask Claude about it", () => askClaude("From “" + h.title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + "\n\nExplain this passage and why it matters." + aiLang())],
+      ["✏️ Add a note", () => { const n = prompt("Your note", h.note || ""); if (n === null) return;
+        store.set("highlights", store.get("highlights", []).map(x => x.time === h.time ? {...x, note: n.trim()} : x)); draw(); }],
+      ["🗒 Copy to Notes", () => addNote("“" + h.text + "”\n— " + h.title + (h.note ? "\n\n" + h.note : ""))],
+      ["📋 Copy", () => navigator.clipboard && navigator.clipboard.writeText(h.text).then(() => toast("Copied"))],
+      ["🗑 Delete", () => { removeHighlight(h.time); draw(); }]]);
+  }
+  function exportMenu(book, title) {
+    const md = markdown(book, title);
+    menu("Export “" + title + "”", [
+      ["📤 Share (Notes, Obsidian, email…)", () => shareText(title + " – highlights", md)],
+      ["⬇️ Download as Markdown", () => { const a = el("a", {href: URL.createObjectURL(new Blob([md], {type: "text/markdown"})), download: safeName(title) + " - highlights.md"});
+        document.body.append(a); a.click(); a.remove(); }],
+      ["🗒 Copy to Notes", () => addNote(md)]]);
+  }
+  draw();
+};
+PAGES.words = () => {
+  page("Words");
+  const box = el("div"); app.append(box);
+  const draw = () => {
+    box.innerHTML = "";
+    const all = store.get("words", []).slice().reverse();
+    if (!all.length) return box.append(el("p", {class: "sub"}, "Nothing yet. In a book, select one word and tap ⭐ Word."));
+    box.append(el("div", {class: "group"}, all.map(w => el("button", {class: "row", onclick: () => menu(w.word, [
+      ["✨ Ask Claude: meaning " + (persian(w.word) ? "in English" : "in Persian"), () => askClaude(persian(w.word)
+        ? "What does the Persian word «" + w.word + "» mean? Give the English meaning, a short explanation and an example." + (w.sentence ? "\n\nIt appears here: " + w.sentence : "")
+        : "Explain the word \"" + w.word + "\" simply, give its Persian (فارسی) translation and one example sentence." + (w.sentence ? "\n\nIt appears here: " + w.sentence : ""))],
+      ["📖 Wiktionary", () => window.open("https://" + (persian(w.word) ? "fa" : "en") + ".wiktionary.org/wiki/" + encodeURIComponent(w.word), "_blank")],
+      ["🔊 Say it", () => speak(w.word, persian(w.word) ? "fa-IR" : "en-US")],
+      ["🗑 Delete", () => { store.set("words", store.get("words", []).filter(x => x.time !== w.time)); draw(); }]])},
+      el("div", {class: "grow", dir: "auto"}, w.word, el("small", {}, w.sentence || w.book)), el("span", {class: "sub"}, "›")))));
+  };
+  draw();
+};
+PAGES.notes = () => {
+  page("Notes");
+  const grid = el("div", {class: "notes"});
+  app.append(el("div", {class: "btns"},
+    el("button", {class: "btn", onclick: () => edit(-1)}, "＋  New note"),
+    el("button", {class: "btn2", onclick: () => shareText("Notes", store.get("notes", []).map(n => n.text).join("\n\n———\n\n"))}, "📤 Share all")), grid);
+  const draw = () => {
+    grid.innerHTML = "";
+    const all = store.get("notes", []);
+    if (!all.length) grid.append(el("p", {class: "sub"}, "No notes yet."));
+    all.forEach((n, i) => grid.append(el("button", {class: "note", dir: "auto", style: "background:" + (PAPER[n.color] || PAPER.yellow), onclick: () => edit(i)}, n.text)));
+  };
+  function edit(i) {
+    const all = store.get("notes", []), n = all[i];
+    const text = el("textarea", {dir: "auto", placeholder: "Write anything, in any language"}); text.value = n ? n.text : "";
+    const close = sheet(el("b", {}, n ? "Edit note" : "New note"), el("div", {style: "margin:12px 0"}, text),
+      el("div", {class: "btns"},
+        el("button", {class: "btn", onclick: () => { const t = text.value.trim(); if (t) {
+          if (n) all[i] = {...n, text: t}; else all.push({id: Date.now().toString(36), text: t, color: Object.keys(PAPER)[all.length % 6]});
+          store.set("notes", all); } close(); draw(); }}, "Save"),
+        n ? el("button", {class: "btn2", style: "color:var(--red)", onclick: () => { all.splice(i, 1); store.set("notes", all); close(); draw(); }}, "Delete") : null,
+        el("button", {class: "btn2", onclick: () => close()}, "Cancel")));
+    text.focus();
+  }
+  draw();
+};
+
+// ---------------------------------------------------------------- Get Books: free classics, Persian poetry, Iranian stores
+const POETS = [["حافظ", 9], ["سعدی", 118], ["مولوی", 97], ["فردوسی", 32], ["خیام", 30], ["عطار", 151],
+  ["نظامی", 110], ["پروین اعتصامی", 146], ["سنایی", 188], ["جامی", 285]];
+const STORES = [["طاقچه · Taaghche", "https://taaghche.com", "E-books and audiobooks, many free; has its own app"],
+  ["فیدیبو · Fidibo", "https://fidibo.com", "E-books, audiobooks and podcasts"],
+  ["کتابراه · Ketabrah", "https://www.ketabrah.ir", "E-books and audiobooks, many free"],
+  ["نوار · Navaar", "https://www.navaar.ir", "Persian audiobooks"],
+  ["کتابناک · Ketabnak", "https://ketabnak.com", "Free Persian e-books (PDF / EPUB)"],
+  ["ویکی‌نبشته · Wikisource", "https://fa.wikisource.org", "Free Persian classic texts"],
+  ["گنجور · Ganjoor", "https://ganjoor.net", "Every Persian poet, online"]];
+const GANJOOR = "https://api.ganjoor.net/api/ganjoor/";
+PAGES.get = () => {
+  page("Get Books");
+  const pane = el("div", {style: "margin-top:12px"});
+  let tab = store.get("bookstab", "en");
+  app.append(seg([["en", "📚 Classics"], ["fa", "🌹 شعر فارسی"], ["ir", "🇮🇷 Stores"]], tab, t => { tab = t; store.set("bookstab", t); draw(); }), pane);
+  const draw = () => { pane.innerHTML = ""; ({en: classics, fa: poetry, ir: stores})[tab](); };
+  function classics() {
+    const q = el("input", {class: "search", type: "search", placeholder: "🔍 Search 75,000 free books (title or author)", enterkeyhint: "search"});
+    const results = el("div");
+    const go = url => { loading(results); net(url).then(d => {
+      results.innerHTML = "";
+      if (!d.results.length) results.append(el("p", {class: "sub"}, "Nothing found. Try an author's surname."));
+      const g = el("div", {class: "group"}); results.append(g);
+      d.results.forEach(b => {
+        const who = (b.authors || []).map(a => a.name.includes(", ") ? a.name.split(", ").reverse().join(" ") : a.name).join(", ");
+        const epub = (b.formats || {})["application/epub+zip"];
+        g.append(el("button", {class: "row", onclick: () => epub ? bookSheet(b, who, epub) : toast("No EPUB of this one")},
+          chip("📖", "indigo"), el("div", {class: "grow"}, b.title, el("small", {}, who + " · " + (b.languages || []).join(", ").toUpperCase())),
+          el("span", {class: "sub"}, epub ? "⬇️" : "")));
+      });
+      if (d.next) results.append(el("button", {class: "btn2", style: "width:100%", onclick: () => go(d.next)}, "More…"));
+    }).catch(e => failed(results, e, "Project Gutenberg")); };
+    q.addEventListener("keydown", e => { if (e.key === "Enter") { q.blur(); go("https://gutendex.com/books/?search=" + encodeURIComponent(q.value.trim())); } });
+    pane.append(q, el("p", {class: "sub", style: "margin:0 4px 12px"}, "Project Gutenberg: books old enough to be free. Tap one to add it to your Library."), results);
+    go("https://gutendex.com/books/");
+  }
+  function bookSheet(b, who, epub) {
+    const status = el("div", {class: "sub", style: "margin:8px 0"}, "");
+    const about = ((b.summaries || [])[0] || "").slice(0, 500);
+    const id = "gutenberg-" + b.id;
+    const close = sheet(el("b", {}, b.title), el("div", {class: "sub", style: "margin:4px 0 8px"}, who),
+      about ? el("p", {style: "font-size:15px;max-height:30vh;overflow:auto"}, about + (about.length >= 500 ? "…" : "")) : null, status,
+      el("div", {class: "btns"},
+        el("button", {class: "btn", onclick: async () => {
+          if (library().some(x => x.id === id)) { close(); return openBook(library().find(x => x.id === id)); }
+          status.textContent = "Downloading…";
+          try {
+            const blob = await net(epub, true);
+            await addBookFile(new File([blob], safeName(b.title) + ".epub", {type: "application/epub+zip"}), {id, title: b.title, gid: b.id});
+            close(); openBook(library().find(x => x.id === id));
+          } catch (e) { status.textContent = "⚠️ " + e.message + " — open AI Reader from the laptop (serve.py) to download free books."; }
+        }}, "📖 Read"),
+        el("button", {class: "btn2", onclick: () => close()}, "Close")));
+  }
+  function poetry() {
+    pane.append(el("button", {class: "btn", style: "width:100%;font-size:19px;margin-bottom:6px", onclick: () => show("poem", true, {faal: 1})}, "🎲 فال حافظ · Fal-e Hafez"),
+      el("p", {class: "sub center"}, "نیت کنید و بزنید — make a wish, then tap."),
+      el("div", {class: "h"}, "شاعران · Poets"),
+      el("div", {class: "group", dir: "rtl"}, POETS.map(([name, cat], i) =>
+        el("button", {class: "row", onclick: () => show("poem", true, {cat, title: name})}, chip("🌹", i % 2 ? "purple" : "pink"),
+          el("div", {class: "grow"}, name), el("span", {class: "sub"}, "‹")))));
+  }
+  function stores() {
+    pane.append(el("p", {class: "sub"}, "Buy or borrow Persian books. Their apps work best; these open in Safari."),
+      el("div", {class: "group"}, STORES.map(([name, url, about], i) =>
+        el("a", {class: "row", href: url, target: "_blank", rel: "noopener"},
+          chip("📗", i < 4 ? "orange" : "green"), el("div", {class: "grow"}, name, el("small", {}, about)), el("span", {class: "sub"}, "›")))));
+  }
+  draw();
+};
+
+// ---- Persian poetry from Ganjoor: a poet's books and poems, one poem, or Fal-e Hafez
+PAGES.poem = (arg = {}) => {
+  page(arg.faal ? "فال حافظ" : arg.title || "گنجور");
+  const box = el("div", {dir: "rtl"});
+  app.append(box);
+  if (arg.cat) {
+    loading(box);
+    net(GANJOOR + "cat/" + arg.cat + "?poems=true").then(d => {
+      box.innerHTML = "";
+      const g = el("div", {class: "group"});
+      (d.cat.children || []).forEach(c => g.append(el("button", {class: "row", onclick: () => show("poem", true, {cat: c.id, title: c.title})},
+        chip("📚", "purple"), el("div", {class: "grow"}, c.title), el("span", {class: "sub"}, "‹"))));
+      (d.cat.poems || []).forEach(p => g.append(el("button", {class: "row", onclick: () => show("poem", true, {poem: p.id, title: p.title})},
+        el("div", {class: "grow"}, p.title, el("small", {}, p.excerpt || "")))));
+      box.append(g.children.length ? g : el("p", {class: "sub"}, "خالی است · Nothing here"));
+    }).catch(e => failed(box, e, "Ganjoor"));
+    return;
+  }
+  let meanings = false, poem = null;
+  const url = id => GANJOOR + "poem/" + id + "?catInfo=false&catPoems=false&rhymes=false&recitations=false&images=false"
+    + "&songs=false&comments=false&verseDetails=true&navigation=true";
+  const load = u => { loading(box); net(u).then(p => { poem = p; draw(); window.scrollTo(0, 0); }).catch(e => failed(box, e, "Ganjoor")); };
+  const draw = () => {
+    box.innerHTML = "";
+    const card = el("div", {class: "card poem", style: "padding:20px 18px"});
+    let couplet = null;
+    (poem.verses || []).forEach(v => {
+      if (v.versePosition === 0 || v.versePosition === 1) {
+        if (v.versePosition === 0 || !couplet) { couplet = el("div", {class: "bayt"}); card.append(couplet); }
+        couplet.append(el("div", {}, v.text));
+      } else { card.append(el("div", {class: "center", style: "margin-top:12px"}, v.text)); couplet = null; }
+      if (meanings && v.coupletSummary) { card.append(el("div", {style: "font-size:14px;color:var(--accent);margin-top:4px;line-height:1.6"}, v.coupletSummary)); couplet = null; }
+    });
+    const text = (poem.plainText || "").trim() + "\n— " + poem.fullTitle;
+    box.append(...[arg.title === poem.title ? null : el("div", {class: "center", style: "font-size:21px;font-weight:700"}, poem.title)].filter(Boolean),
+      el("div", {class: "sub center", style: "margin:4px 0 12px"}, poem.fullTitle), card,
+      el("div", {class: "btns", dir: "ltr"},
+        el("button", {class: "btn2", onclick: () => { if (window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel(); else speak(poem.plainText || "", "fa-IR"); }}, "🔊 خواندن"),
+        el("button", {class: "btn2", onclick: () => { meanings = !meanings; draw(); }}, meanings ? "📝 بدون معنی" : "📝 معنی"),
+        el("button", {class: "btn2", onclick: () => addNote(text)}, "🗒 Notes"),
+        el("button", {class: "btn2", onclick: () => shareText(poem.title, text)}, "📤"),
+        el("button", {class: "btn2", onclick: () => askClaude((arg.faal ? "This is my Fal-e Hafez (فال حافظ). Interpret it for me in simple Persian and English:\n\n"
+          : "Explain this Persian poem line by line in simple Persian, then summarise it in English:\n\n") + text)}, "✨ Claude")),
+      el("div", {class: "btns"}, arg.faal
+        ? el("button", {class: "btn", onclick: () => load(GANJOOR + "hafez/faal")}, "🎲 فال دوباره")
+        : [poem.previous ? el("button", {class: "btn2", onclick: () => load(url(poem.previous.id))}, "→ " + poem.previous.title) : null,
+           poem.next ? el("button", {class: "btn2", onclick: () => load(url(poem.next.id))}, poem.next.title + " ←") : null]));
+  };
+  cleanup.push(() => window.speechSynthesis && speechSynthesis.cancel());
+  load(arg.faal ? GANJOOR + "hafez/faal" : url(arg.poem));
+};
+
+// ---------------------------------------------------------------- Settings
+PAGES.settings = () => {
+  page("Settings");
+  const re = () => { applyLook(); show("settings", false); };
+  app.append(el("div", {class: "h"}, "Text size"),
+    seg([["small", "Small"], ["medium", "Medium"], ["large", "Large"]], store.get("uisize", "medium"), v => { store.set("uisize", v); re(); }),
+    el("div", {class: "h"}, "Appearance"),
+    seg([["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]], store.get("theme", "auto"), v => { store.set("theme", v); re(); }),
+    el("div", {class: "h"}, "Black & white screen"),
+    seg([["off", "Off"], ["on", "On"]], store.get("bw", "off"), v => { store.set("bw", v); re(); }),
+    el("p", {class: "sub", style: "margin:4px 6px"}, "For a phone or e-ink screen set to greyscale: outlines instead of colours."),
+    el("div", {class: "h"}, "Reading"),
+    el("div", {class: "group"},
+      el("button", {class: "row", onclick: chooseGoal}, chip("🎯", "orange"), el("div", {class: "grow"}, "Daily goal", el("small", {}, goal() + " minutes a day")), el("span", {class: "sub"}, "›")),
+      el("button", {class: "row", onclick: () => menu("Read-aloud speed", RATES.map((r, i) => [r + "×", () => { store.set("tts_rate", i); re(); }]))},
+        chip("🔊", "blue"), el("div", {class: "grow"}, "Read-aloud speed", el("small", {}, RATES[store.get("tts_rate", 1)] + "×")), el("span", {class: "sub"}, "›"))),
+    el("div", {class: "h"}, "AI (Claude)"),
+    el("div", {class: "group"},
+      el("div", {class: "row"}, chip("🇮🇷", "purple"), el("div", {class: "grow"}, "AI answers in Persian", el("small", {}, "The reading helper asks Claude to answer in فارسی")),
+        toggle(store.get("ai_fa", false), v => store.set("ai_fa", v)))),
+    el("p", {class: "sub", style: "margin:4px 6px"}, "✨ opens claude.ai (or the Claude app) with your question ready, and copies it too."),
+    el("div", {class: "h"}, "Your data"),
+    el("div", {class: "group"},
+      el("button", {class: "row", onclick: backup}, chip("💾", "green"), el("div", {class: "grow"}, "Back up highlights, words, notes", el("small", {}, "A small file you can keep or move to another device")), el("span", {class: "sub"}, "›")),
+      el("button", {class: "row", onclick: restore}, chip("📥", "teal"), el("div", {class: "grow"}, "Restore from a backup"), el("span", {class: "sub"}, "›"))),
+    el("p", {class: "sub", style: "margin:4px 6px"}, "Books and progress stay in this browser. On iPhone: Share › Add to Home Screen to keep AI Reader like an app."),
+    el("p", {class: "sub center", style: "margin-top:24px"}, el("a", {href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"}, "AI Reader on GitHub")));
+};
+const BACKUP_KEYS = ["highlights", "words", "notes", "minutes", "goal"];
+function backup() {
+  const data = {app: "ai-reader", v: 1}; BACKUP_KEYS.forEach(k => data[k] = store.get(k, null));
+  const a = el("a", {href: URL.createObjectURL(new Blob([JSON.stringify(data)], {type: "application/json"})), download: "ai-reader-backup.json"});
+  document.body.append(a); a.click(); a.remove();
+}
+function restore() {
+  const input = el("input", {type: "file", accept: ".json,application/json", style: "display:none"});
+  input.addEventListener("change", async () => {
+    try {
+      const data = JSON.parse(await input.files[0].text());
+      if (data.app !== "ai-reader") throw new Error("not an AI Reader backup");
+      BACKUP_KEYS.forEach(k => { if (data[k] !== null && data[k] !== undefined) store.set(k, data[k]); });
+      toast("Restored");
+    } catch (e) { toast("Couldn't restore: " + e.message); }
+    input.remove();
+  });
+  document.body.append(input); input.click();
+}
+
+// ---------------------------------------------------------------- start
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+history.replaceState({p: null}, "");
+show("library", false);
+</script>
+</body>
+</html>
