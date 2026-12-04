@@ -7,115 +7,286 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AI Reader">
-<meta name="theme-color" content="#4b3fc9">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>AI Reader</title>
 <style>
 @font-face{font-family:ARVazir;font-weight:400;src:url(fonts/Vazirmatn-Regular.ttf);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
 @font-face{font-family:ARVazir;font-weight:600 900;src:url(fonts/Vazirmatn-Bold.ttf);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
-:root{--bg:#f2f2f7;--card:#fff;--text:#1d1d1f;--sub:#8e8e93;--sep:#d1d1d6;--fill:#e5e5ea;--accent:#007aff;
+/* colours: iOS system colours, with the app's indigo as the accent */
+:root{--bg:#f2f2f7;--bg2:#fff;--card:#fff;--tint:#f2f2f7;--text:#000;--sub:#8a8a8e;--sep:rgba(60,60,67,.22);
+ --fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.2);--accent:#5a4fd6;--soft:rgba(90,79,214,.12);
+ --bar:rgba(255,255,255,.8);--sheet:#f2f2f7;--pop:#1c1c1e;
  --blue:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;--purple:#af52de;--pink:#ff2d55;--teal:#30b0c7;
- --indigo:#5856d6;--yellow:#ffcc00;--gray:#8e8e93;--paper:#fff;--ink:#1d1d1f}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989f;--sep:#38383a;
- --fill:#2c2c2e;--accent:#0a84ff;--paper:#000;--ink:#e8e8ea}}
-:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989f;--sep:#38383a;--fill:#2c2c2e;--accent:#0a84ff;--paper:#000;--ink:#e8e8ea}
+ --indigo:#5a4fd6;--yellow:#ffcc00;--gray:#8e8e93;--paper:#fff;--ink:#1d1d1f;
+ --page:var(--bg2);--cardbg:var(--tint);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--bg2:#000;--card:#1c1c1e;--tint:#1c1c1e;--text:#fff;
+ --sub:#8d8d93;--sep:rgba(84,84,88,.55);--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.32);--accent:#8e85ff;
+ --soft:rgba(142,133,255,.18);--bar:rgba(22,22,24,.78);--sheet:#1c1c1e;--pop:#3a3a3c;--paper:#000;--ink:#e8e8ea;color-scheme:dark}
+ :root:not([data-theme=light]) .sheet{--card:#2c2c2e}}
+:root[data-theme=dark]{--bg:#000;--bg2:#000;--card:#1c1c1e;--tint:#1c1c1e;--text:#fff;--sub:#8d8d93;--sep:rgba(84,84,88,.55);
+ --fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.32);--accent:#8e85ff;--soft:rgba(142,133,255,.18);--bar:rgba(22,22,24,.78);
+ --sheet:#1c1c1e;--pop:#3a3a3c;--paper:#000;--ink:#e8e8ea;color-scheme:dark}
+:root[data-theme=dark] .sheet{--card:#2c2c2e}
+body.grouped{--page:var(--bg);--cardbg:var(--card)}
+.sheet{--cardbg:var(--card)}
 /* black & white screen: contrast instead of colour */
-:root.bw{--accent:var(--text);--sub:var(--text);--sep:var(--text)}
+:root.bw{--accent:var(--text);--sub:var(--text);--sep:var(--text);--soft:transparent}
 :root.bw .chip{background:var(--card)!important;color:var(--text);border:1.5px solid var(--text)}
-:root.bw .btn{background:var(--text);color:var(--bg)}
+:root.bw .btn{background:var(--text);color:var(--bg2)}
 :root.bw .btn2,:root.bw .group,:root.bw .card{border:1.25px solid var(--text)}
 :root.bw .toggle.on{background:var(--text)}
+:root.bw .cover{filter:grayscale(1);box-shadow:none;outline:1.5px solid var(--text)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{touch-action:manipulation}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
- font:17px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,ARVazir,sans-serif;-webkit-text-size-adjust:100%}
-body{zoom:var(--ui,1)}
-#app{min-height:100vh;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px)
- calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px);max-width:860px;margin:0 auto}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+html{touch-action:manipulation;background:var(--page)}
+html,body{margin:0;min-height:100%;color:var(--text);
+ font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,ARVazir,sans-serif;-webkit-text-size-adjust:100%;letter-spacing:-.01em}
+body{zoom:var(--ui,1);background:var(--page)}
+#app{min-height:100vh;padding:0 calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 32px)
+ calc(env(safe-area-inset-left) + 16px);max-width:900px;margin:0 auto}
+body.tabbed #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none;padding:0;letter-spacing:inherit}
 input,textarea{font:inherit;color:var(--text)}
-a{color:var(--accent)}
-.bar{display:flex;align-items:center;gap:6px;min-height:44px;margin-bottom:4px}
-.bar h1{flex:1;font-size:17px;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.back{color:var(--accent);font-size:17px;padding:8px 4px;min-width:64px;text-align:left}
-.right{min-width:64px;display:flex;justify-content:flex-end}
-.nb{color:var(--accent);font-size:21px;min-width:40px;min-height:40px}
-.big{font-size:34px;font-weight:700;margin:4px 2px 12px}
-.sub{color:var(--sub);font-size:14px;line-height:1.4}
-.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
-.group{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:14px}
-.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:.5px solid var(--sep);min-height:52px;width:100%;text-align:left;text-decoration:none;color:inherit}
-.row:last-child{border-bottom:0}
+a{color:var(--accent);text-decoration:none}
+.ic{display:block;flex:none}
+button:active{opacity:.55}
+/* the navigation bar: a large title that becomes a small one when you scroll */
+.nav{position:sticky;top:0;z-index:9;display:flex;align-items:center;min-height:44px;margin:0 -16px;
+ padding:env(safe-area-inset-top) 8px 0;background:transparent;transition:background .2s}
+.nav.scrolled,.nav.solid{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+ box-shadow:0 .5px 0 var(--sep)}
+.navside{flex:1;display:flex;align-items:center;min-width:0}.navside.right{justify-content:flex-end;gap:2px}
+.navtitle{flex:0 1 auto;max-width:56%;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ opacity:0;transition:opacity .2s}
+.nav.scrolled .navtitle,.nav.solid .navtitle{opacity:1}
+.navback{display:flex;align-items:center;color:var(--accent);font-size:17px;min-height:44px;padding-right:8px;max-width:100%}
+.navback span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:-2px}
+.navbtn{color:var(--accent);width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.navbtn.circle .ic{background:var(--fill);border-radius:50%;padding:5px;width:32px;height:32px}
+.big{font-size:34px;font-weight:700;letter-spacing:.01em;margin:2px 0 14px;line-height:1.15}
+.sub{color:var(--sub);font-size:15px;line-height:1.4}
+.sec{display:flex;align-items:center;gap:2px;font-size:22px;font-weight:700;margin:28px 0 12px;letter-spacing:.005em}
+.sec .ic{color:var(--sub)}
+.sec .more{margin-left:auto;font-size:17px;font-weight:400;color:var(--accent)}
+.card{background:var(--cardbg);border-radius:14px;padding:16px;margin-bottom:12px;display:block;width:100%;text-align:left}
+.group{background:var(--cardbg);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.row{display:flex;align-items:center;gap:14px;padding:10px 16px;min-height:46px;width:100%;text-align:left;color:inherit;position:relative}
+.row::after{content:"";position:absolute;right:0;bottom:0;left:16px;border-bottom:.5px solid var(--sep)}
+.row:has(.chip)::after{left:62px}
+.row:last-child::after{display:none}
 .row .grow{flex:1;min-width:0}
-.row small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.h{font-size:13px;color:var(--sub);text-transform:uppercase;margin:20px 6px 6px;letter-spacing:.03em}
-.chip{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:17px;color:#fff;flex:none}
-.btn{background:var(--accent);color:#fff;border-radius:12px;padding:13px 14px;font-weight:600;text-align:center}
-.btn2{background:var(--fill);color:var(--accent);border-radius:12px;padding:12px 14px;font-weight:600;text-align:center}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.btns>*{flex:1}
-.toggle{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;transition:background .2s}
-.toggle::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px #0003;transition:left .2s}
+.row small{display:block;color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row .chev{color:var(--fill2);color:color-mix(in srgb,var(--sub) 70%,transparent)}
+.row .val{color:var(--sub)}
+.row.danger{color:var(--red)}
+.h{font-size:13px;color:var(--sub);text-transform:uppercase;margin:0 16px 7px;letter-spacing:.02em}
+.foot-note{color:var(--sub);font-size:13px;margin:-14px 16px 22px;line-height:1.4}
+.chip{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:16px;color:#fff;flex:none}
+.chip .ic{width:19px;height:19px}
+.btn{background:var(--accent);color:#fff;border-radius:14px;padding:14px;font-weight:600;text-align:center;display:flex;
+ align-items:center;justify-content:center;gap:8px}
+.btn2{background:var(--soft);color:var(--accent);border-radius:14px;padding:14px;font-weight:600;text-align:center;display:flex;
+ align-items:center;justify-content:center;gap:8px}
+.pill{background:var(--accent);color:#fff;border-radius:20px;padding:7px 18px;font-weight:700;font-size:15px}
+.pill.light{background:var(--fill);color:var(--accent)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.btns>*{flex:1}
+.toggle{width:51px;height:31px;border-radius:16px;background:var(--fill2);position:relative;flex:none;transition:background .25s}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;
+ box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:left .25s}
 .toggle.on{background:var(--green)}.toggle.on::after{left:22px}
-.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:6px}
-.seg button{flex:1;padding:8px 4px;border-radius:8px;font-size:14px;font-weight:600}
-.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
-.search{width:100%;padding:11px 14px;border-radius:10px;border:0;background:var(--fill);margin-bottom:10px}
-textarea{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--sep);background:var(--card);padding:12px;resize:vertical}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:16px}
+.seg button{flex:1;padding:7px 4px;border-radius:7px;font-size:14px;font-weight:500;line-height:1.2}
+.seg button.on{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);font-weight:600}
+:root[data-theme=dark] .seg button.on{background:#636366}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button.on{background:#636366}}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:0 10px;margin-bottom:14px;color:var(--sub)}
+.search input{flex:1;border:0;background:none;padding:9px 0;outline:none;min-width:0;font-size:17px}
+textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(--card);padding:14px;resize:vertical;outline:none;font-size:17px;line-height:1.45}
 .center{text-align:center}
-.modal{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheet{background:var(--bg);width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:#000d;
- color:#fff;padding:10px 18px;border-radius:20px;font-size:15px;z-index:30;pointer-events:none;max-width:90%;text-align:center}
-/* library */
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 14px}
-.cover{border-radius:8px;height:150px;padding:10px;color:#fff;font-weight:600;font-size:14px;line-height:1.25;overflow:hidden;
- display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:0 3px 8px #0003;width:100%}
-.cover span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.cover i{font-style:normal;font-size:11px;opacity:.8}
-:root.bw .cover{background:var(--card)!important;color:var(--text);border:1.5px solid var(--text);box-shadow:none}
-.meter{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:8px 0}
-.meter i{display:block;height:100%;background:var(--accent)}
-.week{display:flex;align-items:flex-end;gap:5px;height:70px}
-.week div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--sub)}
-.week b{display:block;width:10px;border-radius:3px;background:var(--fill)}
-.week b.met{background:var(--accent)}.week b.some{background:color-mix(in srgb,var(--accent) 55%,transparent)}
+.empty{text-align:center;padding:40px 20px 20px;color:var(--sub)}
+.empty .badge{width:84px;height:84px;border-radius:42px;background:var(--soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 16px}
+.empty b{display:block;color:var(--text);font-size:22px;margin-bottom:6px}
+.empty p{margin:0 auto 22px;max-width:320px;line-height:1.4}
+/* sheets and action sheets */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:flex-end;justify-content:center;z-index:40;
+ animation:fade .25s ease}
+.sheet{background:var(--sheet);width:100%;max-width:620px;max-height:90vh;overflow:auto;border-radius:14px 14px 0 0;
+ padding:6px 16px calc(env(safe-area-inset-bottom) + 18px);animation:up .32s cubic-bezier(.2,.9,.3,1);overscroll-behavior:contain}
+.modal.closing{animation:fade .2s ease reverse forwards}.modal.closing .sheet{animation:down .2s ease forwards}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:14px;max-height:80vh}}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 8px}
+.shead{display:flex;align-items:center;min-height:44px;margin-bottom:8px}
+.shead b{flex:1;font-size:17px;text-align:center}
+.shead button{color:var(--accent);font-weight:600;min-width:60px;text-align:right}.shead i{min-width:60px}
+.acttitle{color:var(--sub);font-size:13px;text-align:center;padding:10px 12px 12px;line-height:1.35;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.actions{margin-bottom:10px}
+.act{font-size:17px;min-height:52px}.act .aic{color:var(--accent);width:26px;display:grid;place-items:center}
+.act.danger .aic{color:var(--red)}
+.act.on .grow{font-weight:600}
+.act::after{left:56px!important}
+.cancel{width:100%;padding:16px;font-weight:600;color:var(--accent);font-size:17px;margin:0;background:var(--card)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:var(--pop);
+ color:#fff;padding:11px 18px;border-radius:22px;font-size:15px;z-index:60;pointer-events:none;max-width:90%;text-align:center;
+ box-shadow:0 8px 30px rgba(0,0,0,.25);animation:fade .2s}
+/* the tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
+ padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 4px) calc(env(safe-area-inset-left) + 8px);
+ background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--sep)}
+.tabs[hidden]{display:none}
+.tabs button{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--gray);font-size:10.5px;
+ font-weight:500;padding:2px 0 4px;letter-spacing:.01em}
+.tabs button.on{color:var(--accent)}
+.tabs button.on .ic path{stroke-width:2.1}
+/* covers */
+.cover{position:relative;aspect-ratio:2/3;width:100%;border-radius:4px;overflow:hidden;background:var(--fill);container-type:inline-size;
+ box-shadow:0 1px 2px rgba(0,0,0,.1),0 6px 18px rgba(0,0,0,.14);display:block}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.14) 2.5%,rgba(0,0,0,.06) 5%,transparent 9%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.cover.gen{background:linear-gradient(160deg,hsl(var(--h) var(--s) 50%),hsl(calc(var(--h) + 24) var(--s) 27%));color:#fff;
+ display:flex;flex-direction:column;padding:16% 12% 11% 15%;text-align:left}
+.cover.gen[dir=rtl]{text-align:right;padding:16% 15% 11% 12%}
+.cover .ct{font:600 12.5cqw/1.18 Georgia,"Iowan Old Style","Times New Roman",ARVazir,serif;display:-webkit-box;-webkit-line-clamp:6;
+ -webkit-box-orient:vertical;overflow:hidden;word-break:break-word;letter-spacing:0}
+.cover .ct::before{content:"";display:block;width:22%;height:1.5px;background:currentColor;opacity:.55;margin-bottom:11%}
+.cover .ca{margin-top:auto;font-size:7.2cqw;text-transform:uppercase;letter-spacing:.08em;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:26px 18px;align-items:end}
+@media(min-width:600px){.shelf{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.book-cell{display:flex;flex-direction:column;min-width:0}
+.book-cell>button:first-child{display:block;width:100%}
+.cell-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--sub);min-height:22px}
+.cell-foot .dots{color:var(--sub);width:30px;height:22px;display:grid;place-items:center}
+.newb{background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;letter-spacing:.04em}
+.donebadge{color:var(--green);font-weight:600}
+.carousel{display:flex;align-items:flex-end;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.carousel>*{flex:none;width:136px;scroll-snap-align:start;text-align:left}
+.carousel .first{width:176px}
+.mini{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--sub)}
+.meter{flex:1;height:4px;border-radius:2px;background:var(--fill2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.ttl{font-size:15px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filters{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 18px;padding:0 16px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;padding:7px 15px;border-radius:18px;background:var(--fill);font-size:15px;font-weight:500}
+.filters button.on{background:var(--text);color:var(--page)}
+/* home */
+.goal{display:flex;align-items:center;gap:18px}
+.ringbox{position:relative;width:84px;height:84px;flex:none}
+.ringbox b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700;line-height:1}
+.ringbox b small{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:2px;text-align:center}
+.week{display:flex;justify-content:space-between;gap:4px;margin-top:16px;padding-top:14px;border-top:.5px solid var(--sep)}
+.week div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--sub);flex:1}
+.week i{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:var(--fill);font-style:normal}
+.week i.met{background:var(--accent);color:#fff}.week i.some{background:var(--soft);color:var(--accent)}
+.week .today{color:var(--text);font-weight:700}
+.streak{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--orange);font-size:15px;margin-top:6px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:16px;padding:16px;color:#fff;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+ position:relative;overflow:hidden}
+.tile .ic{opacity:.95}
+.tile b{font-size:18px;margin-top:auto;line-height:1.2}
+.tile span{font-size:13px;opacity:.85;margin-top:3px}
+.tile.hafez{background:linear-gradient(150deg,#b04bd8,#6a3fd1)}
+.tile.free{background:linear-gradient(150deg,#3d7bf0,#5a4fd6)}
+.tile.saved{background:linear-gradient(150deg,#ff9f0a,#ff5e3a)}
+.tile.words{background:linear-gradient(150deg,#30b0c7,#2e7dd6)}
+:root.bw .tile{background:var(--card)!important;color:var(--text);border:1.5px solid var(--text)}
 /* the reader */
-body.reading{background:var(--paper)}
-body.reading #app{padding-bottom:calc(env(safe-area-inset-bottom) + 76px);max-width:none}
-body.reading .bar{position:sticky;top:0;z-index:9;background:var(--paper);margin:0 -16px 4px;padding:env(safe-area-inset-top) 16px 0;border-bottom:.5px solid var(--sep)}
-.book{max-width:720px;margin:0 auto;color:var(--ink);font-size:calc(19px * var(--fs,1));line-height:1.65;
- font-family:Georgia,"Iowan Old Style","Times New Roman",ARVazir,serif;-webkit-user-select:text;user-select:text;word-wrap:break-word}
+body.reading{--page:var(--paper);background:var(--paper)}
+body.reading #app{padding-top:calc(env(safe-area-inset-top) + 64px);padding-bottom:calc(env(safe-area-inset-bottom) + 90px);max-width:none}
+.rtop,.rbot{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;gap:6px;color:var(--ink);
+ background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+ transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s}
+.rtop{top:0;padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 8px) 6px calc(env(safe-area-inset-left) + 8px)}
+.rbot{bottom:0;padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px)}
+.rtop.off{transform:translateY(-100%);opacity:0}.rbot.off{transform:translateY(100%);opacity:0}
+.rtitle{flex:1;text-align:center;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.rbtn,.rgroup .navbtn{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--ink);flex:none}
+.rbtn.round{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.rgroup{display:flex;gap:0}
+.rgroup .navbtn.on{color:var(--paper);background:var(--accent)}
+.rmid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:var(--ink);padding:4px 0}
+.rlabel{font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rprog{width:min(70%,320px);height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden}
+.rprog i{display:block;height:100%;background:var(--ink);opacity:.6}
+.book{max-width:680px;margin:0 auto;color:var(--ink);font-size:calc(19px * var(--fs,1));line-height:var(--lh,1.65);
+ font-family:Georgia,"Iowan Old Style","Times New Roman",serif;-webkit-user-select:text;user-select:text;word-wrap:break-word;
+ padding:0 4px;letter-spacing:0}
 .book.vazir{font-family:Georgia,"Iowan Old Style","Times New Roman",ARVazir,serif}
-.book:not(.vazir){font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
+.book.sans{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.book.sans.vazir{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,ARVazir,sans-serif}
 .book.bold{font-weight:600}
-.book img{max-width:100%;height:auto;display:block;margin:12px auto}
-.book h1,.book h2,.book h3{line-height:1.3}
+.book.justify p{text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+.book img{max-width:100%;height:auto;display:block;margin:14px auto;border-radius:2px}
+.book h1,.book h2,.book h3{line-height:1.3;font-weight:600}
 .book p{margin:0 0 .9em}
-.book table{border-collapse:collapse;max-width:100%}.book td,.book th{border:1px solid var(--sep);padding:4px}
-.book mark{color:inherit;border-radius:3px;padding:0 1px}
-.book .speaking{background:color-mix(in srgb,var(--accent) 18%,transparent);border-radius:4px}
-.night{--paper:#000;--ink:#e8e8ea}
+.book a,.book span{color:inherit}
+.book table{border-collapse:collapse;max-width:100%}.book td,.book th{border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);padding:4px}
+.book mark{color:inherit;border-radius:3px;padding:1px 0;cursor:pointer}
+body.rdark .book mark{color:#1d1d1f}
+.book .speaking{background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:4px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.opening{text-align:center;color:var(--ink);opacity:.6;padding-top:30vh}
 .pdfwrap{overflow-x:auto;margin:0 -16px;-webkit-overflow-scrolling:touch}
-.pdfpages{margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:0 8px}
-.pdfpage{background:#fff;box-shadow:0 1px 6px #0003;position:relative;width:100%}
+.pdfpages{margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:0 10px}
+.pdfpage{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 4px 14px rgba(0,0,0,.1);position:relative;width:100%;border-radius:2px}
 .pdfpage canvas{display:block;width:100%;height:100%}
 .pdfpage i{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-style:normal;font-size:14px}
-.night .pdfpage canvas{filter:invert(1) hue-rotate(180deg)}
+body.rsepia .pdfpage{background:var(--paper)}body.rsepia .pdfpage canvas{mix-blend-mode:multiply}
+body.rdark .pdfpage{background:#000}body.rdark .pdfpage canvas{filter:invert(1) hue-rotate(180deg)}
 :root.bw .pdfpage{box-shadow:none;border:1px solid var(--text)}
-.foot{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px calc(env(safe-area-inset-right) + 12px)
- calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px);background:var(--card);border-top:.5px solid var(--sep);z-index:10}
-.foot .mid{flex:1;text-align:center;font-size:13px;color:var(--sub)}
-.foot button{min-width:52px;min-height:40px;font-size:20px;color:var(--accent)}
-.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 66px);display:flex;gap:4px;
- background:var(--card);border-radius:14px;padding:6px;box-shadow:0 6px 24px #0004;z-index:15;max-width:96vw;overflow-x:auto}
-.selbar button{padding:9px 10px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap}
-.selbar button:active{background:var(--fill)}
-.poem{font-size:19px;line-height:1.9;font-family:ARVazir,-apple-system,system-ui,sans-serif}
-.bayt{display:flex;gap:18px;margin-top:12px}.bayt>div{flex:1}.bayt>div:last-child{text-align:left}
+/* selecting text: a dark pop-up like iOS */
+.callout{position:fixed;z-index:35;display:flex;align-items:center;background:var(--pop);color:#fff;border-radius:12px;padding:5px;
+ box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;animation:fade .15s}
+.callout::-webkit-scrollbar{display:none}
+.callout button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:500;white-space:nowrap;flex:none}
+.callout button:active{background:rgba(255,255,255,.16)}
+.callout .dot{width:26px;height:26px;border-radius:13px;padding:0;margin:0 3px;border:2px solid rgba(255,255,255,.25)}
+.callout .dot.on{border-color:#fff}
+.callout hr{width:.5px;align-self:stretch;margin:6px 4px;border:0;background:rgba(255,255,255,.25)}
+/* themes & settings */
+.sizebar{display:flex;align-items:center;background:var(--card);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.sizebar button{flex:1;height:52px;display:grid;place-items:center;font-family:Georgia,serif;color:var(--text)}
+.sizebar div{color:var(--sub);font-size:13px;min-width:56px;text-align:center}
+.sizebar button+div{border-left:.5px solid var(--sep);border-right:.5px solid var(--sep)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.theme{border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;
+ box-shadow:inset 0 0 0 .5px rgba(128,128,128,.4);font-family:Georgia,serif}
+.theme b{font-size:26px;font-weight:400}.theme span{font:500 13px -apple-system,system-ui,sans-serif}
+.theme.on{box-shadow:inset 0 0 0 2.5px var(--accent)}
+.swatches{display:flex;gap:16px;padding:6px 4px 4px}
+.swatches button{width:34px;height:34px;border-radius:17px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+.swatches button.on{box-shadow:0 0 0 2.5px var(--sheet),0 0 0 4.5px var(--accent)}
+/* lists with covers */
+.thumb{width:46px;aspect-ratio:2/3;flex:none;border-radius:3px;object-fit:cover;background:var(--fill);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.thumb.cover{width:46px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.thumb.cover .ct::before{display:none}
+.bookhead{display:flex;gap:16px;align-items:flex-end;margin:6px 0 16px}
+.bookhead .cover,.bookhead img{width:110px;flex:none}
+.bookhead b{display:block;font-size:20px;line-height:1.25}
+.avatar{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;font-size:15px}
+/* saved */
+.hl{display:block;width:100%;text-align:left;padding:14px 16px;position:relative}
+.hl::after{content:"";position:absolute;right:0;bottom:0;left:16px;border-bottom:.5px solid var(--sep)}
+.hl:last-child::after{display:none}
+.hl q{display:block;font:17px/1.5 Georgia,"Iowan Old Style",ARVazir,serif;quotes:none;border-inline-start:3px solid;padding-inline-start:12px}
+.hl small{display:block;color:var(--sub);font-size:13px;margin-top:8px}
+.hl .hlnote{color:var(--text);font-size:15px;margin-top:8px;white-space:pre-wrap}
+.poem{font-size:19px;line-height:2;font-family:ARVazir,-apple-system,system-ui,sans-serif}
+.bayt{display:flex;gap:18px;margin-top:14px}.bayt>div{flex:1}.bayt>div:last-child{text-align:left}
 @media(max-width:600px){.bayt{flex-direction:column;gap:2px}.bayt>div:first-child{padding-left:12%}.bayt>div:last-child{padding-right:12%}}
-.note{border-radius:14px;padding:14px;color:#1d1d1f;min-height:96px;white-space:pre-wrap;text-align:left;word-break:break-word;font-size:15px}
-.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.acts{display:flex;justify-content:center;gap:8px;margin:16px 0}
+.acts button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--accent);min-width:62px}
+.acts button span:first-child{width:50px;height:50px;border-radius:25px;background:var(--soft);display:grid;place-items:center}
+.note{border-radius:14px;padding:14px;color:#1d1d1f;min-height:110px;max-height:220px;overflow:hidden;white-space:pre-wrap;text-align:left;
+ word-break:break-word;font-size:15px;line-height:1.4;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.hero{border-radius:18px;padding:22px 20px;color:#fff;background:linear-gradient(150deg,#b04bd8,#5a4fd6);margin-bottom:22px;display:block;width:100%;text-align:right}
+.hero b{font-size:26px;display:block}.hero span{opacity:.85;font-size:15px}
+:root.bw .hero{background:var(--card);color:var(--text);border:1.5px solid var(--text)}
 </style>
 </head>
 <body>
@@ -133,59 +304,127 @@ function el(tag, props, ...kids) {
   for (const [k, v] of Object.entries(props || {})) {
     if (k === "class") e.className = v;
     else if (k === "style") e.style.cssText = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k.startsWith("on")) { if (v) e.addEventListener(k.slice(2), v); }
     else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v);
   }
   for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : String(c));
   return e;
 }
 function toast(text) {
-  const t = el("div", {class: "toast"}, text);
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = el("div", {class: "toast", role: "status"}, text);
   document.body.append(t);
   setTimeout(() => t.remove(), 2600);
 }
+/* ICONS-START (tools/icons.py) */
+const ICONS = {"home":["M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z",0],"library":["M3.5 4h3.5v16H3.5zM9 4h3.5v16H9zM15 5.4l3.4-.9 3.2 14.6-3.4.9z",0],"discover":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z",0],"saved":["M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.5-6.5 4.5v-16a1 1 0 0 1 1-1z",0],"settings":["M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",0],"plus":["M12 5v14M5 12h14",0],"close":["M6.5 6.5l11 11M17.5 6.5l-11 11",0],"back":["M14.5 5 7.5 12l7 7",0],"chevron":["M9.5 5l7 7-7 7",0],"list":["M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01",0],"sparkles":["M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z",0],"speaker":["M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",0],"highlighter":["M4 20.5h7M15 4l5 5-9 9H6v-5z",0],"star":["M12 3.8l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.6l-5 2.65.95-5.6L3.9 9.7l5.6-.8z",0],"note":["M5 4h14v10.5L13.5 20H5zM13.5 20v-5.5H19",0],"copy":["M9 9h10.5v11H9zM5 15.5V4h10.5",0],"share":["M12 3.5v11.5M8 7.5l4-4 4 4M6.5 11H5v9.5h14V11h-1.5",0],"trash":["M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13.5h9l1-13.5",0],"book":["M3 5.5c2.7-1.4 6-1.4 9 .8 3-2.2 6.3-2.2 9-.8V19c-2.7-1.4-6-1.4-9 .8-3-2.2-6.3-2.2-9-.8zM12 6.3v13.5",0],"search":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5",0],"moon":["M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z",0],"zoomin":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5M10.5 8v5M8 10.5h5",0],"zoomout":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5M8 10.5h5",0],"download":["M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14",0],"more":["M5.5 12h.01M12 12h.01M18.5 12h.01",0],"play":["M7.5 4.8v14.4L19 12z",1],"pause":["M6.5 5h4v14h-4zM13.5 5h4v14h-4z",1],"stop":["M6 6h12v12H6z",1],"headphones":["M4 15.5v-3a8 8 0 0 1 16 0v3M4 15h3.5v5.5H4zM16.5 15H20v5.5h-3.5z",0],"globe":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z",0],"info":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 11v5.5M12 7.5h.01",0],"target":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 7.5a4.5 4.5 0 1 0 0 9.0a4.5 4.5 0 1 0 0 -9.0M12 12h.01",0],"bag":["M5 8h14l-1 12.5H6zM9 8V6.5a3 3 0 0 1 6 0V8",0],"quote":["M5 11h4v6H4v-5.5C4 8.5 5.5 6.5 8 6M15 11h4v6h-5v-5.5c0-3 1.5-5 4-5.5",0],"page":["M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19",0],"backup":["M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v6h14v-6",0],"restore":["M12 4v11M7.5 10.5 12 15l4.5-4.5M5 14v6h14v-6",0],"pencil":["M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10zM13 7.5l3.5 3.5",0],"dice":["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01",0]};
+/* ICONS-END */
+const SVG = "http://www.w3.org/2000/svg";
+function icon(name, size = 24) {
+  const [d, filled] = ICONS[name] || ICONS.info, s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", size); s.setAttribute("height", size);
+  s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "ic");
+  p.setAttribute("d", d);
+  if (filled) p.setAttribute("fill", "currentColor");
+  else for (const [k, v] of [["fill", "none"], ["stroke", "currentColor"], ["stroke-width", name === "more" ? 2.8 : 1.8],
+    ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]) p.setAttribute(k, v);
+  s.append(p);
+  return s;
+}
 const COLORS = {blue: "var(--blue)", green: "var(--green)", red: "var(--red)", orange: "var(--orange)", purple: "var(--purple)",
   pink: "var(--pink)", teal: "var(--teal)", indigo: "var(--indigo)", yellow: "var(--yellow)", gray: "var(--gray)"};
-const chip = (sym, color) => el("div", {class: "chip", style: "background:" + (COLORS[color] || color)}, sym);
+const chip = (sym, color) => el("div", {class: "chip", style: "background:" + (COLORS[color] || color)}, ICONS[sym] ? icon(sym, 19) : sym);
+const chev = () => el("span", {class: "chev"}, icon("chevron", 18));
+// a list row: icon, title, small text, and a value / switch / chevron on the right
+function row(ic, color, title, sub, right, onclick) {
+  return el(onclick ? "button" : "div", {class: "row", onclick}, ic ? chip(ic, color) : null,
+    el("div", {class: "grow", dir: "auto"}, title, sub ? el("small", {dir: "auto"}, sub) : null),
+    right === undefined ? (onclick ? chev() : null) : right);
+}
+
+// ---------------------------------------------------------------- pages, tabs and the navigation bar
 const PAGES = {};
-let cleanup = [];
+const TABS = [["home", "Home", "home"], ["library", "Library", "library"], ["discover", "Discover", "discover"], ["saved", "Saved", "saved"]];
+const TAB_OF = {home: "home", settings: "home", library: "library", discover: "discover", poem: "discover", saved: "saved"};
+const tabbar = el("nav", {class: "tabs", "aria-label": "Tabs"}, TABS.map(([p, label, ic]) =>
+  el("button", {"data-tab": p, onclick: () => current === p ? window.scrollTo({top: 0, behavior: "smooth"}) : show(p, false)}, icon(ic, 26), el("span", {}, label))));
+document.body.append(tabbar);
+let cleanup = [], current = "home", depth = 0, navEl = null;
 function show(name, push = true, arg) {
+  if (name === "get") name = "discover";
+  if (name === "library" && arg) arg = undefined;
+  if (!PAGES[name]) name = "home";
   cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = [];
-  app.innerHTML = "";
-  document.body.classList.remove("reading");
-  (PAGES[name] || PAGES.library)(arg);
+  app.innerHTML = ""; navEl = null;
+  document.body.className = ""; document.body.removeAttribute("style");
+  current = name;
+  if (TABS.some(t => t[0] === name)) store.set("tab", name);
+  const tab = TAB_OF[name];
+  tabbar.hidden = !tab; document.body.classList.toggle("tabbed", !!tab);
+  for (const b of tabbar.children) b.classList.toggle("on", b.dataset.tab === tab);
+  if (push) { depth++; history.pushState({p: name, a: arg, d: depth}, ""); }
+  else if (TABS.some(t => t[0] === name) && !arg) { depth = 0; history.replaceState({p: name, d: 0}, ""); }
+  PAGES[name](arg);
   window.scrollTo(0, 0);
-  if (push && name !== "library") history.pushState({p: name, a: arg}, "");
+  themeColor();
 }
-window.addEventListener("popstate", ev => show(ev.state && ev.state.p || "library", false, ev.state && ev.state.a));
-function page(title, right) {
-  app.append(el("div", {class: "bar"},
-    el("button", {class: "back", onclick: () => history.state && history.state.p ? history.back() : show("library", false)}, "‹ Back"),
-    el("h1", {}, ""), el("div", {class: "right"}, right || "")), el("div", {class: "big"}, title));
+window.addEventListener("popstate", ev => { depth = ev.state && ev.state.d || 0; show(ev.state && ev.state.p || "home", false, ev.state && ev.state.a); });
+const goBack = () => history.state && history.state.d ? history.back() : show(TAB_OF[current] || "home", false);
+function themeColor() {
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = getComputedStyle(document.body).backgroundColor || "#ffffff";
 }
-function sheet(...kids) {
-  const m = el("div", {class: "modal"}, el("div", {class: "sheet"}, ...kids));
-  const close = () => m.remove();
+// the bar at the top: back button, the title (small, once the large one scrolls away), buttons on the right
+function nav({back, title, right = [], large = true}) {
+  const n = el("div", {class: "nav"},
+    el("div", {class: "navside"}, back ? el("button", {class: "navback", onclick: goBack}, icon("back", 26), el("span", {}, back)) : null),
+    el("div", {class: "navtitle", dir: "auto"}, title || ""),
+    el("div", {class: "navside right"}, right));
+  app.append(n);
+  if (large && title) app.append(el("h1", {class: "big", dir: "auto"}, title));
+  else n.classList.add("solid");
+  navEl = n; onScrollNav();
+}
+const navBtn = (name, label, fn, cls) => el("button", {class: "navbtn" + (cls ? " " + cls : ""), "aria-label": label, title: label, onclick: fn}, icon(name, 24));
+function onScrollNav() { if (navEl) navEl.classList.toggle("scrolled", scrollY > 38); }
+window.addEventListener("scroll", onScrollNav, {passive: true});
+function page(title, back, right) { nav({back: back || "Back", title, right: right ? [].concat(right) : []}); }
+
+// ---------------------------------------------------------------- sheets and action sheets
+function sheet(title, ...kids) {
+  const box = el("div", {class: "sheet", role: "dialog", "aria-label": title || "Sheet"}, el("div", {class: "grab"}));
+  const m = el("div", {class: "modal"}, box);
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; m.classList.add("closing"); setTimeout(() => m.remove(), 190); };
+  if (title) box.append(el("div", {class: "shead"}, el("i"), el("b", {dir: "auto"}, title), el("button", {onclick: close}, "Done")));
+  box.append(...kids.flat().filter(Boolean));
   m.addEventListener("click", e => { if (e.target === m) close(); });
-  document.body.append(m); cleanup.push(close);
+  document.body.append(m); cleanup.push(() => m.remove());
   return close;
 }
-function menu(title, items) {  // items: [[label, fn], …]
-  const close = sheet(el("b", {}, title), el("div", {class: "group", style: "margin-top:12px"},
-    items.map(([label, fn]) => el("button", {class: "row", onclick: () => { close(); fn(); }}, el("div", {class: "grow"}, label)))),
-    el("button", {class: "btn2", style: "width:100%", onclick: () => close()}, "Cancel"));
+// items: [label, fn, icon, danger] — an iOS action sheet
+function menu(title, items) {
+  const close = sheet(null, title ? el("div", {class: "acttitle", dir: "auto"}, title) : null,
+    el("div", {class: "group actions"}, items.filter(Boolean).map(([label, fn, ic, danger]) =>
+      el("button", {class: "row act" + (danger ? " danger" : ""), onclick: () => { close(); fn(); }},
+        el("span", {class: "aic"}, ic ? icon(ic, 22) : null), el("div", {class: "grow", dir: "auto"}, label)))),
+    el("button", {class: "group cancel", onclick: () => close()}, "Cancel"));
   return close;
 }
 const toggle = (on, change) => {
-  const t = el("button", {class: "toggle" + (on ? " on" : ""), "aria-pressed": String(!!on)});
-  t.addEventListener("click", () => { on = !on; t.classList.toggle("on", on); t.setAttribute("aria-pressed", String(on)); change(on); });
+  const t = el("button", {class: "toggle" + (on ? " on" : ""), role: "switch", "aria-checked": String(!!on)});
+  t.addEventListener("click", () => { on = !on; t.classList.toggle("on", on); t.setAttribute("aria-checked", String(on)); change(on); });
   return t;
 };
 function seg(options, current, pick) {
-  const s = el("div", {class: "seg"});
-  options.forEach(([v, label]) => s.append(el("button", {class: v === current ? "on" : "", onclick: e => {
+  const s = el("div", {class: "seg", role: "tablist"});
+  options.forEach(([v, label]) => s.append(el("button", {class: v === current ? "on" : "", role: "tab", onclick: e => {
     [...s.children].forEach(b => b.classList.toggle("on", b === e.currentTarget)); pick(v); }}, label)));
   return s;
+}
+function empty(ic, title, text, ...buttons) {
+  return el("div", {class: "empty"}, el("div", {class: "badge"}, icon(ic, 40)), el("b", {}, title), el("p", {}, text),
+    buttons.length ? el("div", {style: "max-width:320px;margin:0 auto;display:grid;gap:10px"}, buttons) : null);
 }
 const persian = s => { let fa = 0, latin = 0; for (const ch of (s || "").slice(0, 2000)) {
   const c = ch.charCodeAt(0); if (c >= 0x600 && c <= 0x6ff || c >= 0xfb50 && c <= 0xfeff) fa++; else if (/\p{L}/u.test(ch)) latin++; }
@@ -194,6 +433,7 @@ const safeName = s => (s || "book").replace(/[\\/:*?"<>|]/g, " ").slice(0, 80).t
 const faDigits = s => String(s).replace(/[0-9]/g, c => "۰۱۲۳۴۵۶۷۸۹"[c]);
 
 // ---------------------------------------------------------------- settings and look
+const darkNow = () => { const t = store.get("theme", "auto"); return t === "dark" || t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches; };
 function applyLook() {
   const r = document.documentElement, theme = store.get("theme", "auto"), bw = store.get("bw", "off");
   if (theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", theme);
@@ -312,17 +552,19 @@ async function addBookFile(file, extra = {}) {
   const name = file.name || "Book", lower = name.toLowerCase();
   const type = lower.endsWith(".pdf") || file.type.includes("pdf") ? "pdf" : lower.endsWith(".epub") || file.type.includes("epub") ? "epub" : "txt";
   const id = extra.id || (type + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
-  let title = extra.title || name.replace(/\.(pdf|epub|txt)$/i, "").replace(/_/g, " ");
-  if (type === "epub" && !extra.title) { try { title = (await Epub.open(file)).title || title; } catch (e) {} }
+  let title = extra.title || name.replace(/\.(pdf|epub|txt)$/i, "").replace(/_/g, " "), author = extra.author || "";
+  if (type === "epub") { try { const e = await Epub.open(file); title = extra.title || e.title || title; author = author || e.author; } catch (e) {} }
   await putFile(id, file);
-  saveBook({id, title, type, pos: 0, total: 0, scroll: 0, opened: Date.now(), ...extra, title});
+  const cv = type !== "txt" && await makeCover(id, type, file).catch(() => false) ? 1 : 0;
+  saveBook({id, title, type, pos: 0, total: 0, scroll: 0, opened: Date.now(), ...extra, title, author, cv});
   return id;
 }
 function pickFiles() {
   const input = el("input", {type: "file", multiple: true, accept: ".epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain", style: "display:none"});
   input.addEventListener("change", async () => {
+    toast("Adding…");
     for (const f of input.files) { try { await addBookFile(f); } catch (e) { toast("Couldn't add " + f.name + ": " + e.message); } }
-    input.remove(); show("library", false);
+    input.remove(); show(current === "home" ? "home" : "library", false);
   });
   document.body.append(input); input.click();
 }
@@ -370,7 +612,12 @@ const Epub = {
       type: i.getAttribute("media-type"), props: i.getAttribute("properties") || ""});
     const chapters = byTag(doc, "itemref").map(r => (manifest[r.getAttribute("idref")] || {}).href).filter(Boolean);
     if (!chapters.length) throw new Error("no chapters found");
-    const title = (byTag(doc, "title")[0] || {}).textContent || "";
+    const title = (byTag(doc, "title")[0] || {}).textContent || "", author = ((byTag(doc, "creator")[0] || {}).textContent || "").trim();
+    // the cover picture: EPUB 3 "cover-image", EPUB 2 <meta name="cover">, else an image called cover
+    const items = Object.entries(manifest), meta = byTag(doc, "meta").find(m => m.getAttribute("name") === "cover");
+    let cover = (items.find(([, m]) => m.props.split(/\s+/).includes("cover-image")) || [])[1] || (meta && manifest[meta.getAttribute("content")])
+      || (items.find(([k, m]) => /cover/i.test(k + " " + m.href) && /^image\//.test(m.type || "")) || [])[1] || null;
+    if (cover && !/^image\/(jpeg|png|gif|webp)/.test(cover.type || "")) cover = null;
     // table of contents: EPUB 3 nav, else EPUB 2 NCX
     const toc = [];
     try {
@@ -386,7 +633,7 @@ const Epub = {
           if (t && c) toc.push({label: t.textContent.trim(), href: norm(dirOf(ncx.href) + decodeURIComponent((c.getAttribute("src") || "").split("#")[0]))}); });
       }
     } catch (e) {}
-    return {zip, chapters, title: title.trim(), toc: toc.map(t => ({label: t.label, part: chapters.indexOf(t.href)})).filter(t => t.part >= 0 && t.label)};
+    return {zip, chapters, title: title.trim(), author, cover, toc: toc.map(t => ({label: t.label, part: chapters.indexOf(t.href)})).filter(t => t.part >= 0 && t.label)};
   },
 };
 // Book HTML is shown in our own page, so only plain reading markup is kept: no scripts, styles, forms or links out.
@@ -434,75 +681,275 @@ function textParts(text) {  // a text file in parts of ~40 000 characters, cut b
   return parts;
 }
 
-// ---------------------------------------------------------------- Library (home)
-PAGES.library = () => {
-  app.append(el("div", {class: "bar"}, el("div", {style: "flex:1"}),
-    el("button", {class: "nb", title: "Notes", onclick: () => show("notes")}, "🗒"),
-    el("button", {class: "nb", title: "Settings", onclick: () => show("settings")}, "⚙️")),
-    el("div", {class: "big"}, "Library"));
-  const books = library();
-  if (books.length) {
-    const b = books[0], pct = b.total ? Math.round((b.pos + 1) * 100 / b.total) : 0;
-    app.append(el("div", {class: "card"}, el("div", {class: "sub"}, "CONTINUE READING"),
-      el("div", {style: "font-size:20px;font-weight:700;margin-top:4px", dir: "auto"}, b.title),
-      el("div", {class: "sub"}, b.total ? (b.type === "pdf" ? "Page " : "Part ") + (b.pos + 1) + " of " + b.total : "Not started"),
-      el("div", {class: "meter"}, el("i", {style: "width:" + pct + "%"})),
-      el("button", {class: "btn", style: "width:100%", onclick: () => openBook(b)}, "📖  Continue")));
+
+// ---------------------------------------------------------------- covers: the book's own picture, else a designed one
+const coverURLs = new Map();
+async function coverURL(id) {
+  if (coverURLs.has(id)) return coverURLs.get(id);
+  const blob = await getFile("cover:" + id).catch(() => null);
+  const u = blob ? URL.createObjectURL(blob) : "";
+  coverURLs.set(id, u);
+  return u;
+}
+const hash = s => { let h = 7; for (const c of s || "") h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const HUES = [[250, 52], [214, 60], [12, 58], [154, 38], [334, 50], [32, 66], [192, 52], [282, 42], [0, 0]];
+function cover(b, cls = "") {
+  const [h, s] = HUES[hash(b.id + b.title) % HUES.length];
+  const c = el("div", {class: "cover gen " + cls, dir: persian(b.title) ? "rtl" : "ltr", "data-id": b.id, style: "--h:" + h + ";--s:" + s + "%"},
+    el("div", {class: "ct"}, b.title), el("div", {class: "ca"}, b.author || {pdf: "PDF", txt: "Text", epub: ""}[b.type] || ""));
+  coverURL(b.id).then(u => u ? putCover(c, u) : makeCoverLater(b));
+  return c;
+}
+function putCover(c, u) {
+  c.classList.remove("gen"); c.innerHTML = "";
+  c.append(el("img", {src: u, alt: "", loading: "lazy", decoding: "async"}));
+}
+// a small JPEG of the EPUB's cover picture or the PDF's first page, kept next to the book
+async function makeCover(id, type, file) {
+  let canvas = null;
+  try {
+    if (type === "epub") {
+      const e = await Epub.open(file);
+      if (e.cover) {
+        const pic = await createImageBitmap(new Blob([await e.zip.bytes(e.cover.href)], {type: e.cover.type}));
+        canvas = document.createElement("canvas");
+        canvas.width = 360; canvas.height = Math.min(720, Math.round(360 * pic.height / pic.width));
+        canvas.getContext("2d").drawImage(pic, 0, 0, canvas.width, canvas.height);
+        pic.close && pic.close();
+      }
+    } else if (type === "pdf") {
+      const lib = await loadPdfjs();
+      const doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), cMapUrl: "pdfjs/cmaps/", cMapPacked: true,
+        standardFontDataUrl: "pdfjs/standard_fonts/", isEvalSupported: false}).promise;
+      try {
+        const pg = await doc.getPage(1), vp = pg.getViewport({scale: 360 / pg.getViewport({scale: 1}).width});
+        canvas = document.createElement("canvas");
+        canvas.width = Math.floor(vp.width); canvas.height = Math.min(900, Math.floor(vp.height));
+        const ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await pg.render({canvasContext: ctx, viewport: vp}).promise;
+      } finally { doc.destroy(); }
+    }
+  } catch (e) { canvas = null; }
+  if (!canvas) return false;
+  const blob = await new Promise(ok => canvas.toBlob(ok, "image/jpeg", 0.84));
+  canvas.width = canvas.height = 0;
+  if (!blob) return false;
+  await putFile("cover:" + id, blob);
+  coverURLs.delete(id);
+  return true;
+}
+// books added before covers existed get theirs once, one at a time
+const coverQueue = [];
+let coverBusy = false;
+function makeCoverLater(b) {
+  if (b.cv || b.type === "txt" || coverQueue.includes(b.id)) return;
+  coverQueue.push(b.id);
+  if (!coverBusy) nextCover();
+}
+async function nextCover() {
+  const id = coverQueue.shift();
+  if (!id) { coverBusy = false; return; }
+  coverBusy = true;
+  const b = library().find(x => x.id === id);
+  if (b && !b.cv) {
+    const all = library(); const i = all.findIndex(x => x.id === id);
+    if (i >= 0) { all[i] = {...all[i], cv: 1}; store.set("library", all); }
+    const file = await getFile(id).catch(() => null);
+    if (file && await makeCover(id, b.type, file)) {
+      const u = await coverURL(id);
+      document.querySelectorAll('.cover[data-id="' + CSS.escape(id) + '"]').forEach(c => putCover(c, u));
+    }
   }
+  nextCover();
+}
+const progress = b => b.total ? Math.min(1, (b.pos + (b.type === "pdf" ? 1 : (b.scroll || 0) / 1000)) / b.total) : 0;
+const pctText = b => { const p = progress(b); return !b.total ? "" : p >= 0.995 ? "Finished" : Math.max(1, Math.round(p * 100)) + "%"; };
+
+// ---------------------------------------------------------------- Home
+function ring(frac) {
+  const r = 36, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
+  const box = el("div", {class: "ringbox"});
+  box.innerHTML = '<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="' + r
+    + '" fill="none" stroke="var(--fill2)" stroke-width="8"/><circle cx="42" cy="42" r="' + r + '" fill="none" stroke="var(--accent)" stroke-width="8"'
+    + ' stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - f)).toFixed(1)
+    + '" transform="rotate(-90 42 42)"' + (f ? "" : ' opacity="0"') + "/></svg>";
+  return box;
+}
+PAGES.home = () => {
+  nav({title: "Home", right: [navBtn("settings", "Settings", () => show("settings"), "circle")]});
+  const books = library().slice().sort((a, b) => (b.opened || 0) - (a.opened || 0));
+  if (!books.length) {
+    app.append(empty("book", "Start your library", "Add EPUB, PDF or text books from Files or iCloud, or get a free classic.",
+      el("button", {class: "btn", onclick: pickFiles}, icon("plus", 22), "Add books"),
+      el("button", {class: "btn2", onclick: () => show("discover", false)}, icon("discover", 22), "Get free books")));
+  } else {
+    app.append(el("button", {class: "sec", onclick: () => show("library", false)}, "Continue", icon("chevron", 20)));
+    const car = el("div", {class: "carousel"});
+    books.slice(0, 10).forEach((b, i) => car.append(el("button", {class: i ? "" : "first", onclick: () => openBook(b), oncontextmenu: e => { e.preventDefault(); bookMenu(b); }},
+      cover(b),
+      el("div", {class: "mini"}, el("div", {class: "meter"}, el("i", {style: "width:" + Math.round(progress(b) * 100) + "%"})), pctText(b) || "New"),
+      el("div", {class: "ttl", dir: "auto"}, b.title))));
+    app.append(car);
+  }
+  // today's reading
   const today = minutes(0), g = goal(), st = streak();
   const week = el("div", {class: "week"});
   for (let i = 6; i >= 0; i--) {
     const m = minutes(i), d = new Date(); d.setDate(d.getDate() - i);
-    week.append(el("div", {}, el("b", {class: m >= g ? "met" : m > 0 ? "some" : "", style: "height:" + Math.max(4, Math.round(50 * Math.min(1, m / g))) + "px"}),
+    week.append(el("div", {class: i ? "" : "today"}, el("i", {class: m >= g ? "met" : m > 0 ? "some" : ""}, m >= g ? "✓" : ""),
       d.toLocaleDateString(undefined, {weekday: "narrow"})));
   }
-  app.append(el("button", {class: "card", style: "display:flex;align-items:center;gap:14px;width:100%;text-align:left", onclick: chooseGoal},
-    el("div", {style: "flex:1"}, el("div", {class: "sub"}, "TODAY"),
-      el("div", {style: "font-size:20px;font-weight:700"}, today + " of " + g + " min"),
-      el("div", {class: "sub"}, today >= g ? "🎉 Goal reached!" : (g - today) + " min to go"),
-      el("div", {style: "margin-top:6px;font-weight:600;color:" + (st ? "var(--orange)" : "var(--sub)")}, st ? "🔥 " + st + "-day streak" : "Read today to start a streak")),
-    week));
-  app.append(el("div", {class: "btns"},
-    el("button", {class: "btn", onclick: pickFiles}, "＋  Add books"),
-    el("button", {class: "btn2", onclick: () => show("get")}, "📚 Get free books")),
-    el("div", {class: "btns"},
-      el("button", {class: "btn2", onclick: () => show("highlights")}, "🖍 Highlights"),
-      el("button", {class: "btn2", onclick: () => show("words")}, "⭐ Words"),
-      el("button", {class: "btn2", onclick: () => show("poem", true, {faal: 1})}, "🎲 فال حافظ")),
-    el("p", {class: "sub", style: "margin:4px 4px 16px"}, "EPUB, PDF and text files from Files, iCloud or a USB stick. "
-      + "In a book: ✨ for the AI reading helper, or select text to ask Claude, highlight or save a word."));
-  const shelf = el("div", {class: "shelf"});
-  books.forEach(b => {
-    const color = b.type === "pdf" ? "var(--red)" : b.type === "epub" ? "var(--indigo)" : "var(--gray)";
-    const cell = el("div", {}, el("button", {class: "cover", style: "background:" + color, dir: "auto", onclick: () => openBook(b),
-      oncontextmenu: e => { e.preventDefault(); bookMenu(b); }}, el("span", {}, b.title), el("i", {}, b.type.toUpperCase())),
-      el("div", {class: "sub", style: "margin-top:6px;display:flex;justify-content:space-between"},
-        el("span", {}, b.total ? Math.round((b.pos + 1) * 100 / b.total) + " %" : "New"),
-        el("button", {style: "color:var(--accent);padding:0 4px", "aria-label": "More", onclick: () => bookMenu(b)}, "•••")));
-    shelf.append(cell);
-  });
-  app.append(books.length ? shelf : el("p", {class: "sub center"}, "No books yet. Tap “Add books”, or get a free one."));
+  app.append(el("div", {class: "sec"}, "Reading Goals"),
+    el("button", {class: "card", onclick: chooseGoal, "aria-label": "Daily reading goal"},
+      el("div", {class: "goal"}, (() => { const r = ring(today / g); r.append(el("b", {}, el("span", {}, String(today), el("small", {}, "of " + g + " min")))); return r; })(),
+        el("div", {style: "flex:1"}, el("div", {style: "font-size:20px;font-weight:700"}, "Today’s Reading"),
+          el("div", {class: "sub"}, today >= g ? "Goal reached. Well done!" : (g - today) + " minutes to reach your goal"),
+          st ? el("div", {class: "streak"}, "🔥 " + st + (st === 1 ? " day" : " days") + " in a row") : el("div", {class: "sub", style: "margin-top:6px"}, "Read today to start a streak"))),
+      week));
+  app.append(el("div", {class: "sec"}, "More to Explore"),
+    el("div", {class: "tiles"},
+      el("button", {class: "tile hafez", onclick: () => show("poem", true, {faal: 1})}, icon("dice", 30), el("b", {dir: "rtl", style: "font-family:ARVazir,system-ui"}, "فال حافظ"), el("span", {}, "Make a wish, then tap")),
+      el("button", {class: "tile free", onclick: () => show("discover", false)}, icon("globe", 30), el("b", {}, "Free Classics"), el("span", {}, "75,000 books from Gutenberg")),
+      el("button", {class: "tile saved", onclick: () => show("saved", false)}, icon("highlighter", 30), el("b", {}, "Highlights"), el("span", {}, highlights().length + " saved")),
+      el("button", {class: "tile words", onclick: () => { store.set("savedtab", "words"); show("saved", false); }}, icon("star", 30), el("b", {}, "Words"), el("span", {}, store.get("words", []).length + " to learn"))));
 };
 function chooseGoal() {
-  menu("Daily reading goal", [10, 15, 20, 30, 45, 60, 90].map(m => [m + " minutes a day", () => { store.set("goal", m); show("library", false); }]));
+  menu("Daily reading goal", [10, 15, 20, 30, 45, 60, 90].map(m => [m + " minutes a day", () => { store.set("goal", m); show(current, false); }, m === goal() ? "target" : null]));
+}
+
+// ---------------------------------------------------------------- Library
+PAGES.library = () => {
+  nav({title: "Library", right: [navBtn("more", "Sort", sortMenu), navBtn("plus", "Add books", pickFiles)]});
+  const all = library();
+  if (!all.length) {
+    app.append(empty("library", "No books yet", "EPUB, PDF and text files from Files, iCloud or a USB stick.",
+      el("button", {class: "btn", onclick: pickFiles}, icon("plus", 22), "Add books"),
+      el("button", {class: "btn2", onclick: () => show("discover", false)}, icon("discover", 22), "Get free books")));
+    return;
+  }
+  const q = el("input", {type: "search", placeholder: "Search your library", "aria-label": "Search your library", enterkeyhint: "search"});
+  let filter = store.get("lfilter", "all");
+  const kinds = [["all", "All"], ["epub", "Books"], ["pdf", "PDFs"], ["txt", "Text"], ["done", "Finished"]]
+    .filter(([k]) => k === "all" || all.some(b => k === "done" ? progress(b) >= 0.995 : b.type === k));
+  const filters = el("div", {class: "filters"}, kinds.map(([k, label]) => el("button", {class: k === filter ? "on" : "", onclick: e => {
+    filter = k; store.set("lfilter", k); [...filters.children].forEach(b => b.classList.toggle("on", b === e.currentTarget)); draw(); }}, label)));
+  const shelf = el("div", {class: "shelf"});
+  app.append(el("label", {class: "search"}, icon("search", 18), q), kinds.length > 2 ? filters : null, shelf);
+  const draw = () => {
+    shelf.innerHTML = "";
+    const words = q.value.trim().toLowerCase(), sort = store.get("sort", "recent");
+    let list = all.filter(b => (filter === "all" || (filter === "done" ? progress(b) >= 0.995 : b.type === filter))
+      && (!words || (b.title + " " + (b.author || "")).toLowerCase().includes(words)));
+    list = sort === "title" ? list.sort((a, b) => a.title.localeCompare(b.title)) : sort === "progress" ? list.sort((a, b) => progress(b) - progress(a))
+      : list.sort((a, b) => (b.opened || 0) - (a.opened || 0));
+    if (!list.length) shelf.append(el("p", {class: "sub", style: "grid-column:1/-1"}, "No books match."));
+    list.forEach(b => shelf.append(el("div", {class: "book-cell"},
+      el("button", {onclick: () => openBook(b), "aria-label": b.title, oncontextmenu: e => { e.preventDefault(); bookMenu(b); }}, cover(b)),
+      el("div", {class: "cell-foot"}, !b.total ? el("span", {class: "newb"}, "NEW") : progress(b) >= 0.995 ? el("span", {class: "donebadge"}, "Finished") : el("span", {}, pctText(b)),
+        el("button", {class: "dots", "aria-label": "More", onclick: () => bookMenu(b)}, icon("more", 20))))));
+  };
+  q.addEventListener("input", draw);
+  draw();
+};
+function sortMenu() {
+  const s = store.get("sort", "recent");
+  menu("Sort by", [["Recent", "recent"], ["Title", "title"], ["Progress", "progress"]].map(([label, k]) =>
+    [label + (s === k ? "  ✓" : ""), () => { store.set("sort", k); show("library", false); }]));
 }
 function bookMenu(b) {
   menu(b.title, [
-    ["📖 Open", () => openBook(b)],
-    ["🖍 Highlights", () => show("highlights", true, {book: b.id})],
-    ["📤 Share the file", async () => { const f = await getFile(b.id); if (!f) return toast("File missing");
+    ["Open", () => openBook(b), "book"],
+    ["Highlights", () => show("saved", true, {book: b.id}), "highlighter"],
+    ["Share the file", async () => { const f = await getFile(b.id); if (!f) return toast("File missing");
       const file = new File([f], safeName(b.title) + "." + b.type, {type: f.type});
       if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {});
-      else { const a = el("a", {href: URL.createObjectURL(file), download: file.name}); document.body.append(a); a.click(); a.remove(); } }],
-    ["🗑 Remove from Library", () => { if (!confirm("Remove “" + b.title + "”?")) return;
-      store.set("library", library().filter(x => x.id !== b.id)); delFile(b.id); show("library", false); }],
+      else { const a = el("a", {href: URL.createObjectURL(file), download: file.name}); document.body.append(a); a.click(); a.remove(); } }, "share"],
+    progress(b) < 0.995 && b.total ? ["Mark as finished", () => { saveBook({...b, pos: b.total - 1, scroll: 1000}); show(current, false); }, "target"] : null,
+    ["Remove from Library", () => { if (!confirm("Remove “" + b.title + "”?")) return;
+      store.set("library", library().filter(x => x.id !== b.id)); delFile(b.id); delFile("cover:" + b.id); show(current, false); }, "trash", true],
   ]);
 }
 function openBook(b) {
   show(b.type === "pdf" ? "pdf" : "read", true, {id: b.id});
 }
 
-// ---------------------------------------------------------------- the reader
+// ---------------------------------------------------------------- the reader: themes, chrome that hides while you read
+const THEMES = {
+  original: {name: "Original", paper: "#ffffff", ink: "#1d1d1f"},
+  quiet: {name: "Quiet", paper: "#4a4a4d", ink: "#d8d8da", dark: 1},
+  paper: {name: "Paper", paper: "#f8f1e3", ink: "#4a3b2c", sepia: 1},
+  bold: {name: "Bold", paper: "#ffffff", ink: "#000000", bold: 1},
+  calm: {name: "Calm", paper: "#ece6d6", ink: "#2f2b24", sepia: 1},
+  night: {name: "Night", paper: "#000000", ink: "#e5e5ea", dark: 1},
+};
+const rOpts = () => ({theme: store.get("rtheme", store.get("night", false) ? "night" : "original"), match: store.get("rmatch", true),
+  fs: store.get("fs", 1), bold: store.get("rbold", false), vazir: store.get("vazir", true), font: store.get("rfont", "serif"),
+  lh: store.get("rlh", 1.65), just: store.get("rjust", false)});
+function readerLook(bookEl) {
+  const o = rOpts(), chosen = THEMES[o.theme] || THEMES.original;
+  const t = o.match && darkNow() && !chosen.dark ? THEMES.night : chosen;
+  document.body.style.setProperty("--paper", t.paper); document.body.style.setProperty("--ink", t.ink);
+  document.body.classList.toggle("rdark", !!t.dark); document.body.classList.toggle("rsepia", !!t.sepia);
+  if (bookEl) {
+    bookEl.style.setProperty("--fs", o.fs); bookEl.style.setProperty("--lh", o.lh);
+    bookEl.classList.toggle("bold", o.bold || !!t.bold); bookEl.classList.toggle("vazir", o.vazir);
+    bookEl.classList.toggle("sans", o.font === "sans"); bookEl.classList.toggle("justify", o.just);
+  }
+  themeColor();
+}
+function themesSheet(apply, pdf) {
+  const body = el("div");
+  const set = (k, v) => { store.set(k, v); apply(); draw(); };
+  const draw = () => {
+    body.innerHTML = "";
+    const o = rOpts();
+    if (!pdf) body.append(el("div", {class: "sizebar"},
+      el("button", {"aria-label": "Smaller text", onclick: () => set("fs", Math.max(0.7, +(o.fs - 0.1).toFixed(2)))}, el("span", {style: "font-size:16px"}, "A")),
+      el("div", {}, Math.round(o.fs * 100) + "%"),
+      el("button", {"aria-label": "Bigger text", onclick: () => set("fs", Math.min(2.4, +(o.fs + 0.1).toFixed(2)))}, el("span", {style: "font-size:26px"}, "A"))));
+    body.append(el("div", {class: "themes"}, Object.entries(THEMES).map(([k, t]) =>
+      el("button", {class: "theme" + (o.theme === k ? " on" : ""), style: "background:" + t.paper + ";color:" + t.ink, onclick: () => set("rtheme", k)},
+        el("b", {style: t.bold ? "font-weight:800" : ""}, "Aa"), el("span", {}, t.name)))));
+    body.append(el("div", {class: "group"},
+      row(null, null, "Match device", "Night theme when the iPhone is dark", toggle(o.match, v => set("rmatch", v))),
+      pdf ? null : row(null, null, "Bold text", null, toggle(o.bold, v => set("rbold", v))),
+      pdf ? null : row(null, null, "Justify text", null, toggle(o.just, v => set("rjust", v))),
+      pdf ? null : row(null, null, "Persian font: Vazirmatn", null, toggle(o.vazir, v => set("vazir", v)))));
+    if (pdf) return;
+    body.append(el("div", {class: "h"}, "Font"), seg([["serif", "Georgia"], ["sans", "San Francisco"]], o.font, v => set("rfont", v)),
+      el("div", {class: "h"}, "Line spacing"), seg([[1.45, "Compact"], [1.65, "Normal"], [1.9, "Relaxed"]], o.lh, v => set("rlh", v)),
+      el("div", {class: "h"}, "Highlight colour"),
+      el("div", {class: "swatches"}, Object.entries(HL).map(([k, c]) => el("button", {class: store.get("hl_color", "yellow") === k ? "on" : "",
+        style: "background:" + c, "aria-label": k, onclick: () => set("hl_color", k)}))));
+  };
+  draw();
+  sheet("Themes & Settings", body);
+}
+function readerChrome(title, right, prev, next) {
+  document.body.classList.add("reading");
+  const label = el("div", {class: "rlabel", dir: "auto"}, ""), fill = el("i");
+  const top = el("div", {class: "rtop"},
+    el("button", {class: "rbtn round", "aria-label": "Close", title: "Close", onclick: goBack}, icon("close", 20)),
+    el("div", {class: "rtitle", dir: "auto"}, title), el("div", {class: "rgroup"}, right));
+  const mid = el("button", {class: "rmid"}, label, el("div", {class: "rprog"}, fill));
+  const bottom = el("div", {class: "rbot"},
+    el("button", {class: "rbtn", "aria-label": "Previous", title: "Previous", onclick: prev}, icon("back", 24)), mid,
+    el("button", {class: "rbtn", "aria-label": "Next", title: "Next", onclick: next}, icon("chevron", 24)));
+  document.body.append(top, bottom);
+  let hidden = false, lastY = scrollY;
+  const set = h => { hidden = h; top.classList.toggle("off", h); bottom.classList.toggle("off", h); };
+  const onScroll = () => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) < 10) return;
+    if (y > lastY && y > 80) set(true); else if (y < lastY) set(false);
+    lastY = y;
+  };
+  window.addEventListener("scroll", onScroll, {passive: true});
+  cleanup.push(() => { top.remove(); bottom.remove(); window.removeEventListener("scroll", onScroll); });
+  return {mid, show: () => set(false), toggle: () => set(!hidden),
+    progress(text, frac) { label.textContent = text; fill.style.width = (Math.max(0, Math.min(1, frac)) * 100).toFixed(1) + "%"; }};
+}
+
 // reading time: counts while a book is open and you touched it in the last 3 minutes
 function countReadingTime() {
   let touched = Date.now();
@@ -512,34 +959,34 @@ function countReadingTime() {
   cleanup.push(() => { clearInterval(timer); for (const ev of evs) window.removeEventListener(ev, poke); });
 }
 const HELP = [
-  ["📝  Summarise this part", "Summarise this part of “%s” in a few short lines."],
-  ["❓  Quiz me on this part", "Ask me 5 questions about this part of “%s”, one at a time. Wait for my answer each time, tell me if I was right, then ask the next."],
-  ["🧒  Explain like I'm 10", "Explain this part of “%s” as if I were 10 years old."],
-  ["🔤  Key words and meanings", "List the hardest words in this part of “%s” with a simple meaning and their Persian (فارسی) translation."],
-  ["🇮🇷  خلاصه به فارسی", "این بخش از کتاب «%s» را به فارسی ساده خلاصه کن."],
-  ["🧭  What happened so far", "I'm at this part of “%s”. Without spoilers beyond it, remind me what has happened so far."]];
+  ["Summarise this part", "Summarise this part of “%s” in a few short lines.", "note"],
+  ["Quiz me on this part", "Ask me 5 questions about this part of “%s”, one at a time. Wait for my answer each time, tell me if I was right, then ask the next.", "target"],
+  ["Explain like I’m 10", "Explain this part of “%s” as if I were 10 years old.", "sparkles"],
+  ["Key words and meanings", "List the hardest words in this part of “%s” with a simple meaning and their Persian (فارسی) translation.", "star"],
+  ["خلاصه به فارسی", "این بخش از کتاب «%s» را به فارسی ساده خلاصه کن.", "globe"],
+  ["What happened so far", "I'm at this part of “%s”. Without spoilers beyond it, remind me what has happened so far.", "list"]];
+const persianToggle = again => [store.get("ai_fa", false) ? "Answers in Persian: on" : "Answers in Persian: off",
+  () => { store.set("ai_fa", !store.get("ai_fa", false)); again(); }, "globe"];
+const wordQuestion = (w, sentence) => (persian(w)
+  ? "What does the Persian word «" + w + "» mean? Give the English meaning, a short explanation and an example."
+  : "Explain the word \"" + w + "\" simply, give its Persian (فارسی) translation and one example sentence.") + (sentence ? "\n\nIt appears here: " + sentence : "");
+
 PAGES.read = async ({id}) => {
   const b = library().find(x => x.id === id);
   if (!b) return show("library", false);
-  document.body.classList.add("reading");
-  const opts = () => ({fs: store.get("fs", 1), night: store.get("night", false), bold: store.get("rbold", false), vazir: store.get("vazir", true)});
-  const bookEl = el("div", {class: "book"}), mid = el("div", {class: "mid"}, "");
-  const look = () => { const o = opts(); bookEl.style.setProperty("--fs", o.fs); bookEl.classList.toggle("bold", o.bold);
-    bookEl.classList.toggle("vazir", o.vazir); document.body.classList.toggle("night", o.night); };
-  cleanup.push(() => document.body.classList.remove("night"));
-  app.append(el("div", {class: "bar"},
-    el("button", {class: "back", onclick: () => history.state && history.state.p ? history.back() : show("library", false)}, "‹ Library"),
-    el("h1", {dir: "auto"}, b.title),
-    el("div", {class: "right"},
-      el("button", {class: "nb", title: "Contents", onclick: () => contents()}, "☰"),
-      el("button", {class: "nb", title: "Text", onclick: () => textSheet()}, "Aa"),
-      el("button", {class: "nb", title: "Read aloud", onclick: () => listen()}, "🔊"),
-      el("button", {class: "nb", title: "AI helper", onclick: () => helper()}, "✨"))), bookEl);
-  const foot = el("div", {class: "foot"}, el("button", {onclick: () => go(part - 1), "aria-label": "Previous part"}, "‹"), mid,
-    el("button", {onclick: () => go(part + 1), "aria-label": "Next part"}, "›"));
-  document.body.append(foot); cleanup.push(() => foot.remove());
-  look();
-  bookEl.append(el("p", {class: "sub"}, "Opening…"));
+  const bookEl = el("div", {class: "book"});
+  const sayBtn = navBtn("speaker", "Read aloud", () => listen());
+  const ch = readerChrome(b.title, [navBtn("list", "Contents", () => contents()), el("button", {class: "navbtn", "aria-label": "Themes & Settings", title: "Themes & Settings", onclick: () => themesSheet(() => readerLook(bookEl))},
+      el("span", {style: "font:500 19px Georgia,serif;letter-spacing:-.02em"}, "Aa")),
+    sayBtn, navBtn("sparkles", "AI helper", () => helper())], () => go(part - 1), () => go(part + 1));
+  ch.mid.addEventListener("click", () => contents());
+  ch.mid.setAttribute("aria-label", "Contents");
+  readerLook(bookEl);
+  const onDark = () => readerLook(bookEl), mq = matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener && mq.addEventListener("change", onDark);
+  cleanup.push(() => mq.removeEventListener && mq.removeEventListener("change", onDark));
+  app.append(bookEl);
+  bookEl.append(el("p", {class: "opening"}, "Opening…"));
 
   let epub = null, parts = null, part = b.pos || 0, total = 1, revoke = null, title = b.title;
   try {
@@ -549,13 +996,16 @@ PAGES.read = async ({id}) => {
     else { parts = textParts(await file.text()); total = parts.length; }
   } catch (e) { bookEl.innerHTML = ""; bookEl.append(el("p", {}, "⚠️ Couldn't open this book: " + e.message)); return; }
   if (!bookEl.isConnected) return;  // left the page while the book was opening
+  part = Math.min(part, total - 1);
 
   countReadingTime();
 
-  const where = () => Math.round(1000 * scrollY / Math.max(1, document.documentElement.scrollHeight));
+  const where = () => Math.round(1000 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
+  const chapter = () => { const t = epub && epub.toc.filter(t => t.part <= part).pop(); return t ? t.label : "Part " + (part + 1) + " of " + total; };
+  const tell = () => { const f = Math.min(1, (part + Math.min(1, where() / 1000)) / total); ch.progress(chapter() + " · " + Math.round(f * 100) + "%", f); };
   const save = () => { const cur = library().find(x => x.id === id); if (cur) saveBook({...cur, pos: part, total, scroll: where(), opened: Date.now()}); };
   let saveT = 0;
-  const onScroll = () => { clearTimeout(saveT); saveT = setTimeout(save, 600); };
+  const onScroll = () => { clearTimeout(saveT); saveT = setTimeout(() => { save(); tell(); }, 400); };
   window.addEventListener("scroll", onScroll, {passive: true});
   document.addEventListener("visibilitychange", save);
   cleanup.push(() => { save(); window.removeEventListener("scroll", onScroll); document.removeEventListener("visibilitychange", save); });
@@ -568,18 +1018,20 @@ PAGES.read = async ({id}) => {
     else parts[part].forEach(p => bookEl.append(el("p", {}, p)));
     bookEl.dir = persian(bookEl.textContent) ? "rtl" : "auto";
     paint();
-    mid.textContent = "Part " + (part + 1) + " of " + total + " · " + Math.round((part + 1) * 100 / total) + " %";
-    requestAnimationFrame(() => window.scrollTo(0, scrollTo ? scrollTo * document.documentElement.scrollHeight / 1000 : 0));
+    requestAnimationFrame(() => { window.scrollTo(0, scrollTo ? scrollTo * (document.documentElement.scrollHeight - innerHeight) / 1000 : 0); tell(); });
     save();
   }
-  function go(p) { if (p < 0 || p >= total) return toast(p < 0 ? "This is the beginning" : "The end 🎉"); part = p; render(0); }
+  function go(p) {
+    if (p < 0 || p >= total) return toast(p < 0 ? "This is the beginning" : "The end 🎉");
+    part = p; ch.show(); render(0);
+  }
   cleanup.push(() => { if (revoke) revoke(); });
 
   // highlights: find each saved text in this part and paint it
   function paint() {
-    for (const h of highlights(id).filter(h => h.part === part)) markText(bookEl, h.text, HL[h.color] || HL.yellow);
+    for (const h of highlights(id).filter(h => h.part === part)) markText(bookEl, h.text, HL[h.color] || HL.yellow, h.time);
   }
-  function markText(root, text, color) {
+  function markText(root, text, color, time) {
     const nodes = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let all = "";
     while (walk.nextNode()) { nodes.push([walk.currentNode, all.length]); all += walk.currentNode.nodeValue; }
@@ -589,68 +1041,86 @@ PAGES.read = async ({id}) => {
       const s = Math.max(at, start), e = Math.min(end, start + n.nodeValue.length);
       if (s >= e) continue;
       const r = document.createRange(); r.setStart(n, s - start); r.setEnd(n, e - start);
-      const m = el("mark", {style: "background:" + color}); r.surroundContents(m);
+      r.surroundContents(el("mark", {style: "background:" + color, "data-t": time}));
     }
   }
+  // tap the page: show or hide the bars; tap a highlight: what to do with it
+  bookEl.addEventListener("click", e => {
+    const s = getSelection(); if (s && !s.isCollapsed) return;
+    const m = e.target.closest("mark[data-t]");
+    if (m) return markMenu(+m.dataset.t);
+    ch.toggle();
+  });
+  function markMenu(time) {
+    const h = highlights(id).find(x => x.time === time); if (!h) return;
+    menu(h.text.length > 140 ? h.text.slice(0, 140) + "…" : h.text, [
+      ["Ask Claude about it", () => askClaude("Explain this passage from “" + title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + aiLang()), "sparkles"],
+      [h.note ? "Edit note" : "Add a note", () => { const n = prompt("Your note", h.note || ""); if (n === null) return;
+        store.set("highlights", store.get("highlights", []).map(x => x.time === time ? {...x, note: n.trim()} : x)); toast("Saved"); }, "pencil"],
+      ["Change colour", () => { const keys = Object.keys(HL), next = keys[(keys.indexOf(h.color) + 1) % keys.length];
+        store.set("highlights", store.get("highlights", []).map(x => x.time === time ? {...x, color: next} : x)); render(where()); }, "highlighter"],
+      ["Copy", () => navigator.clipboard && navigator.clipboard.writeText(h.text).then(() => toast("Copied")), "copy"],
+      ["Remove highlight", () => { removeHighlight(time); render(where()); }, "trash", true]]);
+  }
 
-  // selecting text: a bar with what you can do with it
-  let bar = null;
-  const hideBar = () => { if (bar) bar.remove(); bar = null; };
+  // selecting text: a dark pop-up next to it, like iOS
+  let pop = null, popT = 0;
+  const hidePop = () => { if (pop) pop.remove(); pop = null; };
+  const place = () => {
+    const s = getSelection(); if (!pop || !s || s.isCollapsed || !s.rangeCount) return;
+    const r = s.getRangeAt(0).getBoundingClientRect(), w = pop.offsetWidth, hgt = pop.offsetHeight;
+    let top = r.bottom + 14;
+    if (top + hgt > innerHeight - 70) top = Math.max(60, r.top - hgt - 14);
+    pop.style.top = top + "px";
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  };
   const onSel = () => {
-    const s = getSelection(), text = s && !s.isCollapsed ? s.toString().trim() : "";
-    if (!text || !bookEl.contains(s.anchorNode)) return hideBar();
-    hideBar();
-    const sentence = ((s.anchorNode.parentElement || {}).textContent || "").trim().slice(0, 400);
-    const oneWord = !/\s/.test(text) && text.length < 40;
-    bar = el("div", {class: "selbar"},
-      el("button", {onclick: () => { addHighlight({book: id, title, part, text, color: store.get("hl_color", "yellow"), note: ""}); getSelection().removeAllRanges(); hideBar(); render(where()); toast("Highlighted"); }}, "🖍 Highlight"),
-      el("button", {onclick: () => { hideBar(); askClaude((oneWord ? (persian(text)
-        ? "What does the Persian word «" + text + "» mean? Give the English meaning, a short explanation and an example."
-        : "Explain the word \"" + text + "\" simply, give its Persian (فارسی) translation and one example sentence.") + "\n\nIt appears here: " + sentence
-        : "Explain this passage from “" + title + "”:\n\n" + text) + aiLang()); }}, "✨ Ask Claude"),
-      oneWord ? el("button", {onclick: () => { hideBar(); toast(addWord(text, sentence, title) ? "Saved in Words" : "Already in Words"); }}, "⭐ Word") : null,
-      el("button", {onclick: () => { hideBar(); addNote("“" + text + "”\n— " + title); }}, "🗒 Note"),
-      el("button", {onclick: () => { hideBar(); if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("Copied")); }}, "📋"));
-    document.body.append(bar);
+    clearTimeout(popT);
+    popT = setTimeout(() => {
+      const s = getSelection(), text = s && !s.isCollapsed ? s.toString().trim() : "";
+      if (!text || !bookEl.contains(s.anchorNode)) return hidePop();
+      hidePop();
+      const sentence = ((s.anchorNode.parentElement || {}).textContent || "").trim().slice(0, 400);
+      const oneWord = !/\s/.test(text) && text.length < 40;
+      const mark = color => { store.set("hl_color", color); addHighlight({book: id, title, part, text, color, note: ""});
+        getSelection().removeAllRanges(); hidePop(); render(where()); toast("Highlighted"); };
+      const btn = (ic, label, fn) => el("button", {onclick: () => { hidePop(); fn(); }}, icon(ic, 20), label);
+      pop = el("div", {class: "callout", role: "toolbar", "aria-label": "Selected text"},
+        Object.entries(HL).map(([k, c]) => el("button", {class: "dot" + (store.get("hl_color", "yellow") === k ? " on" : ""), style: "background:" + c,
+          "aria-label": "Highlight " + k, title: "Highlight", onclick: () => mark(k)})),
+        el("hr"),
+        btn("sparkles", "Ask Claude", () => askClaude((oneWord ? wordQuestion(text, sentence) : "Explain this passage from “" + title + "”:\n\n" + text) + aiLang())),
+        oneWord ? btn("star", "Word", () => toast(addWord(text, sentence, title) ? "Saved in Words" : "Already in Words")) : null,
+        btn("note", "Note", () => addNote("“" + text + "”\n— " + title)),
+        btn("copy", "Copy", () => navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast("Copied"))));
+      document.body.append(pop);
+      place();
+    }, 220);
   };
   document.addEventListener("selectionchange", onSel);
-  cleanup.push(() => { document.removeEventListener("selectionchange", onSel); hideBar(); });
+  window.addEventListener("scroll", place, {passive: true});
+  cleanup.push(() => { document.removeEventListener("selectionchange", onSel); window.removeEventListener("scroll", place); hidePop(); });
 
   function contents() {
-    const items = epub && epub.toc.length ? epub.toc.map(t => [t.label + (t.part === part ? "  ●" : ""), () => go(t.part)])
-      : Array.from({length: total}, (_, i) => ["Part " + (i + 1) + (i === part ? "  ●" : ""), () => go(i)]);
+    const items = epub && epub.toc.length ? epub.toc.map(t => [t.label, () => go(t.part), t.part === part ? "book" : null])
+      : Array.from({length: total}, (_, i) => ["Part " + (i + 1), () => go(i), i === part ? "book" : null]);
     menu("Contents", items);
-  }
-  function textSheet() {
-    const o = opts();
-    const close = sheet(el("b", {}, "Text"),
-      el("div", {class: "btns", style: "margin-top:12px"},
-        el("button", {class: "btn2", onclick: () => { store.set("fs", Math.max(0.7, +(opts().fs - 0.1).toFixed(2))); look(); }}, "A−"),
-        el("button", {class: "btn2", onclick: () => { store.set("fs", Math.min(2.2, +(opts().fs + 0.1).toFixed(2))); look(); }}, "A+")),
-      el("div", {class: "group"},
-        el("div", {class: "row"}, el("div", {class: "grow"}, "🌙 Night"), toggle(o.night, v => { store.set("night", v); look(); })),
-        el("div", {class: "row"}, el("div", {class: "grow"}, "🅱️ Bold text"), toggle(o.bold, v => { store.set("rbold", v); look(); })),
-        el("div", {class: "row"}, el("div", {class: "grow"}, "ف Persian font: Vazirmatn"), toggle(o.vazir, v => { store.set("vazir", v); look(); }))),
-      el("div", {class: "h"}, "Highlight colour"),
-      seg(Object.keys(HL).map(c => [c, c[0].toUpperCase() + c.slice(1)]), store.get("hl_color", "yellow"), c => store.set("hl_color", c)),
-      el("button", {class: "btn2", style: "width:100%;margin-top:12px", onclick: () => close()}, "Done"));
   }
   function helper() {
     const sel = (getSelection() || "").toString().trim();
     const text = bookEl.innerText.slice(0, 20000);
     const items = [];
-    if (sel) items.push(["💬  Explain the selected text", () => askClaude("Explain this passage from “" + title + "”:\n\n" + sel + aiLang())]);
-    HELP.forEach(([label, prompt]) => items.push([label, () => askClaude(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + text)]));
-    items.push([store.get("ai_fa", false) ? "🌐  Answers in Persian: on (tap to turn off)" : "🌐  Answers in Persian: off (tap to turn on)",
-      () => { store.set("ai_fa", !store.get("ai_fa", false)); helper(); }]);
-    menu("✨ Reading helper", items);
+    if (sel) items.push(["Explain the selected text", () => askClaude("Explain this passage from “" + title + "”:\n\n" + sel + aiLang()), "quote"]);
+    HELP.forEach(([label, prompt, ic]) => items.push([label, () => askClaude(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + text), ic]));
+    items.push(persianToggle(helper));
+    menu("Reading helper · asks Claude about this part", items);
   }
 
   // read aloud: paragraph after paragraph, then the next part
   let listening = false, sayAt = 0;
   const blocks = () => [...bookEl.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,blockquote,div")].filter(e => !e.querySelector("p,div,li") && e.textContent.trim());
   function stopListening() {
-    listening = false;
+    listening = false; sayBtn.classList.remove("on");
     if (window.speechSynthesis) speechSynthesis.cancel();
     bookEl.querySelectorAll(".speaking").forEach(e => e.classList.remove("speaking"));
   }
@@ -658,7 +1128,7 @@ PAGES.read = async ({id}) => {
     if (!listening) return;
     const list = blocks();
     if (sayAt >= list.length) {
-      if (part + 1 < total) { part++; render(0).then(() => { listening = true; sayAt = 0; sayNext(); }); }
+      if (part + 1 < total) { part++; render(0).then(() => { listening = true; sayBtn.classList.add("on"); sayAt = 0; sayNext(); }); }
       else stopListening();
       return;
     }
@@ -673,8 +1143,8 @@ PAGES.read = async ({id}) => {
     const list = blocks(), top = window.innerHeight * 0.15;
     sayAt = Math.max(0, list.findIndex(e => e.getBoundingClientRect().bottom > top));
     if (persian(bookEl.textContent) && !voiceFor("fa")) toast("No Persian voice on this device: it reads with another voice");
-    listening = true; sayNext();
-    toast("🔊 Reading aloud. Tap 🔊 again to stop.");
+    listening = true; sayBtn.classList.add("on"); sayNext();
+    toast("Reading aloud. Tap the speaker again to stop.");
   }
   cleanup.push(stopListening);
 
@@ -693,26 +1163,16 @@ async function loadPdfjs() {
 PAGES.pdf = async ({id}) => {
   const b = library().find(x => x.id === id);
   if (!b) return show("library", false);
-  document.body.classList.add("reading");
-  document.body.classList.toggle("night", store.get("night", false));
-  cleanup.push(() => document.body.classList.remove("night"));
-  const pagesEl = el("div", {class: "pdfpages"}), wrap = el("div", {class: "pdfwrap"}, pagesEl), mid = el("button", {class: "mid"}, "");
-  const status = el("p", {class: "sub center"}, "Opening…");
-  app.append(el("div", {class: "bar"},
-    el("button", {class: "back", onclick: () => history.state && history.state.p ? history.back() : show("library", false)}, "‹ Library"),
-    el("h1", {dir: "auto"}, b.title),
-    el("div", {class: "right"},
-      el("button", {class: "nb", title: "Smaller", onclick: () => zoomBy(-0.25)}, "−"),
-      el("button", {class: "nb", title: "Bigger", onclick: () => zoomBy(0.25)}, "＋"),
-      el("button", {class: "nb", title: "Night", onclick: () => { const n = !store.get("night", false); store.set("night", n);
-        document.body.classList.toggle("night", n); }}, "🌙"),
-      el("button", {class: "nb", title: "Read aloud", onclick: () => listen()}, "🔊"),
-      el("button", {class: "nb", title: "AI helper", onclick: () => helper()}, "✨"))), status, wrap);
-  const foot = el("div", {class: "foot"}, el("button", {onclick: () => goTo(current - 1), "aria-label": "Previous page"}, "‹"), mid,
-    el("button", {onclick: () => goTo(current + 1), "aria-label": "Next page"}, "›"));
-  document.body.append(foot); cleanup.push(() => foot.remove());
+  const pagesEl = el("div", {class: "pdfpages"}), wrap = el("div", {class: "pdfwrap"}, pagesEl);
+  const status = el("p", {class: "opening"}, "Opening…");
+  const sayBtn = navBtn("speaker", "Read aloud", () => listen());
+  const ch = readerChrome(b.title, [navBtn("zoomout", "Smaller", () => zoomBy(-0.25)), navBtn("zoomin", "Bigger", () => zoomBy(0.25)),
+    navBtn("moon", "Themes", () => themesSheet(() => readerLook(), true)), sayBtn, navBtn("sparkles", "AI helper", () => helper())],
+  () => goTo(current - 1), () => goTo(current + 1));
+  readerLook();
+  app.append(status, wrap);
 
-  let doc = null;
+  let doc = null, current = 0, total = 0;
   try {
     const file = await getFile(b.id);
     if (!file) throw new Error("the file is missing: add it again");
@@ -727,8 +1187,10 @@ PAGES.pdf = async ({id}) => {
   cleanup.push(() => doc.destroy());
   status.remove();
   countReadingTime();
-  const total = doc.numPages;
-  let current = Math.min(b.pos || 0, total - 1), zoom = store.get("pdfzoom", 1);
+  total = doc.numPages;
+  current = Math.min(b.pos || 0, total - 1);
+  let zoom = store.get("pdfzoom", 1);
+  wrap.addEventListener("click", () => ch.toggle());
 
   // one box per page, sized like the first page until that page is drawn
   const first = (await doc.getPage(1)).getViewport({scale: 1});
@@ -773,7 +1235,7 @@ PAGES.pdf = async ({id}) => {
   function refresh() {
     for (const i of [...drawn.keys()]) if (Math.abs(i - current) > 3) forget(i);
     for (let i = current - 1; i <= current + 2; i++) draw(i);
-    mid.textContent = "Page " + (current + 1) + " of " + total + " · " + Math.round((current + 1) * 100 / total) + " %";
+    ch.progress("Page " + (current + 1) + " of " + total + " · " + Math.round((current + 1) * 100 / total) + "%", (current + 1) / total);
   }
   function whichPage() {
     const line = window.innerHeight * 0.4;
@@ -793,14 +1255,15 @@ PAGES.pdf = async ({id}) => {
   function goTo(p) {
     if (p < 0 || p >= total) return toast(p < 0 ? "This is the first page" : "The last page 🎉");
     current = p; refresh();
-    window.scrollTo(0, boxes[p].getBoundingClientRect().top + scrollY - 60);
+    window.scrollTo(0, boxes[p].getBoundingClientRect().top + scrollY - 70);
   }
-  mid.addEventListener("click", () => { const n = parseInt(prompt("Go to page (1–" + total + ")", current + 1), 10);
+  ch.mid.setAttribute("aria-label", "Go to page");
+  ch.mid.addEventListener("click", () => { const n = parseInt(prompt("Go to page (1–" + total + ")", current + 1), 10);
     if (n >= 1 && n <= total) goTo(n - 1); });
   function zoomBy(d) {
     zoom = Math.max(1, Math.min(3, zoom + d)); store.set("pdfzoom", zoom);
     for (const i of [...drawn.keys()]) forget(i);
-    layout(); goTo(current); toast(Math.round(zoom * 100) + " %");
+    layout(); goTo(current); toast(Math.round(zoom * 100) + "%");
   }
 
   // AI and read aloud use the page's text (a scanned page has none)
@@ -810,20 +1273,19 @@ PAGES.pdf = async ({id}) => {
   }
   async function helper() {
     const text = await pageText(current).catch(() => "");
-    const place = "(This is page " + (current + 1) + " of “" + b.title + "”.)";
+    const where = "(This is page " + (current + 1) + " of “" + b.title + "”.)";
     const items = [];
-    if (!text) items.push(["📷  This page is a picture: how to ask about it", () => toast("Take a screenshot, then share it to the Claude app with your question.")]);
+    if (!text) items.push(["This page is a picture: how to ask about it", () => toast("Take a screenshot, then share it to the Claude app with your question."), "info"]);
     else {
-      items.push(["💬  Explain this page", () => askClaude("Explain this page simply. " + place + aiLang() + "\n\n---\n" + text)]);
-      HELP.forEach(([label, prompt]) => items.push([label, () => askClaude(prompt.replace("%s", b.title) + " " + place + aiLang() + "\n\n---\n" + text)]));
+      items.push(["Explain this page", () => askClaude("Explain this page simply. " + where + aiLang() + "\n\n---\n" + text), "quote"]);
+      HELP.forEach(([label, prompt, ic]) => items.push([label, () => askClaude(prompt.replace("%s", b.title) + " " + where + aiLang() + "\n\n---\n" + text), ic]));
     }
-    items.push(["🗒  Note about this page", () => { const n = prompt("Your note about page " + (current + 1)); if (n && n.trim()) addNote(n.trim() + "\n— " + b.title + ", page " + (current + 1)); }]);
-    items.push([store.get("ai_fa", false) ? "🌐  Answers in Persian: on (tap to turn off)" : "🌐  Answers in Persian: off (tap to turn on)",
-      () => { store.set("ai_fa", !store.get("ai_fa", false)); helper(); }]);
-    menu("✨ Reading helper", items);
+    items.push(["Note about this page", () => { const n = prompt("Your note about page " + (current + 1)); if (n && n.trim()) addNote(n.trim() + "\n— " + b.title + ", page " + (current + 1)); }, "pencil"]);
+    items.push(persianToggle(helper));
+    menu("Reading helper · asks Claude about page " + (current + 1), items);
   }
   let listening = false;
-  function stopListening() { listening = false; if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function stopListening() { listening = false; sayBtn.classList.remove("on"); if (window.speechSynthesis) speechSynthesis.cancel(); }
   async function sayPage() {
     if (!listening) return;
     const text = await pageText(current).catch(() => "");
@@ -834,7 +1296,7 @@ PAGES.pdf = async ({id}) => {
   }
   function listen() {
     if (listening) { stopListening(); toast("Stopped"); return; }
-    listening = true; sayPage(); toast("🔊 Reading this page aloud. Tap 🔊 again to stop.");
+    listening = true; sayBtn.classList.add("on"); sayPage(); toast("Reading this page aloud. Tap the speaker again to stop.");
   }
   cleanup.push(stopListening);
 
@@ -842,91 +1304,89 @@ PAGES.pdf = async ({id}) => {
   if (current > 0) requestAnimationFrame(() => goTo(current));
 };
 
-// ---------------------------------------------------------------- Highlights, Words, Notes
-PAGES.highlights = (arg = {}) => {
-  page("Highlights");
-  const box = el("div"); app.append(box);
+// ---------------------------------------------------------------- Saved: highlights, words, notes
+PAGES.saved = (arg = {}) => {
+  document.body.classList.add("grouped");
+  const book = arg.book && library().find(x => x.id === arg.book);
+  let tab = book ? "hl" : store.get("savedtab", "hl");
+  const right = el("div", {class: "navside right"});
+  nav({title: book ? "Highlights" : "Saved", back: book ? "Back" : null, right: [right]});
+  if (book) app.append(el("div", {class: "sub", dir: "auto", style: "margin:-8px 0 16px"}, book.title));
+  const box = el("div");
+  if (!book) app.append(seg([["hl", "Highlights"], ["words", "Words"], ["notes", "Notes"]], tab, t => { tab = t; store.set("savedtab", t); draw(); }));
+  app.append(box);
   const draw = () => {
-    box.innerHTML = "";
+    box.innerHTML = ""; right.innerHTML = "";
+    ({hl: drawHighlights, words: drawWords, notes: drawNotes})[tab]();
+  };
+  function drawHighlights() {
     const all = highlights(arg.book), books = {};
     all.forEach(h => (books[h.book] = books[h.book] || {title: h.title, list: []}).list.push(h));
-    if (!all.length) box.append(el("p", {class: "sub"}, "Nothing yet. In a book, select text and tap 🖍 Highlight."));
-    for (const [book, {title, list}] of Object.entries(books)) {
-      box.append(el("div", {class: "h", style: "display:flex;justify-content:space-between;align-items:center"},
-        el("span", {dir: "auto"}, title), el("button", {style: "color:var(--accent);text-transform:none;font-size:14px", onclick: () => exportMenu(book, title)}, "Export")));
-      box.append(el("div", {class: "group"}, list.map(h => el("button", {class: "row", style: "flex-direction:column;align-items:stretch", onclick: () => hlMenu(h)},
-        el("div", {dir: "auto", style: "border-inline-start:4px solid " + (HL[h.color] || HL.yellow) + ";padding-inline-start:10px"}, h.text),
-        h.note ? el("small", {dir: "auto", style: "white-space:normal"}, "🗒 " + h.note) : null,
-        el("small", {}, "Part " + (h.part + 1))))));
+    if (!all.length) return box.append(empty("highlighter", "No highlights yet", "In a book, select text and tap a colour."));
+    for (const [bid, {title, list}] of Object.entries(books)) {
+      box.append(el("div", {class: "h", style: "display:flex;justify-content:space-between;align-items:center;text-transform:none;font-size:15px"},
+        el("b", {dir: "auto", style: "color:var(--text);font-size:17px"}, title),
+        el("button", {style: "color:var(--accent);display:flex;align-items:center;gap:4px", onclick: () => exportMenu(bid, title)}, icon("share", 18), "Export")));
+      box.append(el("div", {class: "group"}, list.slice().reverse().map(h => el("button", {class: "hl", onclick: () => hlMenu(h)},
+        el("q", {dir: "auto", style: "border-color:" + (HL[h.color] || HL.yellow)}, h.text),
+        h.note ? el("div", {class: "hlnote", dir: "auto"}, h.note) : null,
+        el("small", {}, "Part " + (h.part + 1) + " · " + new Date(h.time).toLocaleDateString())))));
     }
-  };
+  }
   function hlMenu(h) {
-    menu(h.title, [
-      ["📖 Open in the book", () => { const b = library().find(x => x.id === h.book); if (!b) return toast("That book is no longer in the Library.");
-        saveBook({...b, pos: h.part, scroll: 0}); openBook({...b, pos: h.part, scroll: 0}); }],
-      ["✨ Ask Claude about it", () => askClaude("From “" + h.title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + "\n\nExplain this passage and why it matters." + aiLang())],
-      ["✏️ Add a note", () => { const n = prompt("Your note", h.note || ""); if (n === null) return;
-        store.set("highlights", store.get("highlights", []).map(x => x.time === h.time ? {...x, note: n.trim()} : x)); draw(); }],
-      ["🗒 Copy to Notes", () => addNote("“" + h.text + "”\n— " + h.title + (h.note ? "\n\n" + h.note : ""))],
-      ["📋 Copy", () => navigator.clipboard && navigator.clipboard.writeText(h.text).then(() => toast("Copied"))],
-      ["🗑 Delete", () => { removeHighlight(h.time); draw(); }]]);
+    menu(h.text.length > 140 ? h.text.slice(0, 140) + "…" : h.text, [
+      ["Open in the book", () => { const b = library().find(x => x.id === h.book); if (!b) return toast("That book is no longer in the Library.");
+        saveBook({...b, pos: h.part, scroll: 0}); openBook({...b, pos: h.part, scroll: 0}); }, "book"],
+      ["Ask Claude about it", () => askClaude("From “" + h.title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + "\n\nExplain this passage and why it matters." + aiLang()), "sparkles"],
+      [h.note ? "Edit note" : "Add a note", () => { const n = prompt("Your note", h.note || ""); if (n === null) return;
+        store.set("highlights", store.get("highlights", []).map(x => x.time === h.time ? {...x, note: n.trim()} : x)); draw(); }, "pencil"],
+      ["Copy to Notes", () => addNote("“" + h.text + "”\n— " + h.title + (h.note ? "\n\n" + h.note : "")), "note"],
+      ["Copy", () => navigator.clipboard && navigator.clipboard.writeText(h.text).then(() => toast("Copied")), "copy"],
+      ["Delete", () => { removeHighlight(h.time); draw(); }, "trash", true]]);
   }
-  function exportMenu(book, title) {
-    const md = markdown(book, title);
-    menu("Export “" + title + "”", [
-      ["📤 Share (Notes, Obsidian, email…)", () => shareText(title + " – highlights", md)],
-      ["⬇️ Download as Markdown", () => { const a = el("a", {href: URL.createObjectURL(new Blob([md], {type: "text/markdown"})), download: safeName(title) + " - highlights.md"});
-        document.body.append(a); a.click(); a.remove(); }],
-      ["🗒 Copy to Notes", () => addNote(md)]]);
+  function exportMenu(bid, title) {
+    const md = markdown(bid, title);
+    menu("Export highlights of “" + title + "”", [
+      ["Share (Notes, Obsidian, email…)", () => shareText(title + " – highlights", md), "share"],
+      ["Download as Markdown", () => { const a = el("a", {href: URL.createObjectURL(new Blob([md], {type: "text/markdown"})), download: safeName(title) + " - highlights.md"});
+        document.body.append(a); a.click(); a.remove(); }, "download"],
+      ["Copy to Notes", () => addNote(md), "note"]]);
   }
-  draw();
-};
-PAGES.words = () => {
-  page("Words");
-  const box = el("div"); app.append(box);
-  const draw = () => {
-    box.innerHTML = "";
+  function drawWords() {
     const all = store.get("words", []).slice().reverse();
-    if (!all.length) return box.append(el("p", {class: "sub"}, "Nothing yet. In a book, select one word and tap ⭐ Word."));
-    box.append(el("div", {class: "group"}, all.map(w => el("button", {class: "row", onclick: () => menu(w.word, [
-      ["✨ Ask Claude: meaning " + (persian(w.word) ? "in English" : "in Persian"), () => askClaude(persian(w.word)
-        ? "What does the Persian word «" + w.word + "» mean? Give the English meaning, a short explanation and an example." + (w.sentence ? "\n\nIt appears here: " + w.sentence : "")
-        : "Explain the word \"" + w.word + "\" simply, give its Persian (فارسی) translation and one example sentence." + (w.sentence ? "\n\nIt appears here: " + w.sentence : ""))],
-      ["📖 Wiktionary", () => window.open("https://" + (persian(w.word) ? "fa" : "en") + ".wiktionary.org/wiki/" + encodeURIComponent(w.word), "_blank")],
-      ["🔊 Say it", () => speak(w.word, persian(w.word) ? "fa-IR" : "en-US")],
-      ["🗑 Delete", () => { store.set("words", store.get("words", []).filter(x => x.time !== w.time)); draw(); }]])},
-      el("div", {class: "grow", dir: "auto"}, w.word, el("small", {}, w.sentence || w.book)), el("span", {class: "sub"}, "›")))));
-  };
-  draw();
-};
-PAGES.notes = () => {
-  page("Notes");
-  const grid = el("div", {class: "notes"});
-  app.append(el("div", {class: "btns"},
-    el("button", {class: "btn", onclick: () => edit(-1)}, "＋  New note"),
-    el("button", {class: "btn2", onclick: () => shareText("Notes", store.get("notes", []).map(n => n.text).join("\n\n———\n\n"))}, "📤 Share all")), grid);
-  const draw = () => {
-    grid.innerHTML = "";
+    if (!all.length) return box.append(empty("star", "No words yet", "In a book, select one word and tap Word."));
+    box.append(el("div", {class: "group"}, all.map(w => row(null, null, el("b", {}, w.word), w.sentence || w.book, undefined, () => menu(w.word, [
+      ["Meaning " + (persian(w.word) ? "in English" : "in Persian") + " (Claude)", () => askClaude(wordQuestion(w.word, w.sentence)), "sparkles"],
+      ["Wiktionary", () => window.open("https://" + (persian(w.word) ? "fa" : "en") + ".wiktionary.org/wiki/" + encodeURIComponent(w.word), "_blank"), "globe"],
+      ["Say it", () => speak(w.word, persian(w.word) ? "fa-IR" : "en-US"), "speaker"],
+      ["Delete", () => { store.set("words", store.get("words", []).filter(x => x.time !== w.time)); draw(); }, "trash", true]])))));
+  }
+  function drawNotes() {
+    right.append(navBtn("share", "Share all notes", () => shareText("Notes", store.get("notes", []).map(n => n.text).join("\n\n———\n\n"))),
+      navBtn("plus", "New note", () => edit(-1)));
     const all = store.get("notes", []);
-    if (!all.length) grid.append(el("p", {class: "sub"}, "No notes yet."));
+    if (!all.length) return box.append(empty("note", "No notes yet", "Write anything, or save text and poems from a book.",
+      el("button", {class: "btn", onclick: () => edit(-1)}, icon("plus", 22), "New note")));
+    const grid = el("div", {class: "notes"});
     all.forEach((n, i) => grid.append(el("button", {class: "note", dir: "auto", style: "background:" + (PAPER[n.color] || PAPER.yellow), onclick: () => edit(i)}, n.text)));
-  };
+    box.append(grid);
+  }
   function edit(i) {
     const all = store.get("notes", []), n = all[i];
     const text = el("textarea", {dir: "auto", placeholder: "Write anything, in any language"}); text.value = n ? n.text : "";
-    const close = sheet(el("b", {}, n ? "Edit note" : "New note"), el("div", {style: "margin:12px 0"}, text),
-      el("div", {class: "btns"},
+    const close = sheet(n ? "Edit Note" : "New Note", text,
+      el("div", {class: "btns", style: "margin-top:14px"},
         el("button", {class: "btn", onclick: () => { const t = text.value.trim(); if (t) {
           if (n) all[i] = {...n, text: t}; else all.push({id: Date.now().toString(36), text: t, color: Object.keys(PAPER)[all.length % 6]});
           store.set("notes", all); } close(); draw(); }}, "Save"),
-        n ? el("button", {class: "btn2", style: "color:var(--red)", onclick: () => { all.splice(i, 1); store.set("notes", all); close(); draw(); }}, "Delete") : null,
-        el("button", {class: "btn2", onclick: () => close()}, "Cancel")));
+        n ? el("button", {class: "btn2", style: "color:var(--red);background:rgba(255,59,48,.12)", onclick: () => { all.splice(i, 1); store.set("notes", all); close(); draw(); }}, icon("trash", 20), "Delete") : null));
     text.focus();
   }
   draw();
 };
+PAGES.highlights = arg => PAGES.saved(arg || {});
 
-// ---------------------------------------------------------------- Get Books: free classics, Persian poetry, Iranian stores
+// ---------------------------------------------------------------- Discover: free classics, Persian poetry, Iranian stores
 const POETS = [["حافظ", 9], ["سعدی", 118], ["مولوی", 97], ["فردوسی", 32], ["خیام", 30], ["عطار", 151],
   ["نظامی", 110], ["پروین اعتصامی", 146], ["سنایی", 188], ["جامی", 285]];
 const STORES = [["طاقچه · Taaghche", "https://taaghche.com", "E-books and audiobooks, many free; has its own app"],
@@ -937,70 +1397,85 @@ const STORES = [["طاقچه · Taaghche", "https://taaghche.com", "E-books and 
   ["ویکی‌نبشته · Wikisource", "https://fa.wikisource.org", "Free Persian classic texts"],
   ["گنجور · Ganjoor", "https://ganjoor.net", "Every Persian poet, online"]];
 const GANJOOR = "https://api.ganjoor.net/api/ganjoor/";
-PAGES.get = () => {
-  page("Get Books");
-  const pane = el("div", {style: "margin-top:12px"});
+const AVATAR = ["#af52de", "#ff2d55", "#5a4fd6", "#ff9500", "#30b0c7", "#34c759"];
+PAGES.discover = () => {
+  nav({title: "Discover"});
+  const pane = el("div");
   let tab = store.get("bookstab", "en");
-  app.append(seg([["en", "📚 Classics"], ["fa", "🌹 شعر فارسی"], ["ir", "🇮🇷 Stores"]], tab, t => { tab = t; store.set("bookstab", t); draw(); }), pane);
+  app.append(seg([["en", "Classics"], ["fa", "شعر فارسی"], ["ir", "Iranian stores"]], tab, t => { tab = t; store.set("bookstab", t); draw(); }), pane);
   const draw = () => { pane.innerHTML = ""; ({en: classics, fa: poetry, ir: stores})[tab](); };
   function classics() {
-    const q = el("input", {class: "search", type: "search", placeholder: "🔍 Search 75,000 free books (title or author)", enterkeyhint: "search"});
+    const q = el("input", {type: "search", placeholder: "Title or author", "aria-label": "Search free books", enterkeyhint: "search"});
     const results = el("div");
     const go = url => { loading(results); net(url).then(d => {
       results.innerHTML = "";
-      if (!d.results.length) results.append(el("p", {class: "sub"}, "Nothing found. Try an author's surname."));
+      if (!d.results.length) return results.append(el("p", {class: "sub"}, "Nothing found. Try an author's surname."));
       const g = el("div", {class: "group"}); results.append(g);
       d.results.forEach(b => {
         const who = (b.authors || []).map(a => a.name.includes(", ") ? a.name.split(", ").reverse().join(" ") : a.name).join(", ");
-        const epub = (b.formats || {})["application/epub+zip"];
-        g.append(el("button", {class: "row", onclick: () => epub ? bookSheet(b, who, epub) : toast("No EPUB of this one")},
-          chip("📖", "indigo"), el("div", {class: "grow"}, b.title, el("small", {}, who + " · " + (b.languages || []).join(", ").toUpperCase())),
-          el("span", {class: "sub"}, epub ? "⬇️" : "")));
+        const epub = (b.formats || {})["application/epub+zip"], pic = (b.formats || {})["image/jpeg"];
+        g.append(el("button", {class: "row", style: "padding-top:12px;padding-bottom:12px", onclick: () => epub ? bookSheet(b, who, epub, pic) : toast("No EPUB of this one")},
+          thumb(pic, {id: "g" + b.id, title: b.title, author: who}),
+          el("div", {class: "grow"}, el("div", {style: "font-weight:600;line-height:1.25"}, b.title), el("small", {}, who || "Unknown author"),
+            el("small", {}, (b.languages || []).join(", ").toUpperCase() + (b.download_count ? " · " + b.download_count.toLocaleString() + " downloads" : ""))),
+          el("span", {class: "pill light"}, library().some(x => x.id === "gutenberg-" + b.id) ? "Read" : "Get")));
       });
-      if (d.next) results.append(el("button", {class: "btn2", style: "width:100%", onclick: () => go(d.next)}, "More…"));
+      if (d.next) results.append(el("button", {class: "btn2", style: "width:100%", onclick: () => go(d.next)}, "More"));
     }).catch(e => failed(results, e, "Project Gutenberg")); };
     q.addEventListener("keydown", e => { if (e.key === "Enter") { q.blur(); go("https://gutendex.com/books/?search=" + encodeURIComponent(q.value.trim())); } });
-    pane.append(q, el("p", {class: "sub", style: "margin:0 4px 12px"}, "Project Gutenberg: books old enough to be free. Tap one to add it to your Library."), results);
+    pane.append(el("label", {class: "search"}, icon("search", 18), q),
+      el("div", {class: "sub", style: "margin:-4px 4px 14px"}, "Project Gutenberg: 75,000 books old enough to be free."), results);
     go("https://gutendex.com/books/");
   }
-  function bookSheet(b, who, epub) {
-    const status = el("div", {class: "sub", style: "margin:8px 0"}, "");
-    const about = ((b.summaries || [])[0] || "").slice(0, 500);
-    const id = "gutenberg-" + b.id;
-    const close = sheet(el("b", {}, b.title), el("div", {class: "sub", style: "margin:4px 0 8px"}, who),
-      about ? el("p", {style: "font-size:15px;max-height:30vh;overflow:auto"}, about + (about.length >= 500 ? "…" : "")) : null, status,
-      el("div", {class: "btns"},
-        el("button", {class: "btn", onclick: async () => {
-          if (library().some(x => x.id === id)) { close(); return openBook(library().find(x => x.id === id)); }
-          status.textContent = "Downloading…";
-          try {
-            const blob = await net(epub, true);
-            await addBookFile(new File([blob], safeName(b.title) + ".epub", {type: "application/epub+zip"}), {id, title: b.title, gid: b.id});
-            close(); openBook(library().find(x => x.id === id));
-          } catch (e) { status.textContent = "⚠️ " + e.message + " — open AI Reader from the laptop (serve.py) to download free books."; }
-        }}, "📖 Read"),
-        el("button", {class: "btn2", onclick: () => close()}, "Close")));
+  function thumb(pic, b) {
+    if (!pic) return cover(b, "thumb");
+    const img = el("img", {class: "thumb", src: pic, alt: "", loading: "lazy", referrerpolicy: "no-referrer"});
+    img.addEventListener("error", () => img.replaceWith(cover(b, "thumb")));
+    return img;
+  }
+  function bookSheet(b, who, epub, pic) {
+    const status = el("div", {class: "sub", style: "margin:10px 0"}, "");
+    const about = ((b.summaries || [])[0] || "").slice(0, 600);
+    const id = "gutenberg-" + b.id, have = library().some(x => x.id === id);
+    const pc = pic ? el("img", {class: "cover", src: pic, alt: "", referrerpolicy: "no-referrer", style: "height:auto"}) : cover({id, title: b.title, author: who});
+    const close = sheet(null,
+      el("div", {class: "bookhead"}, pc, el("div", {}, el("b", {}, b.title), el("div", {class: "sub", style: "margin-top:4px"}, who),
+        el("div", {class: "sub"}, "Free · Project Gutenberg"))),
+      el("button", {class: "btn", style: "width:100%", onclick: async e => {
+        if (library().some(x => x.id === id)) { close(); return openBook(library().find(x => x.id === id)); }
+        e.currentTarget.disabled = true; status.textContent = "Downloading…";
+        try {
+          const blob = await net(epub, true);
+          await addBookFile(new File([blob], safeName(b.title) + ".epub", {type: "application/epub+zip"}), {id, title: b.title, author: who, gid: b.id});
+          close(); openBook(library().find(x => x.id === id));
+        } catch (err) { e.target.disabled = false; status.textContent = "⚠️ " + err.message + " — open AI Reader from the laptop (serve.py) to download free books."; }
+      }}, icon(have ? "book" : "download", 22), have ? "Read" : "Get and read"),
+      status, about ? el("p", {style: "font-size:15px;line-height:1.5;color:var(--sub)"}, about + (about.length >= 600 ? "…" : "")) : null);
+    return close;
   }
   function poetry() {
-    pane.append(el("button", {class: "btn", style: "width:100%;font-size:19px;margin-bottom:6px", onclick: () => show("poem", true, {faal: 1})}, "🎲 فال حافظ · Fal-e Hafez"),
-      el("p", {class: "sub center"}, "نیت کنید و بزنید — make a wish, then tap."),
-      el("div", {class: "h"}, "شاعران · Poets"),
+    pane.append(el("button", {class: "hero", dir: "rtl", onclick: () => show("poem", true, {faal: 1})},
+      el("b", {}, "فال حافظ"), el("span", {}, "نیت کنید و بزنید · Make a wish, then tap")),
+      el("div", {class: "h", style: "text-align:right"}, "شاعران · Poets"),
       el("div", {class: "group", dir: "rtl"}, POETS.map(([name, cat], i) =>
-        el("button", {class: "row", onclick: () => show("poem", true, {cat, title: name})}, chip("🌹", i % 2 ? "purple" : "pink"),
-          el("div", {class: "grow"}, name), el("span", {class: "sub"}, "‹")))));
+        el("button", {class: "row", style: "text-align:right", onclick: () => show("poem", true, {cat, title: name})},
+          el("div", {class: "avatar", style: "background:" + AVATAR[i % AVATAR.length]}, name[0]),
+          el("div", {class: "grow", style: "font-size:18px"}, name), el("span", {class: "chev", style: "transform:scaleX(-1)"}, icon("chevron", 18))))));
   }
   function stores() {
-    pane.append(el("p", {class: "sub"}, "Buy or borrow Persian books. Their apps work best; these open in Safari."),
-      el("div", {class: "group"}, STORES.map(([name, url, about], i) =>
-        el("a", {class: "row", href: url, target: "_blank", rel: "noopener"},
-          chip("📗", i < 4 ? "orange" : "green"), el("div", {class: "grow"}, name, el("small", {}, about)), el("span", {class: "sub"}, "›")))));
+    pane.append(el("div", {class: "group"}, STORES.map(([name, url, about], i) =>
+      el("a", {class: "row", href: url, target: "_blank", rel: "noopener"},
+        el("div", {class: "avatar", style: "border-radius:9px;background:" + AVATAR[(i + 2) % AVATAR.length] + ";font-family:ARVazir,system-ui"}, name[0]),
+        el("div", {class: "grow"}, name, el("small", {}, about)), chev()))),
+    el("div", {class: "foot-note"}, "Buy or borrow Persian books. Their own apps work best; these open in Safari."));
   }
   draw();
 };
+PAGES.get = () => PAGES.discover();
 
 // ---- Persian poetry from Ganjoor: a poet's books and poems, one poem, or Fal-e Hafez
 PAGES.poem = (arg = {}) => {
-  page(arg.faal ? "فال حافظ" : arg.title || "گنجور");
+  page(arg.faal ? "فال حافظ" : arg.title || "گنجور", "Discover");
   const box = el("div", {dir: "rtl"});
   app.append(box);
   if (arg.cat) {
@@ -1008,9 +1483,9 @@ PAGES.poem = (arg = {}) => {
     net(GANJOOR + "cat/" + arg.cat + "?poems=true").then(d => {
       box.innerHTML = "";
       const g = el("div", {class: "group"});
-      (d.cat.children || []).forEach(c => g.append(el("button", {class: "row", onclick: () => show("poem", true, {cat: c.id, title: c.title})},
-        chip("📚", "purple"), el("div", {class: "grow"}, c.title), el("span", {class: "sub"}, "‹"))));
-      (d.cat.poems || []).forEach(p => g.append(el("button", {class: "row", onclick: () => show("poem", true, {poem: p.id, title: p.title})},
+      (d.cat.children || []).forEach(c => g.append(el("button", {class: "row", style: "text-align:right", onclick: () => show("poem", true, {cat: c.id, title: c.title})},
+        chip("library", "purple"), el("div", {class: "grow"}, c.title), el("span", {class: "chev", style: "transform:scaleX(-1)"}, icon("chevron", 18)))));
+      (d.cat.poems || []).forEach(p => g.append(el("button", {class: "row", style: "text-align:right", onclick: () => show("poem", true, {poem: p.id, title: p.title})},
         el("div", {class: "grow"}, p.title, el("small", {}, p.excerpt || "")))));
       box.append(g.children.length ? g : el("p", {class: "sub"}, "خالی است · Nothing here"));
     }).catch(e => failed(box, e, "Ganjoor"));
@@ -1020,9 +1495,10 @@ PAGES.poem = (arg = {}) => {
   const url = id => GANJOOR + "poem/" + id + "?catInfo=false&catPoems=false&rhymes=false&recitations=false&images=false"
     + "&songs=false&comments=false&verseDetails=true&navigation=true";
   const load = u => { loading(box); net(u).then(p => { poem = p; draw(); window.scrollTo(0, 0); }).catch(e => failed(box, e, "Ganjoor")); };
+  const act = (ic, label, fn) => el("button", {onclick: fn}, el("span", {}, icon(ic, 24)), el("span", {}, label));
   const draw = () => {
     box.innerHTML = "";
-    const card = el("div", {class: "card poem", style: "padding:20px 18px"});
+    const card = el("div", {class: "card poem", style: "padding:22px 18px"});
     let couplet = null;
     (poem.verses || []).forEach(v => {
       if (v.versePosition === 0 || v.versePosition === 1) {
@@ -1032,17 +1508,17 @@ PAGES.poem = (arg = {}) => {
       if (meanings && v.coupletSummary) { card.append(el("div", {style: "font-size:14px;color:var(--accent);margin-top:4px;line-height:1.6"}, v.coupletSummary)); couplet = null; }
     });
     const text = (poem.plainText || "").trim() + "\n— " + poem.fullTitle;
-    box.append(...[arg.title === poem.title ? null : el("div", {class: "center", style: "font-size:21px;font-weight:700"}, poem.title)].filter(Boolean),
-      el("div", {class: "sub center", style: "margin:4px 0 12px"}, poem.fullTitle), card,
-      el("div", {class: "btns", dir: "ltr"},
-        el("button", {class: "btn2", onclick: () => { if (window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel(); else speak(poem.plainText || "", "fa-IR"); }}, "🔊 خواندن"),
-        el("button", {class: "btn2", onclick: () => { meanings = !meanings; draw(); }}, meanings ? "📝 بدون معنی" : "📝 معنی"),
-        el("button", {class: "btn2", onclick: () => addNote(text)}, "🗒 Notes"),
-        el("button", {class: "btn2", onclick: () => shareText(poem.title, text)}, "📤"),
-        el("button", {class: "btn2", onclick: () => askClaude((arg.faal ? "This is my Fal-e Hafez (فال حافظ). Interpret it for me in simple Persian and English:\n\n"
-          : "Explain this Persian poem line by line in simple Persian, then summarise it in English:\n\n") + text)}, "✨ Claude")),
+    box.append(arg.title === poem.title ? null : el("div", {class: "center", style: "font-size:21px;font-weight:700"}, poem.title),
+      el("div", {class: "sub center", style: "margin:4px 0 14px"}, poem.fullTitle), card,
+      el("div", {class: "acts", dir: "ltr"},
+        act("speaker", "خواندن", () => { if (window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel(); else speak(poem.plainText || "", "fa-IR"); }),
+        act("info", meanings ? "بدون معنی" : "معنی", () => { meanings = !meanings; draw(); }),
+        act("sparkles", "Claude", () => askClaude((arg.faal ? "This is my Fal-e Hafez (فال حافظ). Interpret it for me in simple Persian and English:\n\n"
+          : "Explain this Persian poem line by line in simple Persian, then summarise it in English:\n\n") + text)),
+        act("note", "Notes", () => addNote(text)),
+        act("share", "Share", () => shareText(poem.title, text))),
       el("div", {class: "btns"}, arg.faal
-        ? el("button", {class: "btn", onclick: () => load(GANJOOR + "hafez/faal")}, "🎲 فال دوباره")
+        ? el("button", {class: "btn", onclick: () => load(GANJOOR + "hafez/faal")}, icon("dice", 22), "فال دوباره")
         : [poem.previous ? el("button", {class: "btn2", onclick: () => load(url(poem.previous.id))}, "→ " + poem.previous.title) : null,
            poem.next ? el("button", {class: "btn2", onclick: () => load(url(poem.next.id))}, poem.next.title + " ←") : null]));
   };
@@ -1052,31 +1528,31 @@ PAGES.poem = (arg = {}) => {
 
 // ---------------------------------------------------------------- Settings
 PAGES.settings = () => {
-  page("Settings");
+  document.body.classList.add("grouped");
+  page("Settings", "Home");
   const re = () => { applyLook(); show("settings", false); };
-  app.append(el("div", {class: "h"}, "Text size"),
-    seg([["small", "Small"], ["medium", "Medium"], ["large", "Large"]], store.get("uisize", "medium"), v => { store.set("uisize", v); re(); }),
-    el("div", {class: "h"}, "Appearance"),
+  app.append(el("div", {class: "h"}, "Appearance"),
     seg([["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]], store.get("theme", "auto"), v => { store.set("theme", v); re(); }),
-    el("div", {class: "h"}, "Black & white screen"),
-    seg([["off", "Off"], ["on", "On"]], store.get("bw", "off"), v => { store.set("bw", v); re(); }),
-    el("p", {class: "sub", style: "margin:4px 6px"}, "For a phone or e-ink screen set to greyscale: outlines instead of colours."),
+    el("div", {class: "h"}, "Text size"),
+    seg([["small", "Small"], ["medium", "Medium"], ["large", "Large"]], store.get("uisize", "medium"), v => { store.set("uisize", v); re(); }),
+    el("div", {class: "group"},
+      row("page", "gray", "Black & white screen", "Outlines instead of colours, for greyscale or e-ink", toggle(store.get("bw", "off") === "on", v => { store.set("bw", v ? "on" : "off"); re(); }))),
     el("div", {class: "h"}, "Reading"),
     el("div", {class: "group"},
-      el("button", {class: "row", onclick: chooseGoal}, chip("🎯", "orange"), el("div", {class: "grow"}, "Daily goal", el("small", {}, goal() + " minutes a day")), el("span", {class: "sub"}, "›")),
-      el("button", {class: "row", onclick: () => menu("Read-aloud speed", RATES.map((r, i) => [r + "×", () => { store.set("tts_rate", i); re(); }]))},
-        chip("🔊", "blue"), el("div", {class: "grow"}, "Read-aloud speed", el("small", {}, RATES[store.get("tts_rate", 1)] + "×")), el("span", {class: "sub"}, "›"))),
-    el("div", {class: "h"}, "AI (Claude)"),
+      row("target", "orange", "Daily goal", null, el("span", {class: "val"}, goal() + " min"), chooseGoal),
+      row("speaker", "blue", "Read-aloud speed", null, el("span", {class: "val"}, RATES[store.get("tts_rate", 1)] + "×"),
+        () => menu("Read-aloud speed", RATES.map((r, i) => [r + "×", () => { store.set("tts_rate", i); re(); }, i === store.get("tts_rate", 1) ? "speaker" : null])))),
+    el("div", {class: "h"}, "AI · Claude"),
     el("div", {class: "group"},
-      el("div", {class: "row"}, chip("🇮🇷", "purple"), el("div", {class: "grow"}, "AI answers in Persian", el("small", {}, "The reading helper asks Claude to answer in فارسی")),
-        toggle(store.get("ai_fa", false), v => store.set("ai_fa", v)))),
-    el("p", {class: "sub", style: "margin:4px 6px"}, "✨ opens claude.ai (or the Claude app) with your question ready, and copies it too."),
+      row("globe", "purple", "Answers in Persian", "The reading helper asks Claude to answer in فارسی", toggle(store.get("ai_fa", false), v => store.set("ai_fa", v)))),
+    el("div", {class: "foot-note"}, "The reading helper opens claude.ai (or the Claude app) with your question ready, and copies it too."),
     el("div", {class: "h"}, "Your data"),
     el("div", {class: "group"},
-      el("button", {class: "row", onclick: backup}, chip("💾", "green"), el("div", {class: "grow"}, "Back up highlights, words, notes", el("small", {}, "A small file you can keep or move to another device")), el("span", {class: "sub"}, "›")),
-      el("button", {class: "row", onclick: restore}, chip("📥", "teal"), el("div", {class: "grow"}, "Restore from a backup"), el("span", {class: "sub"}, "›"))),
-    el("p", {class: "sub", style: "margin:4px 6px"}, "Books and progress stay in this browser. On iPhone: Share › Add to Home Screen to keep AI Reader like an app."),
-    el("p", {class: "sub center", style: "margin-top:24px"}, el("a", {href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"}, "AI Reader on GitHub")));
+      row("backup", "green", "Back up", "Highlights, words, notes and reading time", undefined, backup),
+      row("restore", "teal", "Restore from a backup", null, undefined, restore)),
+    el("div", {class: "foot-note"}, "Books and progress stay on this device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app."),
+    el("div", {class: "group"}, el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"},
+      chip("info", "indigo"), el("div", {class: "grow"}, "AI Reader on GitHub", el("small", {}, "Updates, help and the Android app")), chev())));
 };
 const BACKUP_KEYS = ["highlights", "words", "notes", "minutes", "goal"];
 function backup() {
@@ -1100,8 +1576,8 @@ function restore() {
 
 // ---------------------------------------------------------------- start
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-history.replaceState({p: null}, "");
-show("library", false);
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (!document.body.classList.contains("reading")) themeColor(); });
+show(TABS.some(t => t[0] === store.get("tab")) ? store.get("tab") : "home", false);
 </script>
 </body>
 </html>

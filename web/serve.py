@@ -111,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; "
-                         "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self'; "
+                         "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.gutenberg.org; font-src 'self' data:; worker-src 'self'; "
                          "connect-src 'self' https://api.ganjoor.net https://gutendex.com https://www.gutenberg.org; "
                          "frame-ancestors 'none'")
         self.end_headers()
