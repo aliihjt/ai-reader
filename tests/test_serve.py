@@ -59,6 +59,16 @@ class Server(unittest.TestCase):
         for path in ("/serve.py", "/../README.md", "/fonts/Vazirmatn-OFL.txt", "/fonts/", "/x"):
             self.assertEqual(self.get(path)[0], 404, path)
 
+    def test_pdf_viewer_files(self):
+        for path in ("/pdfjs/pdf.min.mjs", "/pdfjs/pdf.worker.min.mjs", "/pdfjs/standard_fonts/FoxitSerif.pfb",
+                     "/pdfjs/cmaps/78-H.bcmap"):
+            status, headers, _ = self.get(path)
+            self.assertEqual(status, 200, path)
+        self.assertIn("javascript", self.get("/pdfjs/pdf.min.mjs")[1]["Content-Type"])
+        for path in ("/pdfjs/LICENSE", "/pdfjs/../serve.py", "/pdfjs/%2e%2e/serve.py", "/pdfjs/cmaps/../../index.html",
+                     "/pdfjs/../../README.md", "/pdfjs/nothing.mjs"):
+            self.assertEqual(self.get(path)[0], 404, path)
+
     def test_net_refuses_other_sites(self):
         self.assertEqual(self.get("/net?u=https%3A%2F%2Fexample.com%2F")[0], 403)
         self.assertEqual(self.get("/net")[0], 403)

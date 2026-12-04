@@ -83,6 +83,7 @@ textarea{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--s
 /* the reader */
 body.reading{background:var(--paper)}
 body.reading #app{padding-bottom:calc(env(safe-area-inset-bottom) + 76px);max-width:none}
+body.reading .bar{position:sticky;top:0;z-index:9;background:var(--paper);margin:0 -16px 4px;padding:env(safe-area-inset-top) 16px 0;border-bottom:.5px solid var(--sep)}
 .book{max-width:720px;margin:0 auto;color:var(--ink);font-size:calc(19px * var(--fs,1));line-height:1.65;
  font-family:Georgia,"Iowan Old Style","Times New Roman",ARVazir,serif;-webkit-user-select:text;user-select:text;word-wrap:break-word}
 .book.vazir{font-family:Georgia,"Iowan Old Style","Times New Roman",ARVazir,serif}
@@ -95,6 +96,13 @@ body.reading #app{padding-bottom:calc(env(safe-area-inset-bottom) + 76px);max-wi
 .book mark{color:inherit;border-radius:3px;padding:0 1px}
 .book .speaking{background:color-mix(in srgb,var(--accent) 18%,transparent);border-radius:4px}
 .night{--paper:#000;--ink:#e8e8ea}
+.pdfwrap{overflow-x:auto;margin:0 -16px;-webkit-overflow-scrolling:touch}
+.pdfpages{margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:0 8px}
+.pdfpage{background:#fff;box-shadow:0 1px 6px #0003;position:relative;width:100%}
+.pdfpage canvas{display:block;width:100%;height:100%}
+.pdfpage i{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-style:normal;font-size:14px}
+.night .pdfpage canvas{filter:invert(1) hue-rotate(180deg)}
+:root.bw .pdfpage{box-shadow:none;border:1px solid var(--text)}
 .foot{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px calc(env(safe-area-inset-right) + 12px)
  calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px);background:var(--card);border-top:.5px solid var(--sep);z-index:10}
 .foot .mid{flex:1;text-align:center;font-size:13px;color:var(--sub)}
@@ -437,7 +445,7 @@ PAGES.library = () => {
     const b = books[0], pct = b.total ? Math.round((b.pos + 1) * 100 / b.total) : 0;
     app.append(el("div", {class: "card"}, el("div", {class: "sub"}, "CONTINUE READING"),
       el("div", {style: "font-size:20px;font-weight:700;margin-top:4px", dir: "auto"}, b.title),
-      el("div", {class: "sub"}, b.total ? "Part " + (b.pos + 1) + " of " + b.total : b.type === "pdf" ? "PDF" : "Not started"),
+      el("div", {class: "sub"}, b.total ? (b.type === "pdf" ? "Page " : "Part ") + (b.pos + 1) + " of " + b.total : "Not started"),
       el("div", {class: "meter"}, el("i", {style: "width:" + pct + "%"})),
       el("button", {class: "btn", style: "width:100%", onclick: () => openBook(b)}, "📖  Continue")));
   }
@@ -469,7 +477,7 @@ PAGES.library = () => {
     const cell = el("div", {}, el("button", {class: "cover", style: "background:" + color, dir: "auto", onclick: () => openBook(b),
       oncontextmenu: e => { e.preventDefault(); bookMenu(b); }}, el("span", {}, b.title), el("i", {}, b.type.toUpperCase())),
       el("div", {class: "sub", style: "margin-top:6px;display:flex;justify-content:space-between"},
-        el("span", {}, b.total ? Math.round((b.pos + 1) * 100 / b.total) + " %" : b.type === "pdf" ? "" : "New"),
+        el("span", {}, b.total ? Math.round((b.pos + 1) * 100 / b.total) + " %" : "New"),
         el("button", {style: "color:var(--accent);padding:0 4px", "aria-label": "More", onclick: () => bookMenu(b)}, "•••")));
     shelf.append(cell);
   });
@@ -490,17 +498,19 @@ function bookMenu(b) {
       store.set("library", library().filter(x => x.id !== b.id)); delFile(b.id); show("library", false); }],
   ]);
 }
-async function openBook(b) {
-  if (b.type === "pdf") {  // Safari's own PDF viewer
-    const f = await getFile(b.id); if (!f) return toast("File missing: add it again");
-    saveBook({...b, opened: Date.now()});
-    window.open(URL.createObjectURL(new Blob([f], {type: "application/pdf"})), "_blank");
-    return;
-  }
-  show("read", true, {id: b.id});
+function openBook(b) {
+  show(b.type === "pdf" ? "pdf" : "read", true, {id: b.id});
 }
 
 // ---------------------------------------------------------------- the reader
+// reading time: counts while a book is open and you touched it in the last 3 minutes
+function countReadingTime() {
+  let touched = Date.now();
+  const poke = () => touched = Date.now(), evs = ["scroll", "touchstart", "keydown", "click"];
+  for (const ev of evs) window.addEventListener(ev, poke, {passive: true});
+  const timer = setInterval(() => { if (document.visibilityState === "visible" && Date.now() - touched < 180000) addSeconds(15); }, 15000);
+  cleanup.push(() => { clearInterval(timer); for (const ev of evs) window.removeEventListener(ev, poke); });
+}
 const HELP = [
   ["📝  Summarise this part", "Summarise this part of “%s” in a few short lines."],
   ["❓  Quiz me on this part", "Ask me 5 questions about this part of “%s”, one at a time. Wait for my answer each time, tell me if I was right, then ask the next."],
@@ -540,12 +550,7 @@ PAGES.read = async ({id}) => {
   } catch (e) { bookEl.innerHTML = ""; bookEl.append(el("p", {}, "⚠️ Couldn't open this book: " + e.message)); return; }
   if (!bookEl.isConnected) return;  // left the page while the book was opening
 
-  // reading time: counts while the page is open and you touched it in the last 3 minutes
-  let touched = Date.now();
-  const poke = () => touched = Date.now();
-  for (const ev of ["scroll", "touchstart", "keydown", "click"]) window.addEventListener(ev, poke, {passive: true});
-  const timer = setInterval(() => { if (document.visibilityState === "visible" && Date.now() - touched < 180000) addSeconds(15); }, 15000);
-  cleanup.push(() => { clearInterval(timer); for (const ev of ["scroll", "touchstart", "keydown", "click"]) window.removeEventListener(ev, poke); });
+  countReadingTime();
 
   const where = () => Math.round(1000 * scrollY / Math.max(1, document.documentElement.scrollHeight));
   const save = () => { const cur = library().find(x => x.id === id); if (cur) saveBook({...cur, pos: part, total, scroll: where(), opened: Date.now()}); };
@@ -674,6 +679,167 @@ PAGES.read = async ({id}) => {
   cleanup.push(stopListening);
 
   await render(b.pos === part ? b.scroll : 0);
+};
+
+// ---------------------------------------------------------------- PDF: pdf.js (in web/pdfjs, no download from other sites)
+let pdfLib = null;
+async function loadPdfjs() {
+  if (!pdfLib) {
+    pdfLib = await import("./pdfjs/pdf.min.mjs");
+    pdfLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs/pdf.worker.min.mjs", location.href).href;
+  }
+  return pdfLib;
+}
+PAGES.pdf = async ({id}) => {
+  const b = library().find(x => x.id === id);
+  if (!b) return show("library", false);
+  document.body.classList.add("reading");
+  document.body.classList.toggle("night", store.get("night", false));
+  cleanup.push(() => document.body.classList.remove("night"));
+  const pagesEl = el("div", {class: "pdfpages"}), wrap = el("div", {class: "pdfwrap"}, pagesEl), mid = el("button", {class: "mid"}, "");
+  const status = el("p", {class: "sub center"}, "Opening…");
+  app.append(el("div", {class: "bar"},
+    el("button", {class: "back", onclick: () => history.state && history.state.p ? history.back() : show("library", false)}, "‹ Library"),
+    el("h1", {dir: "auto"}, b.title),
+    el("div", {class: "right"},
+      el("button", {class: "nb", title: "Smaller", onclick: () => zoomBy(-0.25)}, "−"),
+      el("button", {class: "nb", title: "Bigger", onclick: () => zoomBy(0.25)}, "＋"),
+      el("button", {class: "nb", title: "Night", onclick: () => { const n = !store.get("night", false); store.set("night", n);
+        document.body.classList.toggle("night", n); }}, "🌙"),
+      el("button", {class: "nb", title: "Read aloud", onclick: () => listen()}, "🔊"),
+      el("button", {class: "nb", title: "AI helper", onclick: () => helper()}, "✨"))), status, wrap);
+  const foot = el("div", {class: "foot"}, el("button", {onclick: () => goTo(current - 1), "aria-label": "Previous page"}, "‹"), mid,
+    el("button", {onclick: () => goTo(current + 1), "aria-label": "Next page"}, "›"));
+  document.body.append(foot); cleanup.push(() => foot.remove());
+
+  let doc = null;
+  try {
+    const file = await getFile(b.id);
+    if (!file) throw new Error("the file is missing: add it again");
+    const lib = await loadPdfjs();
+    doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), cMapUrl: "pdfjs/cmaps/", cMapPacked: true,
+      standardFontDataUrl: "pdfjs/standard_fonts/", isEvalSupported: false}).promise;
+  } catch (e) {
+    status.textContent = "⚠️ Couldn't open this PDF: " + (e.name === "PasswordException" ? "it has a password" : e.message);
+    return;
+  }
+  if (!pagesEl.isConnected) { doc.destroy(); return; }
+  cleanup.push(() => doc.destroy());
+  status.remove();
+  countReadingTime();
+  const total = doc.numPages;
+  let current = Math.min(b.pos || 0, total - 1), zoom = store.get("pdfzoom", 1);
+
+  // one box per page, sized like the first page until that page is drawn
+  const first = (await doc.getPage(1)).getViewport({scale: 1});
+  const boxes = [], drawn = new Map();
+  for (let i = 0; i < total; i++) {
+    const box = el("div", {class: "pdfpage", style: "aspect-ratio:" + first.width + "/" + first.height}, el("i", {}, String(i + 1)));
+    box.dataset.n = i; boxes.push(box); pagesEl.append(box);
+  }
+  const layout = () => { pagesEl.style.width = Math.round(zoom * 100) + "%"; };
+  layout();
+
+  // draw pages near the screen, forget far ones (an iPhone has little memory for pictures)
+  async function draw(i) {
+    if (drawn.has(i) || i < 0 || i >= total) return;
+    drawn.set(i, null);
+    try {
+      const pg = await doc.getPage(i + 1), vp1 = pg.getViewport({scale: 1}), box = boxes[i];
+      box.style.aspectRatio = vp1.width + "/" + vp1.height;
+      const css = box.clientWidth || pagesEl.clientWidth;
+      let scale = css / vp1.width * Math.min(window.devicePixelRatio || 1, 3);
+      const maxPx = 16e6 / 4;  // stay well under Safari's canvas limit
+      if (vp1.width * vp1.height * scale * scale > maxPx) scale = Math.sqrt(maxPx / (vp1.width * vp1.height));
+      const vp = pg.getViewport({scale}), canvas = document.createElement("canvas");
+      canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+      const task = pg.render({canvasContext: canvas.getContext("2d"), viewport: vp});
+      drawn.set(i, {canvas, task});
+      await task.promise;
+      if (!drawn.has(i)) return;
+      box.querySelector("i") && box.querySelector("i").remove();
+      box.querySelectorAll("canvas").forEach(c => c.remove());
+      box.append(canvas);
+    } catch (e) {
+      if (e && e.name !== "RenderingCancelledException") drawn.delete(i);
+    }
+  }
+  function forget(i) {
+    const d = drawn.get(i); drawn.delete(i);
+    if (d && d.task) d.task.cancel();
+    const c = boxes[i].querySelector("canvas");
+    if (c) { c.width = c.height = 0; c.remove(); boxes[i].append(el("i", {}, String(i + 1))); }
+  }
+  function refresh() {
+    for (const i of [...drawn.keys()]) if (Math.abs(i - current) > 3) forget(i);
+    for (let i = current - 1; i <= current + 2; i++) draw(i);
+    mid.textContent = "Page " + (current + 1) + " of " + total + " · " + Math.round((current + 1) * 100 / total) + " %";
+  }
+  function whichPage() {
+    const line = window.innerHeight * 0.4;
+    for (let i = 0; i < total; i++) { const r = boxes[i].getBoundingClientRect(); if (r.bottom > line) return i; }
+    return total - 1;
+  }
+  const save = () => { const cur = library().find(x => x.id === id); if (cur) saveBook({...cur, pos: current, total, scroll: 0, opened: Date.now()}); };
+  let saveT = 0, ticking = false;
+  const onScroll = () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { ticking = false; const p = whichPage(); if (p !== current) { current = p; refresh(); }
+      clearTimeout(saveT); saveT = setTimeout(save, 600); });
+  };
+  window.addEventListener("scroll", onScroll, {passive: true});
+  document.addEventListener("visibilitychange", save);
+  cleanup.push(() => { save(); window.removeEventListener("scroll", onScroll); document.removeEventListener("visibilitychange", save); });
+  function goTo(p) {
+    if (p < 0 || p >= total) return toast(p < 0 ? "This is the first page" : "The last page 🎉");
+    current = p; refresh();
+    window.scrollTo(0, boxes[p].getBoundingClientRect().top + scrollY - 60);
+  }
+  mid.addEventListener("click", () => { const n = parseInt(prompt("Go to page (1–" + total + ")", current + 1), 10);
+    if (n >= 1 && n <= total) goTo(n - 1); });
+  function zoomBy(d) {
+    zoom = Math.max(1, Math.min(3, zoom + d)); store.set("pdfzoom", zoom);
+    for (const i of [...drawn.keys()]) forget(i);
+    layout(); goTo(current); toast(Math.round(zoom * 100) + " %");
+  }
+
+  // AI and read aloud use the page's text (a scanned page has none)
+  async function pageText(i) {
+    const t = await (await doc.getPage(i + 1)).getTextContent();
+    return t.items.map(x => x.str + (x.hasEOL ? "\n" : "")).join(" ").replace(/[ \t]+/g, " ").trim();
+  }
+  async function helper() {
+    const text = await pageText(current).catch(() => "");
+    const place = "(This is page " + (current + 1) + " of “" + b.title + "”.)";
+    const items = [];
+    if (!text) items.push(["📷  This page is a picture: how to ask about it", () => toast("Take a screenshot, then share it to the Claude app with your question.")]);
+    else {
+      items.push(["💬  Explain this page", () => askClaude("Explain this page simply. " + place + aiLang() + "\n\n---\n" + text)]);
+      HELP.forEach(([label, prompt]) => items.push([label, () => askClaude(prompt.replace("%s", b.title) + " " + place + aiLang() + "\n\n---\n" + text)]));
+    }
+    items.push(["🗒  Note about this page", () => { const n = prompt("Your note about page " + (current + 1)); if (n && n.trim()) addNote(n.trim() + "\n— " + b.title + ", page " + (current + 1)); }]);
+    items.push([store.get("ai_fa", false) ? "🌐  Answers in Persian: on (tap to turn off)" : "🌐  Answers in Persian: off (tap to turn on)",
+      () => { store.set("ai_fa", !store.get("ai_fa", false)); helper(); }]);
+    menu("✨ Reading helper", items);
+  }
+  let listening = false;
+  function stopListening() { listening = false; if (window.speechSynthesis) speechSynthesis.cancel(); }
+  async function sayPage() {
+    if (!listening) return;
+    const text = await pageText(current).catch(() => "");
+    if (!listening) return;
+    const next = () => { if (current + 1 < total) { goTo(current + 1); sayPage(); } else stopListening(); };
+    if (!text) return next();
+    speak(text, persian(text) ? "fa-IR" : "en-US", () => { if (listening) next(); });
+  }
+  function listen() {
+    if (listening) { stopListening(); toast("Stopped"); return; }
+    listening = true; sayPage(); toast("🔊 Reading this page aloud. Tap 🔊 again to stop.");
+  }
+  cleanup.push(stopListening);
+
+  refresh();
+  if (current > 0) requestAnimationFrame(() => goTo(current));
 };
 
 // ---------------------------------------------------------------- Highlights, Words, Notes

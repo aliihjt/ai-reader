@@ -7,7 +7,7 @@ which keeps its own copy of the reader. Two versions with the same features wher
   Library (the first screen), reader (PDF / EPUB / text), Get Books (Gutenberg, Ganjoor poetry, Iranian stores),
   Highlights, Words, Notes, Fal-e Hafez, audiobook (read aloud in the background), Settings.
   AI = the official Claude app (`ClaudeApp.java`): questions and page pictures go to it through the share sheet.
-- **Web app for iPhone** (`web/index.html`, one file, no libraries, no CDNs) — the same library, reader,
+- **Web app for iPhone** (`web/index.html`, one file, no CDNs; PDFs use pdf.js kept in `web/pdfjs/`) — the same library, reader,
   highlights, words, notes, Get Books and Fal-e Hafez in Safari. Books live in the browser (IndexedDB).
   `web/serve.py` serves it from the laptop and fetches Gutenberg / Ganjoor for the phone (`/net`, allow-listed).
   On GitHub Pages it runs without the laptop when the repo is public.

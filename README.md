@@ -7,7 +7,7 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 |---|---|---|
 | Library with progress, “Continue reading” | ✅ | ✅ |
 | EPUB and text books | ✅ | ✅ |
-| PDF | ✅ in the app (zoom, night mode) | opens in Safari's viewer |
+| PDF | ✅ in the app (zoom, night mode) | ✅ in the app (zoom, night mode, AI on the page's text) |
 | ✨ AI reading helper (summary, quiz, explain, key words, Persian summary) | ✅ Claude app | ✅ claude.ai / Claude app |
 | Select text → Ask Claude, Highlight, Save word, Note | ✅ | ✅ |
 | Highlights (colours, notes, export to Markdown) | ✅ | ✅ |
@@ -75,7 +75,8 @@ android/            the Android app: plain Java, no libraries (package io.github
   ReaderActivity    PDF / EPUB / text reader, AI helper, highlights, read aloud
   GetBooksActivity  Gutenberg, Ganjoor poetry, Iranian stores;  PoemActivity = one poem / Fal-e Hafez
   HighlightsActivity, VocabActivity (Words), NotesActivity, SettingsActivity, AudiobookService
-web/index.html      the iPhone web app, one file, no libraries (its own small EPUB/ZIP reader)
+web/index.html      the iPhone web app, one file (its own small EPUB/ZIP reader)
+web/pdfjs/          Mozilla pdf.js 4.10.38 legacy build (Apache-2.0), kept here so PDFs need no other site
 web/serve.py        serves the web app from the laptop and fetches Gutenberg / Ganjoor for it
 tests/              python3 -m unittest discover -s tests
 ```

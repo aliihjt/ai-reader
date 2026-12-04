@@ -25,7 +25,11 @@ from urllib.parse import parse_qs, urlsplit
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 PORT = 8790
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-         ".webmanifest": "application/manifest+json", ".png": "image/png", ".ttf": "font/ttf"}
+         ".mjs": "text/javascript; charset=utf-8", ".webmanifest": "application/manifest+json", ".png": "image/png",
+         ".ttf": "font/ttf", ".pfb": "application/octet-stream", ".bcmap": "application/octet-stream"}
+# the PDF viewer (pdf.js) and its font data: any file of these types inside web/pdfjs/
+PDFJS_DIR = os.path.join(WEB_DIR, "pdfjs")
+PDFJS_TYPES = {".mjs", ".pfb", ".ttf", ".bcmap"}
 # the only files the app is made of; nothing else in the folder is served
 FILES = {"/": "index.html", "/index.html": "index.html", "/sw.js": "sw.js",
          "/manifest.webmanifest": "manifest.webmanifest", "/icon.png": "icon.png", "/icon-512.png": "icon-512.png",
@@ -42,6 +46,16 @@ def allowed(url):
     except ValueError:
         return False
     return u.scheme == "https" and u.hostname in NET_HOSTS
+
+
+def pdfjs_file(path):
+    """web/pdfjs/… for a /pdfjs/… address, or None (no way out of that folder, only its file types)."""
+    if not path.startswith("/pdfjs/") or os.path.splitext(path)[1] not in PDFJS_TYPES:
+        return None
+    full = os.path.realpath(os.path.join(WEB_DIR, path.lstrip("/")))
+    if not full.startswith(PDFJS_DIR + os.sep) or not os.path.isfile(full):
+        return None
+    return os.path.relpath(full, WEB_DIR)
 
 
 class _Stay(urllib.request.HTTPRedirectHandler):
@@ -79,7 +93,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/net":
             status, ctype, data = fetch((parse_qs(url.query).get("u") or [""])[0])
             return self.reply(status, ctype, data, "no-store")
-        name = FILES.get(url.path)
+        name = FILES.get(url.path) or pdfjs_file(url.path)
         if not name:
             return self.reply(404, "text/plain", b"not found")
         try:
@@ -97,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; "
-                         "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
+                         "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self'; "
                          "connect-src 'self' https://api.ganjoor.net https://gutendex.com https://www.gutenberg.org; "
                          "frame-ancestors 'none'")
         self.end_headers()
