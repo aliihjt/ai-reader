@@ -50,6 +50,13 @@ android {
         }
     }
 
+    // the Persian word list is shared with the web app: ../../i18n/fa.json
+    sourceSets {
+        main {
+            assets.srcDirs += ['../../i18n']
+        }
+    }
+
     lint {
         checkReleaseBuilds false
     }

@@ -15,6 +15,10 @@ which keeps its own copy of the reader. Two versions with the same features wher
 ## Rules
 - Keep the **Apple (iPadOS / Apple Books) look**, and the same design on both versions.
 - Persian is a first-class language: RTL text, the bundled Vazirmatn font, Persian AI answers.
+- Interface text is English in the code; `i18n/fa.json` gives the Persian for both apps (Android: `L.tr` / `L.t`,
+  web: `tr` / `t`, plus automatic translation in `Theme.text` and `el()`). Text with numbers or names is a template:
+  `L.t("{0} minutes a day", n)`. After editing fa.json run `python3 tools/i18n.py`; a test lists text without Persian.
+  Layout must work right-to-left: margins and paddings use start/end, not left/right. AI prompts stay in English.
 - Must work where **Google servers are blocked** (no Google fonts/CDNs; Persian features never depend on Google).
   GitHub must be enough for downloads and updates.
 - Book HTML is untrusted: the web reader keeps only plain reading tags (`cleanChapter`); Android books may not load

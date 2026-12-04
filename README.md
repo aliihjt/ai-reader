@@ -21,6 +21,7 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | Persian poetry from Ganjoor, 🎲 Fal-e Hafez | ✅ | ✅ |
 | Iranian book stores (Taaghche, Fidibo, Ketabrah…) | ✅ | ✅ |
 | Persian: RTL text, Vazirmatn font (built in), Persian AI answers | ✅ | ✅ |
+| 🇮🇷 Persian interface (فارسی): right-to-left, Persian digits, Iranian calendar (Settings › Language) | ✅ | ✅ |
 | Black & white screen mode | ✅ | ✅ |
 | Notes | ✅ | ✅ |
 | Back up / restore highlights, words, notes (one file for both) | ✅ | ✅ |
@@ -86,6 +87,8 @@ android/            the Android app: plain Java, no libraries (package io.github
 web/index.html      the iPhone web app, one file (its own small EPUB/ZIP reader)
 web/pdfjs/          Mozilla pdf.js 4.10.38 legacy build (Apache-2.0), kept here so PDFs need no other site
 web/serve.py        serves the web app from the laptop and fetches Gutenberg / Ganjoor for it
+i18n/fa.json        the Persian interface for both apps (English text → Persian); after editing it,
+                    run python3 tools/i18n.py to copy it into web/index.html
 tests/              python3 -m unittest discover -s tests
 ```
 

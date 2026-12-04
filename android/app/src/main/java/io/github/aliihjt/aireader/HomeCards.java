@@ -44,23 +44,23 @@ final class HomeCards {
         LinearLayout num = new LinearLayout(a);
         num.setOrientation(LinearLayout.VERTICAL);
         num.setGravity(Gravity.CENTER);
-        TextView n = th.text(String.valueOf(today), 22, th.text, false);
-        n.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        TextView n = th.text(L.num(today), 22, th.text, false);
+        n.setTypeface(L.font(true, "sans-serif"));
         num.addView(n);
-        num.addView(th.text("of " + goal + " min", 10.5f, th.secondary, false));
+        num.addView(th.text(L.t("of {0} min", goal), 10.5f, th.secondary, false));
         ringBox.addView(num, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         row.addView(ringBox, new LinearLayout.LayoutParams(th.dp(88), th.dp(88)));
 
         LinearLayout texts = new LinearLayout(a);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(th.dp(18), 0, 0, 0);
+        texts.setPaddingRelative(th.dp(18), 0, 0, 0);
         TextView head = th.text("Today’s Reading", 20, th.text, false);
-        head.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        head.setTypeface(L.font(true, "sans-serif"));
         texts.addView(head);
-        TextView sub = th.text(today >= goal ? "Goal reached. Well done!" : (goal - today) + " minutes to reach your goal",
+        TextView sub = th.text(today >= goal ? "Goal reached. Well done!" : L.t("{0} minutes to reach your goal", goal - today),
                 15, th.secondary, false);
         texts.addView(sub, th.fullWidth(4));
-        texts.addView(th.text(streak > 0 ? "🔥 " + streak + (streak == 1 ? " day" : " days") + " in a row" : "Read today to start a streak",
+        texts.addView(th.text(streak > 0 ? L.t(streak == 1 ? "🔥 {0} day in a row" : "🔥 {0} days in a row", streak) : "Read today to start a streak",
                 15, streak > 0 ? (th.mono ? th.text : Theme.ORANGE) : th.secondary, streak > 0), th.fullWidth(8));
         row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(row);
@@ -103,7 +103,7 @@ final class HomeCards {
         int now = ReadingData.goal(a);
         List<Sheet.Item> items = new ArrayList<>();
         for (int m : options) {
-            items.add(new Sheet.Item(m + " minutes a day", m == now ? "target" : null, () -> {
+            items.add(new Sheet.Item(L.t("{0} minutes a day", m), m == now ? "target" : null, () -> {
                 ReadingData.setGoal(a, m);
                 redraw.run();
             }));
@@ -121,9 +121,9 @@ final class HomeCards {
                 () -> a.startActivity(new Intent(a, PoemActivity.class).putExtra("mode", "faal"))), th.weighted(0));
         r1.addView(tile("globe", "Free Classics", "75,000 books from Gutenberg", 0xFF3D7BF0, 0xFF5A4FD6,
                 () -> Page.openTab(a, "discover")), th.weighted(12));
-        r2.addView(tile("highlighter", "Highlights", ReadingData.highlights(a, null).size() + " saved", 0xFFFF9F0A, 0xFFFF5E3A,
+        r2.addView(tile("highlighter", "Highlights", L.t("{0} saved", ReadingData.highlights(a, null).size()), 0xFFFF9F0A, 0xFFFF5E3A,
                 () -> saved("highlights")), th.weighted(0));
-        r2.addView(tile("star", "Words", ReadingData.words(a).size() + " to learn", 0xFF30B0C7, 0xFF2E7DD6,
+        r2.addView(tile("star", "Words", L.t("{0} to learn", ReadingData.words(a).size()), 0xFF30B0C7, 0xFF2E7DD6,
                 () -> saved("words")), th.weighted(12));
         grid.addView(r1);
         grid.addView(r2, th.fullWidth(12));
@@ -151,7 +151,7 @@ final class HomeCards {
         t.addView(th.icon(icon, fg, 30));
         t.addView(new View(a), new LinearLayout.LayoutParams(1, 0, 1f));
         TextView name = th.text(title, 18, fg, false);
-        name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        name.setTypeface(L.font(true, "sans-serif"));
         t.addView(name, th.fullWidth(14));
         TextView s = th.text(sub, 13, th.mono ? th.secondary : 0xD9FFFFFF, false);
         s.setSingleLine(true);

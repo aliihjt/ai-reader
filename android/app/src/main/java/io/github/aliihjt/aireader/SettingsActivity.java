@@ -25,6 +25,18 @@ public class SettingsActivity extends Page {
     protected void build() {
         prefs = getSharedPreferences(Prefs.NAME, MODE_PRIVATE);
 
+        section("Language");
+        add(th.segmented(new String[][]{{"auto", "Automatic"}, {"en", "English"}, {"fa", "فارسی"}},
+                L.choice(this), v -> {
+                    prefs.edit().putString(L.PREF, v).apply();
+                    // every open screen is rebuilt in the new language (and direction)
+                    android.app.TaskStackBuilder.create(this)
+                            .addNextIntent(new android.content.Intent(this, BooksActivity.class))
+                            .addNextIntent(new android.content.Intent(this, SettingsActivity.class))
+                            .startActivities();
+                    finish();
+                }));
+
         section("Text size");
         add(th.segmented(new String[][]{{"100", "Small"}, {"115", "Medium"}, {"135", "Large"}},
                 String.valueOf(prefs.getInt("uiscale", 115)), v -> {
@@ -45,15 +57,18 @@ public class SettingsActivity extends Page {
                     prefs.edit().putString(Theme.BW, v).apply();
                     recreate();
                 }));
-        add(th.caption("For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, "
-                + "so nothing depends on colour. Automatic follows Android's greyscale setting"
-                + (Theme.systemGrayscale(this) ? " (on now)." : "; if it doesn't switch by itself, choose On.")), 6);
+        add(th.caption(Theme.systemGrayscale(this)
+                ? "For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, "
+                + "so nothing depends on colour. Automatic follows Android's greyscale setting (on now)."
+                : "For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, "
+                + "so nothing depends on colour. Automatic follows Android's greyscale setting; "
+                + "if it doesn't switch by itself, choose On."), 6);
 
         section("Reading");
         String[] speeds = {"0.8×", "1×", "1.25×", "1.5×", "2×"};
         int rate = Math.max(0, Math.min(speeds.length - 1, prefs.getInt("tts_rate", 1)));
         add(th.group(
-                link(th.row("target", Theme.ORANGE, "Daily goal", ReadingData.goal(this) + " minutes a day", th.chevron()),
+                link(th.row("target", Theme.ORANGE, "Daily goal", L.t("{0} minutes a day", ReadingData.goal(this)), th.chevron()),
                         this::chooseGoal),
                 link(th.row("speaker", Theme.BLUE, "Read-aloud speed", speeds[rate], th.chevron()), () ->
                         {
@@ -76,13 +91,13 @@ public class SettingsActivity extends Page {
         boolean app = AiApp.installed(this, ai);
         add(th.group(
                 link(th.row("sparkles", AiApp.color(ai), "Main AI", AiApp.name(ai), th.chevron()), this::chooseAi),
-                link(th.row("download", Theme.TEAL, app ? AiApp.name(ai) + " app: installed" : "Get the " + AiApp.name(ai) + " app (free)",
+                link(th.row("download", Theme.TEAL, L.t(app ? "{0} app: installed" : "Get the {0} app (free)", AiApp.name(ai)),
                         app ? "Questions and PDF pages go to it" : "Until then, questions open its website",
                         th.chevron()), () -> AiApp.open(this, ai)),
                 pref("globe", Theme.PURPLE, "AI answers in Persian", "The reading helper asks the AI to answer in فارسی",
                         "ai_persian", false)));
-        add(footnote("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini."
-                + ("gemini".equals(ai) ? " Gemini is a Google service: it needs a VPN where Google is blocked." : "")), 6);
+        add(footnote(L.tr("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini.")
+                + ("gemini".equals(ai) ? L.tr(" Gemini is a Google service: it needs a VPN where Google is blocked.") : "")), 6);
 
         section("Your data");
         add(th.group(
@@ -97,8 +112,8 @@ public class SettingsActivity extends Page {
         TextView status = th.text("", 13, th.secondary, false);
         status.setPadding(th.dp(16), 0, th.dp(16), 0);
         add(th.group(
-                link(th.row("download", Theme.BLUE, "Check for updates", "Version " + version(), th.chevron()),
-                        () -> Update.run(this, (pct, text) -> status.setText(text))),
+                link(th.row("download", Theme.BLUE, "Check for updates", L.t("Version {0}", version()), th.chevron()),
+                        () -> Update.run(this, (pct, text) -> status.setText(L.tr(text)))),
                 pref("restore", Theme.GRAY, "Check automatically", "Once a day; shows a note on Home", "update_check", true)));
         add(status, 6);
 
@@ -130,7 +145,7 @@ public class SettingsActivity extends Page {
         java.util.List<Sheet.Item> items = new java.util.ArrayList<>();
         String main = AiApp.main(this);
         for (String[] ai : AiApp.AIS) {
-            items.add(new Sheet.Item(ai[1] + (AiApp.installed(this, ai[0]) ? "" : " · website"),
+            items.add(new Sheet.Item(ai[1] + (AiApp.installed(this, ai[0]) ? "" : L.tr(" · website")),
                     ai[0].equals(main) ? "sparkles" : null, () -> {
                 AiApp.setMain(this, ai[0]);
                 recreate();
@@ -143,7 +158,7 @@ public class SettingsActivity extends Page {
         int[] options = {10, 15, 20, 30, 45, 60, 90};
         java.util.List<Sheet.Item> items = new java.util.ArrayList<>();
         for (int m : options) {
-            items.add(new Sheet.Item(m + " minutes a day", m == ReadingData.goal(this) ? "target" : null, () -> {
+            items.add(new Sheet.Item(L.t("{0} minutes a day", m), m == ReadingData.goal(this) ? "target" : null, () -> {
                 ReadingData.setGoal(this, m);
                 recreate();
             }));
@@ -153,7 +168,7 @@ public class SettingsActivity extends Page {
 
     private String version() {
         try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName + " (build " + Update.installed(this) + ")";
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName + L.t(" (build {0})", Update.installed(this));
         } catch (Exception e) {
             return "?";
         }

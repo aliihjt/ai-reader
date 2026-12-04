@@ -61,6 +61,11 @@ abstract class Page extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(L.wrap(base));  // Persian: right-to-left everywhere, dialogs too
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         Ui.loadScale(this);
@@ -159,9 +164,9 @@ abstract class Page extends Activity {
             back.setGravity(Gravity.CENTER_VERTICAL);
             back.addView(th.icon("back", th.accent, 26));
             back.addView(th.text(backLabel(), 17, th.accent, false));
-            back.setPadding(th.dp(8), 0, th.dp(14), 0);
+            back.setPaddingRelative(th.dp(8), 0, th.dp(14), 0);
             th.click(back, v -> finish());
-            back.setContentDescription("Back");
+            back.setContentDescription(L.tr("Back"));
             bar.addView(back, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                     th.dp(50), Gravity.START | Gravity.CENTER_VERTICAL));
         }
@@ -174,7 +179,7 @@ abstract class Page extends Activity {
                 FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         View right = navButtons();
         if (right != null) {
-            right.setPadding(0, 0, th.dp(8), 0);
+            right.setPaddingRelative(0, 0, th.dp(8), 0);
             bar.addView(right, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.CENTER_VERTICAL));
         }
@@ -226,7 +231,7 @@ abstract class Page extends Activity {
             TextView label = th.text(t[1], 10.5f, color, true);
             label.setPadding(0, th.dp(2), 0, 0);
             b.addView(label);
-            b.setContentDescription(t[1]);
+            b.setContentDescription(L.tr(t[1]));
             th.click(b, v -> {
                 if (!on) openTab(this, t[0]);
             });
@@ -295,7 +300,7 @@ abstract class Page extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         TextView t = th.text(title, 22, th.text, false);
-        t.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        t.setTypeface(L.font(true, "sans-serif"));
         row.addView(t);
         if (more != null) {
             row.addView(th.icon("chevron", th.secondary, 20));

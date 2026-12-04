@@ -165,19 +165,19 @@ final class Update {
                         int pct = size > 0 ? (int) (got * 100 / size) : 0;
                         if (pct != shown) {
                             shown = pct;
-                            String mb = String.format(Locale.US, "%.1f / %.1f MB", got / 1e6, size / 1e6);
-                            ui.post(() -> p.on(pct, "Downloading " + r.name + "…  " + pct + " %  (" + mb + ")"));
+                            String mb = String.format(L.locale(), "%.1f / %.1f MB", got / 1e6, size / 1e6);
+                            ui.post(() -> p.on(pct, L.t("Downloading {0}…  {1}%  ({2})", r.name, pct, mb)));
                         }
                     }
                 } finally {
                     conn.disconnect();
                 }
                 install(c, apk);
-                ui.post(() -> p.on(-1, "Installing " + r.name + ": confirm on the screen."));
+                ui.post(() -> p.on(-1, L.t("Installing {0}: confirm on the screen.", r.name)));
             } catch (IOException e) {
                 //noinspection ResultOfMethodCallIgnored
                 apk.delete();
-                ui.post(() -> p.on(-1, "Download failed: " + e.getMessage()));
+                ui.post(() -> p.on(-1, L.t("Download failed: {0}", e.getMessage())));
             }
         }, "app-update").start();
     }
@@ -210,16 +210,17 @@ final class Update {
     public static final class Done extends BroadcastReceiver {
         @Override
         public void onReceive(Context c, Intent i) {
+            L.init(c);
             int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (confirm != null) c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else if (status == PackageInstaller.STATUS_FAILURE_CONFLICT || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE) {
-                Toast.makeText(c, "Update not installed: this copy of AI Reader was signed with a different key. "
+                L.toast(c, "Update not installed: this copy of AI Reader was signed with a different key. "
                         + "Back up (Settings › Your data), uninstall, then install the new version from GitHub.", Toast.LENGTH_LONG).show();
             } else if (status != PackageInstaller.STATUS_SUCCESS) {
                 String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-                Toast.makeText(c, "Update not installed" + (msg == null ? "" : ": " + msg), Toast.LENGTH_LONG).show();
+                L.toast(c, L.tr("Update not installed") + (msg == null ? "" : ": " + msg), Toast.LENGTH_LONG).show();
             }
         }
     }

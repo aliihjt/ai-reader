@@ -109,13 +109,13 @@ public class GetBooksActivity extends Page {
         top.setBackground(th.surface(th.mono ? th.card : Theme.alpha(Theme.GRAY, 0x1F), th.dp(10)));
         top.addView(th.icon("search", th.secondary, 18));
         EditText search = new EditText(this);
-        search.setHint("Title or author");
+        search.setHint(L.tr("Title or author"));
         search.setSingleLine(true);
         search.setBackground(null);
         search.setTextSize(16 * Ui.scale);
         search.setTextColor(th.text);
         search.setHintTextColor(th.secondary);
-        search.setPadding(th.dp(8), th.dp(10), 0, th.dp(10));
+        search.setPaddingRelative(th.dp(8), th.dp(10), 0, th.dp(10));
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         LinearLayout results = new LinearLayout(this);
         results.setOrientation(LinearLayout.VERTICAL);
@@ -161,8 +161,8 @@ public class GetBooksActivity extends Page {
             } catch (Exception e) {
                 main.post(() -> {
                     into.removeAllViews();
-                    into.addView(th.caption("Couldn't reach Project Gutenberg (" + e.getMessage()
-                            + "). Check the internet, or try the Iranian stores tab."));
+                    into.addView(th.caption(L.t("Couldn't reach Project Gutenberg ({0}). Check the internet, or try the Iranian stores tab.",
+                            e.getMessage())));
                 });
             }
         }, "gutenberg").start();
@@ -189,12 +189,12 @@ public class GetBooksActivity extends Page {
             get.setPadding(th.dp(16), th.dp(6), th.dp(16), th.dp(6));
             get.setBackground(Theme.round(th.mono ? th.fill : Theme.alpha(Theme.GRAY, 0x24), th.dp(16)));
         }
-        LinearLayout r = th.row(null, 0, title, (author.isEmpty() ? "Unknown author" : author) + (lang.isEmpty() ? "" : "  ·  " + lang), get);
+        LinearLayout r = th.row(null, 0, title, (author.isEmpty() ? L.tr("Unknown author") : author) + (lang.isEmpty() ? "" : "  ·  " + lang), get);
         r.addView(thumb(b.optInt("id"), title, author, pic, 46), 0);
-        r.setPadding(r.getPaddingLeft(), th.dp(10), r.getPaddingRight(), th.dp(10));
+        r.setPaddingRelative(r.getPaddingStart(), th.dp(10), r.getPaddingEnd(), th.dp(10));
         th.click(r, v -> {
             if (epub.isEmpty()) {
-                Toast.makeText(this, "No EPUB of this one.", Toast.LENGTH_SHORT).show();
+                L.toast(this, "No EPUB of this one.", Toast.LENGTH_SHORT).show();
                 return;
             }
             JSONArray sum = b.optJSONArray("summaries");
@@ -237,7 +237,7 @@ public class GetBooksActivity extends Page {
             });
         }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(th.dp(widthDp), -2);
-        lp.rightMargin = th.dp(14);
+        lp.setMarginEnd(th.dp(14));
         box.setLayoutParams(lp);
         return box;
     }
@@ -272,7 +272,7 @@ public class GetBooksActivity extends Page {
     }
 
     private void download(int id, String title, String url, String author) {
-        AlertDialog wait = new AlertDialog.Builder(this).setTitle("Downloading").setMessage(title + "…")
+        AlertDialog wait = new AlertDialog.Builder(this).setTitle(L.tr("Downloading")).setMessage(title + "…")
                 .setCancelable(false).show();
         new Thread(() -> {
             File dir = new File(getFilesDir(), "books");
@@ -291,7 +291,7 @@ public class GetBooksActivity extends Page {
                         int pct = size > 0 ? (int) (got * 100 / size) : -1;
                         if (pct != shown && pct >= 0) {
                             shown = pct;
-                            main.post(() -> wait.setMessage(title + "…  " + pct + "%"));
+                            main.post(() -> wait.setMessage(title + "…  " + L.t("{0}%", pct)));
                         }
                     }
                 } finally {
@@ -309,7 +309,7 @@ public class GetBooksActivity extends Page {
                 out.delete();
                 main.post(() -> {
                     wait.dismiss();
-                    Toast.makeText(this, "Download failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    L.toast(this, L.t("Download failed: {0}", e.getMessage()), Toast.LENGTH_LONG).show();
                 });
             }
         }, "gutenberg-download").start();

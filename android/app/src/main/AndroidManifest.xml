@@ -27,6 +27,7 @@
     <application
         android:icon="@drawable/ic_launcher"
         android:label="AI Reader"
+        android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <activity

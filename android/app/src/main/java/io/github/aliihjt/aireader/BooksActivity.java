@@ -61,7 +61,7 @@ public class BooksActivity extends Page {
         String progressText() {
             if (total <= 0) return "New";
             if (finished()) return "Finished";
-            return Math.max(1, Math.round(progress() * 100)) + "%";
+            return L.t("{0}%", Math.max(1, Math.round(progress() * 100)));
         }
     }
 
@@ -138,14 +138,14 @@ public class BooksActivity extends Page {
     private void updateCard(Update.Release r) {
         if (page == null || page.findViewWithTag("update") != null || isFinishing()) return;
         String first = r.notes.isEmpty() ? "Tap to see what's new" : r.notes.split("\n")[0].replaceFirst("^[-*•]\\s*", "");
-        View card = th.group(th.row("download", Theme.BLUE, "Update available: " + r.name, first, th.chevron()));
+        View card = th.group(th.row("download", Theme.BLUE, L.t("Update available: {0}", r.name), first, th.chevron()));
         card.setTag("update");
         th.click(card, v -> {
-            Sheet s = Sheet.titled(this, "AI Reader " + r.name);
+            Sheet s = Sheet.titled(this, L.t("AI Reader {0}", r.name));
             TextView notes = th.text(r.notes.isEmpty() ? "A newer version is ready." : r.notes, 15, th.text, false);
             s.add(notes, 0);
             TextView status = th.text("", 13, th.secondary, false);
-            s.add(th.primaryButton("download", "Update", b -> Update.run(this, (pct, text) -> status.setText(text))), 16);
+            s.add(th.primaryButton("download", "Update", b -> Update.run(this, (pct, text) -> status.setText(L.tr(text)))), 16);
             s.add(status, 8);
             s.show();
         });
@@ -160,7 +160,7 @@ public class BooksActivity extends Page {
         meta.setGravity(Gravity.CENTER_VERTICAL);
         meta.addView(meter(b.progress()), new LinearLayout.LayoutParams(0, th.dp(4), 1f));
         TextView pct = th.text(b.progressText(), 12, th.secondary, false);
-        pct.setPadding(th.dp(8), 0, 0, 0);
+        pct.setPaddingRelative(th.dp(8), 0, 0, 0);
         meta.addView(pct);
         cell.addView(meta, th.fullWidth(10));
         TextView name = th.text(b.title, 14, th.text, true);
@@ -173,7 +173,7 @@ public class BooksActivity extends Page {
             return true;
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(th.dp(132), LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = th.dp(18);
+        lp.setMarginEnd(th.dp(18));
         cell.setLayoutParams(lp);
         return cell;
     }

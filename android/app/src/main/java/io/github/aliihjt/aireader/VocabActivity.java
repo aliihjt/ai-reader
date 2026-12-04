@@ -39,13 +39,13 @@ public class VocabActivity extends Page {
         top.setBackground(th.surface(th.mono ? th.card : Theme.alpha(Theme.GRAY, 0x1F), th.dp(10)));
         top.addView(th.icon("search", th.secondary, 18));
         EditText search = new EditText(this);
-        search.setHint("Search words");
+        search.setHint(L.tr("Search words"));
         search.setSingleLine(true);
         search.setBackground(null);
         search.setTextSize(16 * Ui.scale);
         search.setTextColor(th.text);
         search.setHintTextColor(th.secondary);
-        search.setPadding(th.dp(8), th.dp(10), 0, th.dp(10));
+        search.setPaddingRelative(th.dp(8), th.dp(10), 0, th.dp(10));
         search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -63,7 +63,7 @@ public class VocabActivity extends Page {
         });
         top.addView(search, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         add(top, 16);
-        add(th.secondaryButton("sparkles", "Quiz me with " + AiApp.name(this), v -> quiz()), 10);
+        add(th.secondaryButton("sparkles", L.t("Quiz me with {0}", AiApp.name(this)), v -> quiz()), 10);
         add(th.caption("In a book, double-tap a word, then “Save to Words”."), 8);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -90,7 +90,7 @@ public class VocabActivity extends Page {
             shown++;
         }
         if (words.isEmpty()) list.addView(th.caption("No words yet."));
-        else if (shown == 0) list.addView(th.caption("No word matches “" + filter + "”."));
+        else if (shown == 0) list.addView(th.caption(L.t("No word matches “{0}”.", filter)));
     }
 
     private void actions(ReadingData.Word w) {
@@ -106,7 +106,7 @@ public class VocabActivity extends Page {
     private void quiz() {
         List<ReadingData.Word> words = ReadingData.words(this);
         if (words.isEmpty()) {
-            android.widget.Toast.makeText(this, "Save some words first.", android.widget.Toast.LENGTH_SHORT).show();
+            L.toast(this, "Save some words first.", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
         StringBuilder q = new StringBuilder("Quiz me on these words I met while reading. Ask one question at a time "

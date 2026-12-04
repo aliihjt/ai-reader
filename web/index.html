@@ -60,20 +60,20 @@ button:active{opacity:.55}
 .navtitle{flex:0 1 auto;max-width:56%;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  opacity:0;transition:opacity .2s}
 .nav.scrolled .navtitle,.nav.solid .navtitle{opacity:1}
-.navback{display:flex;align-items:center;color:var(--accent);font-size:17px;min-height:44px;padding-right:8px;max-width:100%}
-.navback span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:-2px}
+.navback{display:flex;align-items:center;color:var(--accent);font-size:17px;min-height:44px;padding-inline-end:8px;max-width:100%}
+.navback span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-inline-start:-2px}
 .navbtn{color:var(--accent);width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
 .navbtn.circle .ic{background:var(--fill);border-radius:50%;padding:5px;width:32px;height:32px}
 .big{font-size:34px;font-weight:700;letter-spacing:.01em;margin:2px 0 14px;line-height:1.15}
 .sub{color:var(--sub);font-size:15px;line-height:1.4}
 .sec{display:flex;align-items:center;gap:2px;font-size:22px;font-weight:700;margin:28px 0 12px;letter-spacing:.005em}
 .sec .ic{color:var(--sub)}
-.sec .more{margin-left:auto;font-size:17px;font-weight:400;color:var(--accent)}
-.card{background:var(--cardbg);border-radius:14px;padding:16px;margin-bottom:12px;display:block;width:100%;text-align:left}
+.sec .more{margin-inline-start:auto;font-size:17px;font-weight:400;color:var(--accent)}
+.card{background:var(--cardbg);border-radius:14px;padding:16px;margin-bottom:12px;display:block;width:100%;text-align:start}
 .group{background:var(--cardbg);border-radius:12px;overflow:hidden;margin-bottom:22px}
-.row{display:flex;align-items:center;gap:14px;padding:10px 16px;min-height:46px;width:100%;text-align:left;color:inherit;position:relative}
-.row::after{content:"";position:absolute;right:0;bottom:0;left:16px;border-bottom:.5px solid var(--sep)}
-.row:has(.chip)::after{left:62px}
+.row{display:flex;align-items:center;gap:14px;padding:10px 16px;min-height:46px;width:100%;text-align:start;color:inherit;position:relative}
+.row::after{content:"";position:absolute;inset-inline-end:0;bottom:0;inset-inline-start:16px;border-bottom:.5px solid var(--sep)}
+.row:has(.chip)::after{inset-inline-start:62px}
 .row:last-child::after{display:none}
 .row .grow{flex:1;min-width:0}
 .row small{display:block;color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -92,9 +92,9 @@ button:active{opacity:.55}
 .pill.light{background:var(--fill);color:var(--accent)}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.btns>*{flex:1}
 .toggle{width:51px;height:31px;border-radius:16px;background:var(--fill2);position:relative;flex:none;transition:background .25s}
-.toggle::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;
- box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:left .25s}
-.toggle.on{background:var(--green)}.toggle.on::after{left:22px}
+.toggle::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:14px;background:#fff;
+ box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:inset-inline-start .25s}
+.toggle.on{background:var(--green)}.toggle.on::after{inset-inline-start:22px}
 .seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:16px}
 .seg button{flex:1;padding:7px 4px;border-radius:7px;font-size:14px;font-weight:500;line-height:1.2}
 .seg button.on{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);font-weight:600}
@@ -118,14 +118,14 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 .grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 8px}
 .shead{display:flex;align-items:center;min-height:44px;margin-bottom:8px}
 .shead b{flex:1;font-size:17px;text-align:center}
-.shead button{color:var(--accent);font-weight:600;min-width:60px;text-align:right}.shead i{min-width:60px}
+.shead button{color:var(--accent);font-weight:600;min-width:60px;text-align:end}.shead i{min-width:60px}
 .acttitle{color:var(--sub);font-size:13px;text-align:center;padding:10px 12px 12px;line-height:1.35;
  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .actions{margin-bottom:10px}
 .act{font-size:17px;min-height:52px}.act .aic{color:var(--accent);width:26px;display:grid;place-items:center}
 .act.danger .aic{color:var(--red)}
 .act.on .grow{font-weight:600}
-.act::after{left:56px!important}
+.act::after{inset-inline-start:56px!important}
 .cancel{width:100%;padding:16px;font-weight:600;color:var(--accent);font-size:17px;margin:0;background:var(--card)}
 @keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:var(--pop);
@@ -147,7 +147,7 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 .cover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
  background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.14) 2.5%,rgba(0,0,0,.06) 5%,transparent 9%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
 .cover.gen{background:linear-gradient(160deg,hsl(var(--h) var(--s) 50%),hsl(calc(var(--h) + 24) var(--s) 27%));color:#fff;
- display:flex;flex-direction:column;padding:16% 12% 11% 15%;text-align:left}
+ display:flex;flex-direction:column;padding:16% 12% 11% 15%;text-align:left;direction:ltr}
 .cover.gen[dir=rtl]{text-align:right;padding:16% 15% 11% 12%}
 .cover .ct{font:600 12.5cqw/1.18 Georgia,"Iowan Old Style","Times New Roman",ARVazir,serif;display:-webkit-box;-webkit-line-clamp:6;
  -webkit-box-orient:vertical;overflow:hidden;word-break:break-word;letter-spacing:0}
@@ -163,7 +163,7 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 .donebadge{color:var(--green);font-weight:600}
 .carousel{display:flex;align-items:flex-end;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none}
 .carousel::-webkit-scrollbar{display:none}
-.carousel>*{flex:none;width:136px;scroll-snap-align:start;text-align:left}
+.carousel>*{flex:none;width:136px;scroll-snap-align:start;text-align:start}
 .carousel .first{width:176px}
 .mini{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--sub)}
 .meter{flex:1;height:4px;border-radius:2px;background:var(--fill2);overflow:hidden}
@@ -185,7 +185,7 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 .week .today{color:var(--text);font-weight:700}
 .streak{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--orange);font-size:15px;margin-top:6px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{border-radius:16px;padding:16px;color:#fff;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+.tile{border-radius:16px;padding:16px;color:#fff;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;
  position:relative;overflow:hidden}
 .tile .ic{opacity:.95}
 .tile b{font-size:18px;margin-top:auto;line-height:1.2}
@@ -251,7 +251,7 @@ body.rdark .pdfpage{background:#000}body.rdark .pdfpage canvas{filter:invert(1) 
 .sizebar{display:flex;align-items:center;background:var(--card);border-radius:12px;margin-bottom:14px;overflow:hidden}
 .sizebar button{flex:1;height:52px;display:grid;place-items:center;font-family:Georgia,serif;color:var(--text)}
 .sizebar div{color:var(--sub);font-size:13px;min-width:56px;text-align:center}
-.sizebar button+div{border-left:.5px solid var(--sep);border-right:.5px solid var(--sep)}
+.sizebar button+div{border-inline:.5px solid var(--sep)}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
 .theme{border-radius:14px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;
  box-shadow:inset 0 0 0 .5px rgba(128,128,128,.4);font-family:Georgia,serif}
@@ -269,8 +269,8 @@ body.rdark .pdfpage{background:#000}body.rdark .pdfpage canvas{filter:invert(1) 
 .bookhead b{display:block;font-size:20px;line-height:1.25}
 .avatar{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;font-size:15px}
 /* saved */
-.hl{display:block;width:100%;text-align:left;padding:14px 16px;position:relative}
-.hl::after{content:"";position:absolute;right:0;bottom:0;left:16px;border-bottom:.5px solid var(--sep)}
+.hl{display:block;width:100%;text-align:start;padding:14px 16px;position:relative}
+.hl::after{content:"";position:absolute;inset-inline-end:0;bottom:0;inset-inline-start:16px;border-bottom:.5px solid var(--sep)}
 .hl:last-child::after{display:none}
 .hl q{display:block;font:17px/1.5 Georgia,"Iowan Old Style",ARVazir,serif;quotes:none;border-inline-start:3px solid;padding-inline-start:12px}
 .hl small{display:block;color:var(--sub);font-size:13px;margin-top:8px}
@@ -281,12 +281,16 @@ body.rdark .pdfpage{background:#000}body.rdark .pdfpage canvas{filter:invert(1) 
 .acts{display:flex;justify-content:center;gap:8px;margin:16px 0}
 .acts button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--accent);min-width:62px}
 .acts button span:first-child{width:50px;height:50px;border-radius:25px;background:var(--soft);display:grid;place-items:center}
-.note{border-radius:14px;padding:14px;color:#1d1d1f;min-height:110px;max-height:220px;overflow:hidden;white-space:pre-wrap;text-align:left;
+.note{border-radius:14px;padding:14px;color:#1d1d1f;min-height:110px;max-height:220px;overflow:hidden;white-space:pre-wrap;text-align:start;
  word-break:break-word;font-size:15px;line-height:1.4;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.hero{border-radius:18px;padding:22px 20px;color:#fff;background:linear-gradient(150deg,#b04bd8,#5a4fd6);margin-bottom:22px;display:block;width:100%;text-align:right}
+.hero{border-radius:18px;padding:22px 20px;color:#fff;background:linear-gradient(150deg,#b04bd8,#5a4fd6);margin-bottom:22px;display:block;width:100%;text-align:start}
 .hero b{font-size:26px;display:block}.hero span{opacity:.85;font-size:15px}
 :root.bw .hero{background:var(--card);color:var(--text);border:1.5px solid var(--text)}
+/* Persian interface (Settings › Language) */
+html[lang=fa] body{font-family:ARVazir,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:0}
+html[lang=fa] *{letter-spacing:0!important}
+[dir=rtl] .ic.mirror{transform:scaleX(-1)}
 </style>
 </head>
 <body>
@@ -299,22 +303,419 @@ const store = {
   get: (k, d) => { try { const v = localStorage.getItem("ar_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: (k, v) => { try { localStorage.setItem("ar_" + k, JSON.stringify(v)); } catch (e) { toast("Storage is full"); } },
 };
+// ---------------------------------------------------------------- language: English or Persian (Settings › Language)
+// Fixed labels are translated where they are shown (el, toast, menu); sentences with numbers or names use t("… {0} …", x).
+const LANG = (() => { const l = store.get("lang", "auto"); return l === "fa" || l === "en" ? l : /^fa\b/i.test(navigator.language || "") ? "fa" : "en"; })();
+const LOCALE = LANG === "fa" ? "fa-IR" : undefined;
+/* I18N-START (tools/i18n.py writes i18n/fa.json here) */
+const FA = {
+" (build {0})": " (ساخت {0})",
+" Gemini is a Google service: it needs a VPN where Google is blocked.": " جمنای سرویس گوگل است: جایی که گوگل مسدود است به VPN نیاز دارد.",
+" Gemini needs a VPN where Google is blocked.": " جمنای جایی که گوگل مسدود است به VPN نیاز دارد.",
+" The page picture is in Gallery › AI Reader.": " تصویر صفحه در گالری › AI Reader است.",
+" · main": " · اصلی",
+" · website": " · وب‌سایت",
+"15 minutes": "۱۵ دقیقه",
+"30 minutes": "۳۰ دقیقه",
+"60 minutes": "۶۰ دقیقه",
+"75,000 books from Gutenberg": "۷۵٬۰۰۰ کتاب از گوتنبرگ",
+"A newer version is ready.": "نسخه‌ی تازه‌تری آماده است.",
+"AI": "هوش مصنوعی",
+"AI Reader audiobook": "کتاب صوتی AI Reader",
+"AI Reader {0}": "AI Reader {0}",
+"AI answers in Persian": "پاسخ هوش مصنوعی به فارسی",
+"AI helper": "دستیار هوش مصنوعی",
+"About AI Reader": "درباره‌ی AI Reader",
+"Add EPUB, PDF or text books from Files or iCloud, or get a free classic.": "کتاب‌های EPUB، PDF یا متنی را از Files یا iCloud اضافه کنید، یا یک کتاب کلاسیک رایگان بگیرید.",
+"Add EPUB, PDF or text books from this tablet, a USB stick or the cloud, or get a free classic.": "کتاب‌های EPUB، PDF یا متنی را از همین تبلت، فلش یا فضای ابری اضافه کنید، یا یک کتاب کلاسیک رایگان بگیرید.",
+"Add a note": "افزودن یادداشت",
+"Add a note (optional)": "افزودن یادداشت (اختیاری)",
+"Add books": "افزودن کتاب",
+"Adding…": "در حال افزودن…",
+"All": "همه",
+"Allow AI Reader to install updates, then tap Update again.": "به AI Reader اجازه‌ی نصب به‌روزرسانی بدهید، بعد دوباره «به‌روزرسانی» را بزنید.",
+"Already in Words": "از قبل در واژه‌ها هست",
+"Answers in Persian": "پاسخ به فارسی",
+"Answers in Persian: off": "پاسخ به فارسی: خاموش",
+"Answers in Persian: on": "پاسخ به فارسی: روشن",
+"App update": "به‌روزرسانی برنامه",
+"Appearance": "ظاهر",
+"Ask another AI…": "پرسیدن از هوش مصنوعی دیگر…",
+"Ask with": "پرسیدن با",
+"Ask {0}": "پرسیدن از {0}",
+"Ask {0} about it": "پرسیدن از {0}",
+"Ask {0}: meaning in English": "پرسیدن معنی انگلیسی از {0}",
+"Ask {0}: meaning in Persian": "پرسیدن معنی فارسی از {0}",
+"Audiobook": "کتاب صوتی",
+"Audiobook works with EPUB and text books.": "کتاب صوتی با کتاب‌های EPUB و متنی کار می‌کند.",
+"Automatic": "خودکار",
+"Back": "بازگشت",
+"Back up": "پشتیبان‌گیری",
+"Backed up. Keep the file somewhere safe (or send it to your other device).": "پشتیبان گرفته شد. فایل را جای امنی نگه دارید (یا به دستگاه دیگرتان بفرستید).",
+"Bigger": "بزرگ‌تر",
+"Bigger text": "متن بزرگ‌تر",
+"Black & white screen": "صفحه‌ی سیاه‌وسفید",
+"Bold": "پررنگ",
+"Bold text": "متن پررنگ",
+"Bold text in books": "متن پررنگ در کتاب‌ها",
+"Book": "کتاب",
+"Books": "کتاب‌ها",
+"Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.": "کتاب‌ها روی هر دستگاه می‌مانند. در آیفون: Share › Add to Home Screen تا AI Reader مثل یک برنامه بماند.",
+"Built in, no download": "داخل برنامه، بدون دانلود",
+"Calm": "ملایم",
+"Can't open this book: {0}\nIt may have been moved or deleted. Remove it from Books and add it again.": "این کتاب باز نشد: {0}\nشاید جابه‌جا یا پاک شده باشد. آن را از کتاب‌ها حذف و دوباره اضافه کنید.",
+"Can't read this book aloud: {0}": "این کتاب را نمی‌شود بلند خواند: {0}",
+"Cancel": "لغو",
+"Change colour": "تغییر رنگ",
+"Check automatically": "بررسی خودکار",
+"Check for updates": "بررسی به‌روزرسانی",
+"Checking…": "در حال بررسی…",
+"Classics": "کلاسیک‌ها",
+"Close": "بستن",
+"Compact": "فشرده",
+"Contents": "فهرست",
+"Continue": "ادامه",
+"Copied": "کپی شد",
+"Copy": "کپی",
+"Copy to Notes": "کپی در یادداشت‌ها",
+"Couldn't add {0}: {1}": "‏{0} اضافه نشد: {1}",
+"Couldn't back up: {0}": "پشتیبان‌گیری نشد: {0}",
+"Couldn't reach Ganjoor ({0}). Check the internet.": "به گنجور وصل نشد ({0}). اینترنت را بررسی کنید.",
+"Couldn't reach GitHub. Check the internet and try again.": "به گیت‌هاب وصل نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.",
+"Couldn't reach Project Gutenberg ({0}). Check the internet, or try the Iranian stores tab.": "به پروژه‌ی گوتنبرگ وصل نشد ({0}). اینترنت را بررسی کنید یا سراغ زبانه‌ی فروشگاه‌های ایرانی بروید.",
+"Couldn't reach {0} ({1}). Check the internet; for free books, open AI Reader from the laptop (serve.py), which fetches them for this device.": "به {0} وصل نشد ({1}). اینترنت را بررسی کنید؛ برای کتاب رایگان، AI Reader را از لپ‌تاپ باز کنید (serve.py) تا کتاب را برای این دستگاه بگیرد.",
+"Couldn't restore: {0}": "بازگردانی نشد: {0}",
+"Couldn't save: {0}": "ذخیره نشد: {0}",
+"Couldn't share: {0}": "اشتراک‌گذاری نشد: {0}",
+"Daily goal": "هدف روزانه",
+"Daily reading goal": "هدف روزانه‌ی خواندن",
+"Dark": "تیره",
+"Delete": "حذف",
+"Discover": "کاوش",
+"Done": "تمام",
+"Download as Markdown": "دانلود به‌صورت Markdown",
+"Download failed: {0}": "دانلود نشد: {0}",
+"Downloaded a PDF or EPUB? Add it in Library › +.": "فایل PDF یا EPUB دانلود کرده‌اید؟ در کتابخانه › + اضافه‌اش کنید.",
+"Downloading": "در حال دانلود",
+"Downloading {0}…  {1}%  ({2})": "دانلود {0}…  {1}٪  ({2})",
+"Downloading…": "در حال دانلود…",
+"E-books and audiobooks, many free": "کتاب الکترونیکی و صوتی، خیلی‌هایش رایگان",
+"E-books, audiobooks and podcasts": "کتاب الکترونیکی، کتاب صوتی و پادکست",
+"EPUB, PDF and text files from Files, iCloud or a USB stick.": "فایل‌های EPUB، PDF و متنی از Files، iCloud یا فلش.",
+"EPUB, PDF and text files from this tablet, a USB stick or the cloud.": "فایل‌های EPUB، PDF و متنی از همین تبلت، فلش یا فضای ابری.",
+"Easier on black & white screens": "روی صفحه‌ی سیاه‌وسفید راحت‌تر خوانده می‌شود",
+"Edit Note": "ویرایش یادداشت",
+"Edit note": "ویرایش یادداشت",
+"End of this part": "پایان این بخش",
+"English": "English",
+"Enter": "ورود",
+"Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini.": "هر منوی هوش مصنوعی گزینه‌ی «پرسیدن از هوش مصنوعی دیگر…» را هم دارد، برای Claude، ChatGPT یا Gemini.",
+"Every Persian poet, online": "همه‌ی شاعران فارسی، آنلاین",
+"Explain like I’m 10": "ساده توضیح بده، مثل یک بچه‌ی ده‌ساله",
+"Explain the selected text": "توضیح متن انتخاب‌شده",
+"Explain this page": "توضیح این صفحه",
+"Export": "خروجی",
+"Export highlights of “{0}”": "خروجی هایلایت‌های «{0}»",
+"File missing": "فایل پیدا نشد",
+"Finished": "تمام‌شده",
+"Font": "قلم",
+"For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, so nothing depends on colour. Automatic follows Android's greyscale setting (on now).": "برای تبلت یا صفحه‌ی جوهر الکترونیکی که روی خاکستری است: صفحه‌های ساده، خط‌ها و آیکون‌های سیاه، تا هیچ چیز به رنگ وابسته نباشد. حالت خودکار از تنظیم خاکستری اندروید پیروی می‌کند (الان روشن است).",
+"For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, so nothing depends on colour. Automatic follows Android's greyscale setting; if it doesn't switch by itself, choose On.": "برای تبلت یا صفحه‌ی جوهر الکترونیکی که روی خاکستری است: صفحه‌های ساده، خط‌ها و آیکون‌های سیاه، تا هیچ چیز به رنگ وابسته نباشد. حالت خودکار از تنظیم خاکستری اندروید پیروی می‌کند؛ اگر خودش عوض نشد، «روشن» را انتخاب کنید.",
+"Free Book": "کتاب رایگان",
+"Free Classics": "کلاسیک‌های رایگان",
+"Free Persian classic texts": "متن‌های کهن فارسی، رایگان",
+"Free Persian e-books (PDF / EPUB)": "کتاب الکترونیکی فارسی رایگان (PDF و EPUB)",
+"Free · Project Gutenberg": "رایگان · پروژه‌ی گوتنبرگ",
+"Ganjoor": "گنجور",
+"Gemini is a Google service: it needs a VPN on a network that blocks Google.": "جمنای سرویس گوگل است: در شبکه‌ای که گوگل را مسدود می‌کند به VPN نیاز دارد.",
+"Get": "دریافت",
+"Get and read": "دریافت و خواندن",
+"Get free books": "کتاب رایگان",
+"Get the {0} app (free)": "دریافت برنامه‌ی {0} (رایگان)",
+"Go to page": "رفتن به صفحه",
+"Go to page (1–{0})": "رفتن به صفحه (۱ تا {0})",
+"Goal reached. Well done!": "به هدف رسیدید. آفرین!",
+"Highlight": "هایلایت",
+"Highlight colour": "رنگ هایلایت",
+"Highlight {0}": "هایلایت {0}",
+"Highlighted": "هایلایت شد",
+"Highlights": "هایلایت‌ها",
+"Highlights from AI Reader, {0}": "هایلایت‌ها از AI Reader، {0}",
+"Highlights in this book": "هایلایت‌های این کتاب",
+"Highlights work in EPUB and text books. In a PDF, use 🗒 Note.": "هایلایت در کتاب‌های EPUB و متنی کار می‌کند. در PDF از 🗒 یادداشت استفاده کنید.",
+"Highlights, words, notes and reading time": "هایلایت‌ها، واژه‌ها، یادداشت‌ها و زمان خواندن",
+"Home": "خانه",
+"In a book, double-tap a word, then “Save to Words”.": "در کتاب، روی یک واژه دو بار بزنید، بعد «ذخیره در واژه‌ها».",
+"In a book, select one word and tap Word.": "در کتاب، یک واژه را انتخاب کنید و «واژه» را بزنید.",
+"In a book, select text and tap a colour.": "در کتاب، متن را انتخاب کنید و یک رنگ بزنید.",
+"Install the {0} app (free), then come back": "برنامه‌ی {0} را نصب کنید (رایگان) و برگردید",
+"Installing {0}: confirm on the screen.": "نصب {0}: روی صفحه تأیید کنید.",
+"Iranian stores": "فروشگاه‌های ایرانی",
+"Justify text": "تراز دوطرفه",
+"Key words and meanings": "واژه‌های کلیدی و معنی‌شان",
+"Language": "زبان",
+"Large": "بزرگ",
+"Library": "کتابخانه",
+"Light": "روشن",
+"Line spacing": "فاصله‌ی خطوط",
+"Loading…": "در حال بارگذاری…",
+"Look it up": "معنی‌یابی",
+"Main AI": "هوش مصنوعی اصلی",
+"Make a wish, then tap": "نیت کنید و بزنید",
+"Mark as finished": "علامت تمام‌شده",
+"Match device": "مثل دستگاه",
+"Meaning in English ({0})": "معنی به انگلیسی ({0})",
+"Meaning in Persian ({0})": "معنی به فارسی ({0})",
+"Medium": "متوسط",
+"More": "بیشتر",
+"More to Explore": "چیزهای بیشتر",
+"NEW": "تازه",
+"New": "تازه",
+"New Note": "یادداشت تازه",
+"New note": "یادداشت تازه",
+"Next": "بعدی",
+"Night": "شب",
+"Night theme when the iPhone is dark": "تم شب وقتی آیفون تیره است",
+"No EPUB of this one": "نسخه‌ی EPUB ندارد",
+"No EPUB of this one.": "نسخه‌ی EPUB ندارد.",
+"No Persian voice on this device: it reads with another voice": "این دستگاه صدای فارسی ندارد: با صدای دیگری می‌خواند",
+"No Persian voice yet: install one (e.g. eSpeak NG or RHVoice) and pick it in Android Settings › Text-to-speech.": "هنوز صدای فارسی ندارید: یکی نصب کنید (مثلاً eSpeak NG یا RHVoice) و در تنظیمات اندروید › تبدیل متن به گفتار انتخابش کنید.",
+"No accounts, no ads, no tracking": "بدون حساب کاربری، بدون تبلیغ، بدون ردیابی",
+"No books match.": "کتابی پیدا نشد.",
+"No books yet": "هنوز کتابی نیست",
+"No highlights yet": "هنوز هایلایتی نیست",
+"No highlights yet. In a book, select text (long-press and drag), then tap Highlight. Add a note to it if you like.": "هنوز هایلایتی نیست. در کتاب، متن را انتخاب کنید (نگه دارید و بکشید)، بعد «هایلایت» را بزنید. اگر خواستید یادداشتی هم کنارش بگذارید.",
+"No notes yet": "هنوز یادداشتی نیست",
+"No notes yet. Tap “New note” to write one.": "هنوز یادداشتی نیست. برای نوشتن «یادداشت تازه» را بزنید.",
+"No text-to-speech engine installed.": "موتور تبدیل متن به گفتار نصب نیست.",
+"No text-to-speech engine. Install one from the app store (Google Speech Services, or eSpeak NG / RHVoice for Persian).": "موتور تبدیل متن به گفتار نصب نیست. یکی را از فروشگاه برنامه نصب کنید (برای فارسی eSpeak NG یا RHVoice).",
+"No word matches “{0}”.": "واژه‌ای با «{0}» پیدا نشد.",
+"No words yet": "هنوز واژه‌ای نیست",
+"No words yet.": "هنوز واژه‌ای نیست.",
+"Normal": "معمولی",
+"Note": "یادداشت",
+"Note about this page": "یادداشت برای این صفحه",
+"Notes": "یادداشت‌ها",
+"Nothing found. Try an author's surname.": "چیزی پیدا نشد. نام خانوادگی نویسنده را امتحان کنید.",
+"Off": "خاموش",
+"On": "روشن",
+"Once a day; shows a note on Home": "روزی یک بار؛ در خانه خبر می‌دهد",
+"Open": "باز کردن",
+"Open ganjoor.net": "باز کردن ganjoor.net",
+"Open in the book": "باز کردن در کتاب",
+"Open source (GPL-3.0) · help and the Android app": "متن‌باز (GPL-3.0) · راهنما و برنامه‌ی اندروید",
+"Open source (GPL-3.0) · on GitHub": "متن‌باز (GPL-3.0) · در گیت‌هاب",
+"Opening {0} in the browser. The question is copied, in case you need to paste it.": "‏{0} در مرورگر باز می‌شود. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
+"Opening {0} in the browser. The question is copied: paste it there.": "‏{0} در مرورگر باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
+"Opening {0}. The question is also copied, in case you need to paste it.": "‏{0} باز می‌شود. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
+"Opening {0}. The question is copied: paste it there.": "‏{0} باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
+"Opening…": "در حال باز کردن…",
+"Original": "اصلی",
+"Outlines instead of colours, for greyscale or e-ink": "خط‌های دور به‌جای رنگ، برای صفحه‌ی خاکستری یا جوهر الکترونیکی",
+"PDF books can't be read aloud": "کتاب‌های PDF را نمی‌شود بلند خواند",
+"PDFs": "‏PDFها",
+"Page {0} / {1}": "صفحه‌ی {0} / {1}",
+"Page {0} of {1}": "صفحه‌ی {0} از {1}",
+"Paper": "کاغذی",
+"Part {0}": "بخش {0}",
+"Part {0} / {1}": "بخش {0} / {1}",
+"Part {0} of {1}": "بخش {0} از {1}",
+"Persian audiobooks": "کتاب صوتی فارسی",
+"Persian font: Vazirmatn": "قلم فارسی: وزیرمتن",
+"Previous": "قبلی",
+"Privacy": "حریم خصوصی",
+"Progress": "پیشرفت",
+"Project Gutenberg": "پروژه‌ی گوتنبرگ",
+"Project Gutenberg: 75,000 books old enough to be free.": "پروژه‌ی گوتنبرگ: ۷۵٬۰۰۰ کتاب که آن‌قدر قدیمی‌اند که رایگان شده‌اند.",
+"Project Gutenberg: 75,000 books old enough to be free. They download into your Library.": "پروژه‌ی گوتنبرگ: ۷۵٬۰۰۰ کتاب که آن‌قدر قدیمی‌اند که رایگان شده‌اند. مستقیم در کتابخانه‌تان دانلود می‌شوند.",
+"Question": "سؤال",
+"Question copied: paste it in {0}.": "سؤال کپی شد: در {0} جای‌گذاری کنید.",
+"Questions and PDF pages go to it": "سؤال‌ها و صفحه‌های PDF به آن فرستاده می‌شوند",
+"Questions open in {0} (its app, if installed) and are copied too.": "سؤال‌ها در {0} باز می‌شوند (اگر برنامه‌اش نصب باشد، در برنامه) و کپی هم می‌شوند.",
+"Quiet": "آرام",
+"Quiz me on this part": "از این بخش از من بپرس",
+"Quiz me with {0}": "آزمون با {0}",
+"Read": "خواندن",
+"Read aloud": "بلندخوانی",
+"Read aloud works in EPUB and text books.": "بلندخوانی در کتاب‌های EPUB و متنی کار می‌کند.",
+"Read today to start a streak": "امروز بخوانید تا زنجیره شروع شود",
+"Read-aloud speed": "سرعت بلندخوانی",
+"Reading": "خواندن",
+"Reading Goals": "هدف‌های خواندن",
+"Reading aloud": "بلندخوانی",
+"Reading aloud. Tap the speaker again to stop.": "در حال بلندخوانی. برای توقف دوباره بلندگو را بزنید.",
+"Reading helper · asks {0} about page {1}": "دستیار خواندن · درباره‌ی صفحه‌ی {1} از {0} می‌پرسد",
+"Reading helper · asks {0} about this part": "دستیار خواندن · درباره‌ی این بخش از {0} می‌پرسد",
+"Reading helper · {0}": "دستیار خواندن · {0}",
+"Reading this page aloud. Tap the speaker again to stop.": "در حال خواندن این صفحه. برای توقف دوباره بلندگو را بزنید.",
+"Recent": "اخیر",
+"Relaxed": "باز",
+"Remove": "حذف",
+"Remove from Library": "حذف از کتابخانه",
+"Remove highlight": "حذف هایلایت",
+"Remove “{0}”?": "‏«{0}» حذف شود؟",
+"Restore from a backup": "بازگردانی از پشتیبان",
+"Restored: {0} item added": "بازگردانی شد: {0} مورد اضافه شد",
+"Restored: {0} items added": "بازگردانی شد: {0} مورد اضافه شد",
+"Save": "ذخیره",
+"Save some words first.": "اول چند واژه ذخیره کنید.",
+"Save to Downloads": "ذخیره در Downloads",
+"Save to Words": "ذخیره در واژه‌ها",
+"Saved": "ذخیره‌ها",
+"Saved in Downloads › AI Reader": "در Downloads › AI Reader ذخیره شد",
+"Saved in Notes": "در یادداشت‌ها ذخیره شد",
+"Saved in Words": "در واژه‌ها ذخیره شد",
+"Saving needs Android 10. Use Share instead.": "ذخیره به اندروید ۱۰ نیاز دارد. به‌جایش از اشتراک‌گذاری استفاده کنید.",
+"Say it": "تلفظ",
+"Search free books": "جست‌وجوی کتاب رایگان",
+"Search words": "جست‌وجوی واژه‌ها",
+"Search your library": "جست‌وجو در کتابخانه",
+"Select text first: long-press a word, then drag.": "اول متن را انتخاب کنید: روی یک واژه نگه دارید و بکشید.",
+"Selected text": "متن انتخاب‌شده",
+"Sent to {0}. The question is also copied, in case you need to paste it.": "برای {0} فرستاده شد. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
+"Settings": "تنظیمات",
+"Share": "اشتراک‌گذاری",
+"Share (Notes, Obsidian, email…)": "اشتراک‌گذاری (Notes، Obsidian، ایمیل…)",
+"Share (Obsidian, Keep, email…)": "اشتراک‌گذاری (Obsidian، Keep، ایمیل…)",
+"Share all notes": "اشتراک‌گذاری همه‌ی یادداشت‌ها",
+"Share highlights": "اشتراک‌گذاری هایلایت‌ها",
+"Share notes": "اشتراک‌گذاری یادداشت‌ها",
+"Share the file": "اشتراک‌گذاری فایل",
+"Share “{0}”": "اشتراک‌گذاری «{0}»",
+"Sheet": "برگه",
+"Small": "کوچک",
+"Smaller": "کوچک‌تر",
+"Smaller text": "متن کوچک‌تر",
+"Sort": "مرتب‌سازی",
+"Sort by": "مرتب‌سازی بر اساس",
+"Start your library": "کتابخانه‌تان را بسازید",
+"Stop reading after": "توقف خواندن پس از",
+"Stopped": "متوقف شد",
+"Storage is full": "حافظه پر است",
+"Summarise this part": "خلاصه‌ی این بخش",
+"TEXT": "متن",
+"Tabs": "زبانه‌ها",
+"Take a screenshot, then share it to the {0} app with your question.": "از صفحه عکس بگیرید و آن را همراه سؤالتان با برنامه‌ی {0} به اشتراک بگذارید.",
+"Tap + for a new note, a note to edit it. Share sends them all as one text (Obsidian, Keep, email…).": "برای یادداشت تازه + را بزنید و برای ویرایش، خودِ یادداشت را. «اشتراک‌گذاری» همه را یک‌جا می‌فرستد (Obsidian، Keep، ایمیل…).",
+"Tap to see what's new": "برای دیدن تازه‌ها بزنید",
+"Text": "متن",
+"Text size": "اندازه‌ی متن",
+"That book is no longer in Books.": "این کتاب دیگر در کتاب‌ها نیست.",
+"That book is no longer in the Library.": "این کتاب دیگر در کتابخانه نیست.",
+"The end 🎉": "پایان 🎉",
+"The last page 🎉": "صفحه‌ی آخر 🎉",
+"The reading helper asks the AI to answer in فارسی": "دستیار خواندن از هوش مصنوعی می‌خواهد فارسی جواب بدهد",
+"The same file works in the Android app, so it also moves your data between devices.": "همین فایل در برنامه‌ی اندروید هم کار می‌کند و داده‌ها را بین دستگاه‌ها جابه‌جا می‌کند.",
+"The same file works in the iPhone version, so it also moves your data between devices. Books themselves stay on each device.": "همین فایل در نسخه‌ی آیفون هم کار می‌کند و داده‌ها را بین دستگاه‌ها جابه‌جا می‌کند. خودِ کتاب‌ها روی هر دستگاه می‌مانند.",
+"Themes": "تم‌ها",
+"Themes & Settings": "تم‌ها و تنظیمات",
+"This book can't be shared from here.": "این کتاب از اینجا قابل اشتراک‌گذاری نیست.",
+"This browser can't read aloud": "این مرورگر نمی‌تواند بلند بخواند",
+"This is the beginning": "اینجا ابتدای کتاب است",
+"This is the first page": "این صفحه‌ی اول است",
+"This page is a picture: how to ask about it": "این صفحه تصویر است: چطور درباره‌اش بپرسید",
+"Title": "عنوان",
+"Title or author": "عنوان یا نویسنده",
+"Today’s Reading": "خواندنِ امروز",
+"Unknown author": "نویسنده‌ی نامعلوم",
+"Until then, questions open its website": "تا آن موقع، سؤال‌ها در وب‌سایتش باز می‌شوند",
+"Up to date": "به‌روز است",
+"Update": "به‌روزرسانی",
+"Update available: {0}": "نسخه‌ی تازه آماده است: {0}",
+"Update not installed": "به‌روزرسانی نصب نشد",
+"Update not installed: this copy of AI Reader was signed with a different key. Back up (Settings › Your data), uninstall, then install the new version from GitHub.": "به‌روزرسانی نصب نشد: این نسخه‌ی AI Reader با کلید دیگری امضا شده. پشتیبان بگیرید (تنظیمات › داده‌های شما)، برنامه را حذف کنید و نسخه‌ی تازه را از گیت‌هاب نصب کنید.",
+"Version {0}": "نسخه‌ی {0}",
+"Vibrate on tap": "لرزش هنگام لمس",
+"Volume buttons turn pages": "ورق زدن با دکمه‌های صدا",
+"What happened so far": "تا اینجا چه شد",
+"Wiktionary": "ویکی‌واژه",
+"Word": "واژه",
+"Words": "واژه‌ها",
+"Write anything, in any language": "هر چه خواستید بنویسید، به هر زبانی",
+"Write anything, or save text and poems from a book.": "هر چه خواستید بنویسید، یا متن و شعر را از کتاب ذخیره کنید.",
+"Your data": "داده‌های شما",
+"Your note": "یادداشت شما",
+"Your note about page {0}": "یادداشت شما درباره‌ی صفحه‌ی {0}",
+"Your note about {0}": "یادداشت شما درباره‌ی {0}",
+"blue": "آبی",
+"can't open the book": "کتاب باز نمی‌شود",
+"can't read the file": "فایل خوانده نمی‌شود",
+"can't write there": "آنجا نمی‌شود نوشت",
+"green": "سبز",
+"highlights": "هایلایت‌ها",
+"it has a password": "رمز دارد",
+"no chapters found": "فصلی پیدا نشد",
+"not a ZIP / EPUB file": "فایل ZIP یا EPUB نیست",
+"not an AI Reader backup": "این فایل پشتیبان AI Reader نیست",
+"not an EPUB": "فایل EPUB نیست",
+"of {0} min": "از {0} دقیقه",
+"paragraph {0}": "بند {0}",
+"pink": "صورتی",
+"the file is missing: add it again": "فایل پیدا نشد: دوباره اضافه‌اش کنید",
+"the file is too big": "فایل خیلی بزرگ است",
+"this browser is too old for EPUB (update iOS)": "این مرورگر برای EPUB قدیمی است (iOS را به‌روز کنید)",
+"this is not an AI Reader backup": "این فایل پشتیبان AI Reader نیست",
+"yellow": "زرد",
+"{0} app: installed": "برنامه‌ی {0}: نصب است",
+"{0} downloads": "‏{0} بار دانلود",
+"{0} highlight": "‏{0} هایلایت",
+"{0} highlights": "‏{0} هایلایت",
+"{0} min": "‏{0} دقیقه",
+"{0} minutes a day": "روزی {0} دقیقه",
+"{0} minutes to reach your goal": "‏{0} دقیقه تا هدف",
+"{0} saved": "‏{0} ذخیره‌شده",
+"{0} to learn": "‏{0} واژه برای یادگیری",
+"{0} · main": "‏{0} · اصلی",
+"{0}%": "‏{0}٪",
+"{0}, page {1}": "‏{0}، صفحه‌ی {1}",
+"{0}: highlights": "‏{0}: هایلایت‌ها",
+"خالی است · Nothing here": "خالی است",
+"در حال بارگذاری…  Loading…": "در حال بارگذاری…",
+"شاعران · Poets": "شاعران",
+"طاقچه · Taaghche": "طاقچه",
+"فیدیبو · Fidibo": "فیدیبو",
+"نوار · Navaar": "نوار",
+"نیت کنید و بزنید · Make a wish, then tap": "نیت کنید و بزنید",
+"ویکی‌نبشته · Wikisource": "ویکی‌نبشته",
+"کتابراه · Ketabrah": "کتابراه",
+"کتابناک · Ketabnak": "کتابناک",
+"گنجور · Ganjoor": "گنجور",
+"⏲ part": "⏲ بخش",
+"⏲ {0}m": "‏⏲ {0} دقیقه",
+"⚠️ Couldn't open this PDF: {0}": "⚠️ این PDF باز نشد: {0}",
+"⚠️ Couldn't open this book: {0}": "⚠️ این کتاب باز نشد: {0}",
+"⚠️ {0}. Open AI Reader from the laptop (serve.py) to download free books.": "‏⚠️ {0}. برای دانلود کتاب رایگان، AI Reader را از لپ‌تاپ باز کنید (serve.py).",
+"🎧 Playing in the background: lock the screen any time. Controls are in the notification.": "🎧 در پس‌زمینه پخش می‌شود: هر وقت خواستید صفحه را قفل کنید. کنترل‌ها در اعلان هست.",
+"📕 The end of “{0}”": "📕 پایان «{0}»",
+"🔥 {0} day in a row": "‏🔥 {0} روز پشت سر هم",
+"🔥 {0} days in a row": "‏🔥 {0} روز پشت سر هم",
+"🔵 Blue": "🔵 آبی",
+"🟡 Yellow": "🟡 زرد",
+"🟢 Green": "🟢 سبز",
+"🩷 Pink": "🩷 صورتی"
+};
+/* I18N-END */
+const tr = s => LANG === "fa" && typeof s === "string" && FA[s] || s;
+const num = n => typeof n === "number" ? n.toLocaleString(LOCALE, {maximumFractionDigits: 2}) : n;
+function t(s, ...args) { return tr(s).replace(/\{(\d)\}/g, (m, i) => args[i] === undefined ? m : num(args[i])); }
+document.documentElement.lang = LANG;
+document.documentElement.dir = LANG === "fa" ? "rtl" : "ltr";
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
     if (k === "class") e.className = v;
     else if (k === "style") e.style.cssText = v;
     else if (k.startsWith("on")) { if (v) e.addEventListener(k.slice(2), v); }
-    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v);
+    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : k === "aria-label" || k === "title" || k === "placeholder" ? tr(v) : v);
   }
-  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : String(c));
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : tr(String(c)));
   return e;
 }
 function toast(text) {
   document.querySelectorAll(".toast").forEach(t => t.remove());
-  const t = el("div", {class: "toast", role: "status"}, text);
-  document.body.append(t);
-  setTimeout(() => t.remove(), 2600);
+  const box = el("div", {class: "toast", role: "status"}, text);
+  document.body.append(box);
+  setTimeout(() => box.remove(), 2600);
 }
 /* ICONS-START (tools/icons.py) */
 const ICONS = {"home":["M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z",0],"library":["M3.5 4h3.5v16H3.5zM9 4h3.5v16H9zM15 5.4l3.4-.9 3.2 14.6-3.4.9z",0],"discover":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z",0],"saved":["M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.5-6.5 4.5v-16a1 1 0 0 1 1-1z",0],"settings":["M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",0],"plus":["M12 5v14M5 12h14",0],"close":["M6.5 6.5l11 11M17.5 6.5l-11 11",0],"back":["M14.5 5 7.5 12l7 7",0],"chevron":["M9.5 5l7 7-7 7",0],"list":["M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01",0],"sparkles":["M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z",0],"speaker":["M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",0],"highlighter":["M4 20.5h7M15 4l5 5-9 9H6v-5z",0],"star":["M12 3.8l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.6l-5 2.65.95-5.6L3.9 9.7l5.6-.8z",0],"note":["M5 4h14v10.5L13.5 20H5zM13.5 20v-5.5H19",0],"copy":["M9 9h10.5v11H9zM5 15.5V4h10.5",0],"share":["M12 3.5v11.5M8 7.5l4-4 4 4M6.5 11H5v9.5h14V11h-1.5",0],"trash":["M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13.5h9l1-13.5",0],"book":["M3 5.5c2.7-1.4 6-1.4 9 .8 3-2.2 6.3-2.2 9-.8V19c-2.7-1.4-6-1.4-9 .8-3-2.2-6.3-2.2-9-.8zM12 6.3v13.5",0],"search":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5",0],"moon":["M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z",0],"zoomin":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5M10.5 8v5M8 10.5h5",0],"zoomout":["M10.5 4.0a6.5 6.5 0 1 0 0 13.0a6.5 6.5 0 1 0 0 -13.0M15.5 15.5l5 5M8 10.5h5",0],"download":["M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14",0],"more":["M5.5 12h.01M12 12h.01M18.5 12h.01",0],"play":["M7.5 4.8v14.4L19 12z",1],"pause":["M6.5 5h4v14h-4zM13.5 5h4v14h-4z",1],"stop":["M6 6h12v12H6z",1],"headphones":["M4 15.5v-3a8 8 0 0 1 16 0v3M4 15h3.5v5.5H4zM16.5 15H20v5.5h-3.5z",0],"globe":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z",0],"info":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 11v5.5M12 7.5h.01",0],"target":["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18M12 7.5a4.5 4.5 0 1 0 0 9.0a4.5 4.5 0 1 0 0 -9.0M12 12h.01",0],"bag":["M5 8h14l-1 12.5H6zM9 8V6.5a3 3 0 0 1 6 0V8",0],"quote":["M5 11h4v6H4v-5.5C4 8.5 5.5 6.5 8 6M15 11h4v6h-5v-5.5c0-3 1.5-5 4-5.5",0],"page":["M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19",0],"backup":["M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v6h14v-6",0],"restore":["M12 4v11M7.5 10.5 12 15l4.5-4.5M5 14v6h14v-6",0],"pencil":["M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10zM13 7.5l3.5 3.5",0],"dice":["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01",0]};
@@ -323,7 +724,7 @@ const SVG = "http://www.w3.org/2000/svg";
 function icon(name, size = 24) {
   const [d, filled] = ICONS[name] || ICONS.info, s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", size); s.setAttribute("height", size);
-  s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "ic");
+  s.setAttribute("aria-hidden", "true"); s.setAttribute("class", name === "back" || name === "chevron" ? "ic mirror" : "ic");
   p.setAttribute("d", d);
   if (filled) p.setAttribute("fill", "currentColor");
   else for (const [k, v] of [["fill", "none"], ["stroke", "currentColor"], ["stroke-width", name === "more" ? 2.8 : 1.8],
@@ -461,10 +862,9 @@ async function net(url, asBlob) {
   }
   throw last || new Error("offline");
 }
-const loading = box => { box.innerHTML = ""; box.append(el("p", {class: "sub"}, "Loading…  در حال بارگذاری…")); };
+const loading = box => { box.innerHTML = ""; box.append(el("p", {class: "sub"}, "Loading…")); };
 const failed = (box, err, what) => { box.innerHTML = ""; box.append(el("p", {class: "sub"},
-  "Couldn't reach " + what + " (" + err.message + "). Check the internet; for free books, open AI Reader from the laptop "
-  + "(serve.py), which fetches them for this device.")); };
+  t("Couldn't reach {0} ({1}). Check the internet; for free books, open AI Reader from the laptop (serve.py), which fetches them for this device.", what, err.message))); };
 
 // ---------------------------------------------------------------- AI: Claude, ChatGPT or Gemini, and read aloud
 // The question opens in the AI's own site (or its app, when installed) and is copied too.
@@ -480,12 +880,12 @@ function askAI(question, k = mainAI()) {
   if (navigator.clipboard) navigator.clipboard.writeText(question).catch(() => {});
   const q = question.length > 6000 ? question.slice(0, 6000) + "…" : question;
   window.open(ai.url(q), "_blank");
-  toast(ai.paste ? "Opening " + ai.name + ". The question is copied: paste it there."
-    : "Opening " + ai.name + ". The question is also copied, in case you need to paste it.");
+  toast(ai.paste ? t("Opening {0}. The question is copied: paste it there.", ai.name)
+    : t("Opening {0}. The question is also copied, in case you need to paste it.", ai.name));
 }
 /** "Ask another AI…": pick Claude, ChatGPT or Gemini for this one question. */
 function chooseAI(then) {
-  menu("Ask with", Object.keys(AIS).map(k => [AIS[k].name + (k === mainAI() ? " · main" : ""), () => then(k), "sparkles"]));
+  menu("Ask with", Object.keys(AIS).map(k => [k === mainAI() ? t("{0} · main", AIS[k].name) : AIS[k].name, () => then(k), "sparkles"]));
 }
 const otherAI = then => ["Ask another AI…", () => chooseAI(then), "more"];
 const aiLang = () => store.get("ai_fa", false) ? "\n\nAnswer in Persian (فارسی)." : "";
@@ -532,9 +932,9 @@ function addNote(text) {
   store.set("notes", all); toast("Saved in Notes");
 }
 function markdown(book, title) {
-  let md = "# " + title + "\n\n_Highlights from AI Reader, " + new Date().toLocaleDateString() + "_\n\n", part = -1;
+  let md = "# " + title + "\n\n_" + t("Highlights from AI Reader, {0}", new Date().toLocaleDateString(LOCALE)) + "_\n\n", part = -1;
   for (const h of highlights(book)) {
-    if (h.part !== part) { part = h.part; md += "## Part " + (part + 1) + "\n\n"; }
+    if (h.part !== part) { part = h.part; md += "## " + t("Part {0}", part + 1) + "\n\n"; }
     md += "> " + h.text.replace(/\n/g, "\n> ") + "\n" + (h.note ? "\n" + h.note + "\n" : "") + "\n";
   }
   return md;
@@ -578,7 +978,7 @@ function pickFiles() {
   const input = el("input", {type: "file", multiple: true, accept: ".epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain", style: "display:none"});
   input.addEventListener("change", async () => {
     toast("Adding…");
-    for (const f of input.files) { try { await addBookFile(f); } catch (e) { toast("Couldn't add " + f.name + ": " + e.message); } }
+    for (const f of input.files) { try { await addBookFile(f); } catch (e) { toast(t("Couldn't add {0}: {1}", f.name, e.message)); } }
     input.remove(); show(current === "home" ? "home" : "library", false);
   });
   document.body.append(input); input.click();
@@ -778,7 +1178,7 @@ async function nextCover() {
   nextCover();
 }
 const progress = b => b.total ? Math.min(1, (b.pos + (b.type === "pdf" ? 1 : (b.scroll || 0) / 1000)) / b.total) : 0;
-const pctText = b => { const p = progress(b); return !b.total ? "" : p >= 0.995 ? "Finished" : Math.max(1, Math.round(p * 100)) + "%"; };
+const pctText = b => { const p = progress(b); return !b.total ? "" : p >= 0.995 ? "Finished" : t("{0}%", Math.max(1, Math.round(p * 100))); };
 
 // ---------------------------------------------------------------- Home
 function ring(frac) {
@@ -812,24 +1212,24 @@ PAGES.home = () => {
   for (let i = 6; i >= 0; i--) {
     const m = minutes(i), d = new Date(); d.setDate(d.getDate() - i);
     week.append(el("div", {class: i ? "" : "today"}, el("i", {class: m >= g ? "met" : m > 0 ? "some" : ""}, m >= g ? "✓" : ""),
-      d.toLocaleDateString(undefined, {weekday: "narrow"})));
+      d.toLocaleDateString(LOCALE, {weekday: "narrow"})));
   }
   app.append(el("div", {class: "sec"}, "Reading Goals"),
     el("button", {class: "card", onclick: chooseGoal, "aria-label": "Daily reading goal"},
-      el("div", {class: "goal"}, (() => { const r = ring(today / g); r.append(el("b", {}, el("span", {}, String(today), el("small", {}, "of " + g + " min")))); return r; })(),
+      el("div", {class: "goal"}, (() => { const r = ring(today / g); r.append(el("b", {}, el("span", {}, num(today), el("small", {}, t("of {0} min", g))))); return r; })(),
         el("div", {style: "flex:1"}, el("div", {style: "font-size:20px;font-weight:700"}, "Today’s Reading"),
-          el("div", {class: "sub"}, today >= g ? "Goal reached. Well done!" : (g - today) + " minutes to reach your goal"),
-          st ? el("div", {class: "streak"}, "🔥 " + st + (st === 1 ? " day" : " days") + " in a row") : el("div", {class: "sub", style: "margin-top:6px"}, "Read today to start a streak"))),
+          el("div", {class: "sub"}, today >= g ? "Goal reached. Well done!" : t("{0} minutes to reach your goal", g - today)),
+          st ? el("div", {class: "streak"}, t(st === 1 ? "🔥 {0} day in a row" : "🔥 {0} days in a row", st)) : el("div", {class: "sub", style: "margin-top:6px"}, "Read today to start a streak"))),
       week));
   app.append(el("div", {class: "sec"}, "More to Explore"),
     el("div", {class: "tiles"},
       el("button", {class: "tile hafez", onclick: () => show("poem", true, {faal: 1})}, icon("dice", 30), el("b", {dir: "rtl", style: "font-family:ARVazir,system-ui"}, "فال حافظ"), el("span", {}, "Make a wish, then tap")),
       el("button", {class: "tile free", onclick: () => show("discover", false)}, icon("globe", 30), el("b", {}, "Free Classics"), el("span", {}, "75,000 books from Gutenberg")),
-      el("button", {class: "tile saved", onclick: () => show("saved", false)}, icon("highlighter", 30), el("b", {}, "Highlights"), el("span", {}, highlights().length + " saved")),
-      el("button", {class: "tile words", onclick: () => { store.set("savedtab", "words"); show("saved", false); }}, icon("star", 30), el("b", {}, "Words"), el("span", {}, store.get("words", []).length + " to learn"))));
+      el("button", {class: "tile saved", onclick: () => show("saved", false)}, icon("highlighter", 30), el("b", {}, "Highlights"), el("span", {}, t("{0} saved", highlights().length))),
+      el("button", {class: "tile words", onclick: () => { store.set("savedtab", "words"); show("saved", false); }}, icon("star", 30), el("b", {}, "Words"), el("span", {}, t("{0} to learn", store.get("words", []).length)))));
 };
 function chooseGoal() {
-  menu("Daily reading goal", [10, 15, 20, 30, 45, 60, 90].map(m => [m + " minutes a day", () => { store.set("goal", m); show(current, false); }, m === goal() ? "target" : null]));
+  menu("Daily reading goal", [10, 15, 20, 30, 45, 60, 90].map(m => [t("{0} minutes a day", m), () => { store.set("goal", m); show(current, false); }, m === goal() ? "target" : null]));
 }
 
 // ---------------------------------------------------------------- Library
@@ -869,7 +1269,7 @@ PAGES.library = () => {
 function sortMenu() {
   const s = store.get("sort", "recent");
   menu("Sort by", [["Recent", "recent"], ["Title", "title"], ["Progress", "progress"]].map(([label, k]) =>
-    [label + (s === k ? "  ✓" : ""), () => { store.set("sort", k); show("library", false); }]));
+    [tr(label) + (s === k ? "  ✓" : ""), () => { store.set("sort", k); show("library", false); }]));
 }
 function bookMenu(b) {
   menu(b.title, [
@@ -880,7 +1280,7 @@ function bookMenu(b) {
       if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {});
       else { const a = el("a", {href: URL.createObjectURL(file), download: file.name}); document.body.append(a); a.click(); a.remove(); } }, "share"],
     progress(b) < 0.995 && b.total ? ["Mark as finished", () => { saveBook({...b, pos: b.total - 1, scroll: 1000}); show(current, false); }, "target"] : null,
-    ["Remove from Library", () => { if (!confirm("Remove “" + b.title + "”?")) return;
+    ["Remove from Library", () => { if (!confirm(t("Remove “{0}”?", b.title))) return;
       store.set("library", library().filter(x => x.id !== b.id)); delFile(b.id); delFile("cover:" + b.id); show(current, false); }, "trash", true],
   ]);
 }
@@ -920,7 +1320,7 @@ function themesSheet(apply, pdf) {
     const o = rOpts();
     if (!pdf) body.append(el("div", {class: "sizebar"},
       el("button", {"aria-label": "Smaller text", onclick: () => set("fs", Math.max(0.7, +(o.fs - 0.1).toFixed(2)))}, el("span", {style: "font-size:16px"}, "A")),
-      el("div", {}, Math.round(o.fs * 100) + "%"),
+      el("div", {}, t("{0}%", Math.round(o.fs * 100))),
       el("button", {"aria-label": "Bigger text", onclick: () => set("fs", Math.min(2.4, +(o.fs + 0.1).toFixed(2)))}, el("span", {style: "font-size:26px"}, "A"))));
     body.append(el("div", {class: "themes"}, Object.entries(THEMES).map(([k, t]) =>
       el("button", {class: "theme" + (o.theme === k ? " on" : ""), style: "background:" + t.paper + ";color:" + t.ink, onclick: () => set("rtheme", k)},
@@ -1006,18 +1406,18 @@ PAGES.read = async ({id}) => {
   let epub = null, parts = null, part = b.pos || 0, total = 1, revoke = null, title = b.title;
   try {
     const file = await getFile(b.id);
-    if (!file) throw new Error("the file is missing: add it again");
+    if (!file) throw new Error(tr("the file is missing: add it again"));
     if (b.type === "epub") { epub = await Epub.open(file); total = epub.chapters.length; }
     else { parts = textParts(await file.text()); total = parts.length; }
-  } catch (e) { bookEl.innerHTML = ""; bookEl.append(el("p", {}, "⚠️ Couldn't open this book: " + e.message)); return; }
+  } catch (e) { bookEl.innerHTML = ""; bookEl.append(el("p", {}, t("⚠️ Couldn't open this book: {0}", tr(e.message)))); return; }
   if (!bookEl.isConnected) return;  // left the page while the book was opening
   part = Math.min(part, total - 1);
 
   countReadingTime();
 
   const where = () => Math.round(1000 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
-  const chapter = () => { const t = epub && epub.toc.filter(t => t.part <= part).pop(); return t ? t.label : "Part " + (part + 1) + " of " + total; };
-  const tell = () => { const f = Math.min(1, (part + Math.min(1, where() / 1000)) / total); ch.progress(chapter() + " · " + Math.round(f * 100) + "%", f); };
+  const chapter = () => { const t = epub && epub.toc.filter(t => t.part <= part).pop(); return t ? t.label : tr("Part {0} of {1}").replace("{0}", num(part + 1)).replace("{1}", num(total)); };
+  const tell = () => { const f = Math.min(1, (part + Math.min(1, where() / 1000)) / total); ch.progress(chapter() + " · " + t("{0}%", Math.round(f * 100)), f); };
   const save = () => { const cur = library().find(x => x.id === id); if (cur) saveBook({...cur, pos: part, total, scroll: where(), opened: Date.now()}); };
   let saveT = 0;
   const onScroll = () => { clearTimeout(saveT); saveT = setTimeout(() => { save(); tell(); }, 400); };
@@ -1070,9 +1470,9 @@ PAGES.read = async ({id}) => {
     const h = highlights(id).find(x => x.time === time); if (!h) return;
     const q = () => "Explain this passage from “" + title + "”:\n\n" + h.text + (h.note ? "\n\nMy note: " + h.note : "") + aiLang();
     menu(h.text.length > 140 ? h.text.slice(0, 140) + "…" : h.text, [
-      ["Ask " + aiName() + " about it", () => askAI(q()), "sparkles"],
+      [t("Ask {0} about it", aiName()), () => askAI(q()), "sparkles"],
       otherAI(k => askAI(q(), k)),
-      [h.note ? "Edit note" : "Add a note", () => { const n = prompt("Your note", h.note || ""); if (n === null) return;
+      [h.note ? "Edit note" : "Add a note", () => { const n = prompt(tr("Your note"), h.note || ""); if (n === null) return;
         store.set("highlights", store.get("highlights", []).map(x => x.time === time ? {...x, note: n.trim()} : x)); toast("Saved"); }, "pencil"],
       ["Change colour", () => { const keys = Object.keys(HL), next = keys[(keys.indexOf(h.color) + 1) % keys.length];
         store.set("highlights", store.get("highlights", []).map(x => x.time === time ? {...x, color: next} : x)); render(where()); }, "highlighter"],
@@ -1104,9 +1504,9 @@ PAGES.read = async ({id}) => {
       const btn = (ic, label, fn) => el("button", {onclick: () => { hidePop(); fn(); }}, icon(ic, 20), label);
       pop = el("div", {class: "callout", role: "toolbar", "aria-label": "Selected text"},
         Object.entries(HL).map(([k, c]) => el("button", {class: "dot" + (store.get("hl_color", "yellow") === k ? " on" : ""), style: "background:" + c,
-          "aria-label": "Highlight " + k, title: "Highlight", onclick: () => mark(k)})),
+          "aria-label": t("Highlight {0}", tr(k)), title: "Highlight", onclick: () => mark(k)})),
         el("hr"),
-        btn("sparkles", "Ask " + aiName(), () => askAI((oneWord ? wordQuestion(text, sentence) : "Explain this passage from “" + title + "”:\n\n" + text) + aiLang())),
+        btn("sparkles", t("Ask {0}", aiName()), () => askAI((oneWord ? wordQuestion(text, sentence) : "Explain this passage from “" + title + "”:\n\n" + text) + aiLang())),
         oneWord ? btn("star", "Word", () => toast(addWord(text, sentence, title) ? "Saved in Words" : "Already in Words")) : null,
         btn("note", "Note", () => addNote("“" + text + "”\n— " + title)),
         btn("copy", "Copy", () => navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast("Copied"))));
@@ -1120,7 +1520,7 @@ PAGES.read = async ({id}) => {
 
   function contents() {
     const items = epub && epub.toc.length ? epub.toc.map(t => [t.label, () => go(t.part), t.part === part ? "book" : null])
-      : Array.from({length: total}, (_, i) => ["Part " + (i + 1), () => go(i), i === part ? "book" : null]);
+      : Array.from({length: total}, (_, i) => [t("Part {0}", i + 1), () => go(i), i === part ? "book" : null]);
     menu("Contents", items);
   }
   function helper(ai = mainAI(), sel = (getSelection() || "").toString().trim()) {
@@ -1130,7 +1530,7 @@ PAGES.read = async ({id}) => {
     HELP.forEach(([label, prompt, ic]) => items.push([label, () => askAI(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + text, ai), ic]));
     items.push(otherAI(k => helper(k, sel)));
     items.push(persianToggle(() => helper(ai, sel)));
-    menu("Reading helper · asks " + aiName(ai) + " about this part", items);
+    menu(t("Reading helper · asks {0} about this part", aiName(ai)), items);
   }
 
   // read aloud: paragraph after paragraph, then the next part
@@ -1192,12 +1592,12 @@ PAGES.pdf = async ({id}) => {
   let doc = null, current = 0, total = 0;
   try {
     const file = await getFile(b.id);
-    if (!file) throw new Error("the file is missing: add it again");
+    if (!file) throw new Error(tr("the file is missing: add it again"));
     const lib = await loadPdfjs();
     doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), cMapUrl: "pdfjs/cmaps/", cMapPacked: true,
       standardFontDataUrl: "pdfjs/standard_fonts/", isEvalSupported: false}).promise;
   } catch (e) {
-    status.textContent = "⚠️ Couldn't open this PDF: " + (e.name === "PasswordException" ? "it has a password" : e.message);
+    status.textContent = t("⚠️ Couldn't open this PDF: {0}", e.name === "PasswordException" ? tr("it has a password") : tr(e.message));
     return;
   }
   if (!pagesEl.isConnected) { doc.destroy(); return; }
@@ -1252,7 +1652,7 @@ PAGES.pdf = async ({id}) => {
   function refresh() {
     for (const i of [...drawn.keys()]) if (Math.abs(i - current) > 3) forget(i);
     for (let i = current - 1; i <= current + 2; i++) draw(i);
-    ch.progress("Page " + (current + 1) + " of " + total + " · " + Math.round((current + 1) * 100 / total) + "%", (current + 1) / total);
+    ch.progress(t("Page {0} of {1}", current + 1, total) + " · " + t("{0}%", Math.round((current + 1) * 100 / total)), (current + 1) / total);
   }
   function whichPage() {
     const line = window.innerHeight * 0.4;
@@ -1275,12 +1675,12 @@ PAGES.pdf = async ({id}) => {
     window.scrollTo(0, boxes[p].getBoundingClientRect().top + scrollY - 70);
   }
   ch.mid.setAttribute("aria-label", "Go to page");
-  ch.mid.addEventListener("click", () => { const n = parseInt(prompt("Go to page (1–" + total + ")", current + 1), 10);
+  ch.mid.addEventListener("click", () => { const n = parseInt(String(prompt(t("Go to page (1–{0})", total), current + 1)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)), 10);
     if (n >= 1 && n <= total) goTo(n - 1); });
   function zoomBy(d) {
     zoom = Math.max(1, Math.min(3, zoom + d)); store.set("pdfzoom", zoom);
     for (const i of [...drawn.keys()]) forget(i);
-    layout(); goTo(current); toast(Math.round(zoom * 100) + "%");
+    layout(); goTo(current); toast(t("{0}%", Math.round(zoom * 100)));
   }
 
   // AI and read aloud use the page's text (a scanned page has none)
@@ -1292,15 +1692,15 @@ PAGES.pdf = async ({id}) => {
     const text = await pageText(current).catch(() => "");
     const where = "(This is page " + (current + 1) + " of “" + b.title + "”.)";
     const items = [];
-    if (!text) items.push(["This page is a picture: how to ask about it", () => toast("Take a screenshot, then share it to the " + aiName(ai) + " app with your question."), "info"]);
+    if (!text) items.push(["This page is a picture: how to ask about it", () => toast(t("Take a screenshot, then share it to the {0} app with your question.", aiName(ai))), "info"]);
     else {
       items.push(["Explain this page", () => askAI("Explain this page simply. " + where + aiLang() + "\n\n---\n" + text, ai), "quote"]);
       HELP.forEach(([label, prompt, ic]) => items.push([label, () => askAI(prompt.replace("%s", b.title) + " " + where + aiLang() + "\n\n---\n" + text, ai), ic]));
       items.push(otherAI(k => helper(k)));
     }
-    items.push(["Note about this page", () => { const n = prompt("Your note about page " + (current + 1)); if (n && n.trim()) addNote(n.trim() + "\n— " + b.title + ", page " + (current + 1)); }, "pencil"]);
+    items.push(["Note about this page", () => { const n = prompt(t("Your note about page {0}", current + 1)); if (n && n.trim()) addNote(n.trim() + "\n— " + t("{0}, page {1}", b.title, current + 1)); }, "pencil"]);
     items.push(persianToggle(() => helper(ai)));
-    menu("Reading helper · asks " + aiName(ai) + " about page " + (current + 1), items);
+    menu(t("Reading helper · asks {0} about page {1}", aiName(ai), current + 1), items);
   }
   let listening = false;
   function stopListening() { listening = false; sayBtn.classList.remove("on"); if (window.speechSynthesis) speechSynthesis.cancel(); }
@@ -1348,7 +1748,7 @@ PAGES.saved = (arg = {}) => {
       box.append(el("div", {class: "group"}, list.slice().reverse().map(h => el("button", {class: "hl", onclick: () => hlMenu(h)},
         el("q", {dir: "auto", style: "border-color:" + (HL[h.color] || HL.yellow)}, h.text),
         h.note ? el("div", {class: "hlnote", dir: "auto"}, h.note) : null,
-        el("small", {}, "Part " + (h.part + 1) + " · " + new Date(h.time).toLocaleDateString())))));
+        el("small", {}, t("Part {0}", h.part + 1) + " · " + new Date(h.time).toLocaleDateString(LOCALE))))));
     }
   }
   function hlMenu(h) {
@@ -1356,9 +1756,9 @@ PAGES.saved = (arg = {}) => {
     menu(h.text.length > 140 ? h.text.slice(0, 140) + "…" : h.text, [
       ["Open in the book", () => { const b = library().find(x => x.id === h.book); if (!b) return toast("That book is no longer in the Library.");
         saveBook({...b, pos: h.part, scroll: 0}); openBook({...b, pos: h.part, scroll: 0}); }, "book"],
-      ["Ask " + aiName() + " about it", () => askAI(q), "sparkles"],
+      [t("Ask {0} about it", aiName()), () => askAI(q), "sparkles"],
       otherAI(k => askAI(q, k)),
-      [h.note ? "Edit note" : "Add a note", () => { const n = prompt("Your note", h.note || ""); if (n === null) return;
+      [h.note ? "Edit note" : "Add a note", () => { const n = prompt(tr("Your note"), h.note || ""); if (n === null) return;
         store.set("highlights", store.get("highlights", []).map(x => x.time === h.time ? {...x, note: n.trim()} : x)); draw(); }, "pencil"],
       ["Copy to Notes", () => addNote("“" + h.text + "”\n— " + h.title + (h.note ? "\n\n" + h.note : "")), "note"],
       ["Copy", () => navigator.clipboard && navigator.clipboard.writeText(h.text).then(() => toast("Copied")), "copy"],
@@ -1366,9 +1766,9 @@ PAGES.saved = (arg = {}) => {
   }
   function exportMenu(bid, title) {
     const md = markdown(bid, title);
-    menu("Export highlights of “" + title + "”", [
-      ["Share (Notes, Obsidian, email…)", () => shareText(title + " – highlights", md), "share"],
-      ["Download as Markdown", () => { const a = el("a", {href: URL.createObjectURL(new Blob([md], {type: "text/markdown"})), download: safeName(title) + " - highlights.md"});
+    menu(t("Export highlights of “{0}”", title), [
+      ["Share (Notes, Obsidian, email…)", () => shareText(t("{0}: highlights", title), md), "share"],
+      ["Download as Markdown", () => { const a = el("a", {href: URL.createObjectURL(new Blob([md], {type: "text/markdown"})), download: safeName(title) + " - " + tr("highlights") + ".md"});
         document.body.append(a); a.click(); a.remove(); }, "download"],
       ["Copy to Notes", () => addNote(md), "note"]]);
   }
@@ -1376,14 +1776,14 @@ PAGES.saved = (arg = {}) => {
     const all = store.get("words", []).slice().reverse();
     if (!all.length) return box.append(empty("star", "No words yet", "In a book, select one word and tap Word."));
     box.append(el("div", {class: "group"}, all.map(w => row(null, null, el("b", {}, w.word), w.sentence || w.book, undefined, () => menu(w.word, [
-      ["Meaning " + (persian(w.word) ? "in English" : "in Persian") + " (" + aiName() + ")", () => askAI(wordQuestion(w.word, w.sentence)), "sparkles"],
+      [t(persian(w.word) ? "Meaning in English ({0})" : "Meaning in Persian ({0})", aiName()), () => askAI(wordQuestion(w.word, w.sentence)), "sparkles"],
       otherAI(k => askAI(wordQuestion(w.word, w.sentence), k)),
       ["Wiktionary", () => window.open("https://" + (persian(w.word) ? "fa" : "en") + ".wiktionary.org/wiki/" + encodeURIComponent(w.word), "_blank"), "globe"],
       ["Say it", () => speak(w.word, persian(w.word) ? "fa-IR" : "en-US"), "speaker"],
       ["Delete", () => { store.set("words", store.get("words", []).filter(x => x.time !== w.time)); draw(); }, "trash", true]])))));
   }
   function drawNotes() {
-    right.append(navBtn("share", "Share all notes", () => shareText("Notes", store.get("notes", []).map(n => n.text).join("\n\n———\n\n"))),
+    right.append(navBtn("share", "Share all notes", () => shareText(tr("Notes"), store.get("notes", []).map(n => n.text).join("\n\n———\n\n"))),
       navBtn("plus", "New note", () => edit(-1)));
     const all = store.get("notes", []);
     if (!all.length) return box.append(empty("note", "No notes yet", "Write anything, or save text and poems from a book.",
@@ -1438,7 +1838,7 @@ PAGES.discover = () => {
         g.append(el("button", {class: "row", style: "padding-top:12px;padding-bottom:12px", onclick: () => epub ? bookSheet(b, who, epub, pic) : toast("No EPUB of this one")},
           thumb(pic, {id: "g" + b.id, title: b.title, author: who}),
           el("div", {class: "grow"}, el("div", {style: "font-weight:600;line-height:1.25"}, b.title), el("small", {}, who || "Unknown author"),
-            el("small", {}, (b.languages || []).join(", ").toUpperCase() + (b.download_count ? " · " + b.download_count.toLocaleString() + " downloads" : ""))),
+            el("small", {}, (b.languages || []).join(", ").toUpperCase() + (b.download_count ? " · " + t("{0} downloads", b.download_count) : ""))),
           el("span", {class: "pill light"}, library().some(x => x.id === "gutenberg-" + b.id) ? "Read" : "Get")));
       });
       if (d.next) results.append(el("button", {class: "btn2", style: "width:100%", onclick: () => go(d.next)}, "More"));
@@ -1464,12 +1864,12 @@ PAGES.discover = () => {
         el("div", {class: "sub"}, "Free · Project Gutenberg"))),
       el("button", {class: "btn", style: "width:100%", onclick: async e => {
         if (library().some(x => x.id === id)) { close(); return openBook(library().find(x => x.id === id)); }
-        e.currentTarget.disabled = true; status.textContent = "Downloading…";
+        e.currentTarget.disabled = true; status.textContent = tr("Downloading…");
         try {
           const blob = await net(epub, true);
           await addBookFile(new File([blob], safeName(b.title) + ".epub", {type: "application/epub+zip"}), {id, title: b.title, author: who, gid: b.id});
           close(); openBook(library().find(x => x.id === id));
-        } catch (err) { e.target.disabled = false; status.textContent = "⚠️ " + err.message + " — open AI Reader from the laptop (serve.py) to download free books."; }
+        } catch (err) { e.target.disabled = false; status.textContent = t("⚠️ {0}. Open AI Reader from the laptop (serve.py) to download free books.", err.message); }
       }}, icon(have ? "book" : "download", 22), have ? "Read" : "Get and read"),
       status, about ? el("p", {style: "font-size:15px;line-height:1.5;color:var(--sub)"}, about + (about.length >= 600 ? "…" : "")) : null);
     return close;
@@ -1481,7 +1881,7 @@ PAGES.discover = () => {
       el("div", {class: "group", dir: "rtl"}, POETS.map(([name, cat], i) =>
         el("button", {class: "row", style: "text-align:right", onclick: () => show("poem", true, {cat, title: name})},
           el("div", {class: "avatar", style: "background:" + AVATAR[i % AVATAR.length]}, name[0]),
-          el("div", {class: "grow", style: "font-size:18px"}, name), el("span", {class: "chev", style: "transform:scaleX(-1)"}, icon("chevron", 18))))));
+          el("div", {class: "grow", style: "font-size:18px"}, name), el("span", {class: "chev"}, icon("chevron", 18))))));
   }
   function stores() {
     pane.append(el("div", {class: "group"}, STORES.map(([name, url, about], i) =>
@@ -1505,7 +1905,7 @@ PAGES.poem = (arg = {}) => {
       box.innerHTML = "";
       const g = el("div", {class: "group"});
       (d.cat.children || []).forEach(c => g.append(el("button", {class: "row", style: "text-align:right", onclick: () => show("poem", true, {cat: c.id, title: c.title})},
-        chip("library", "purple"), el("div", {class: "grow"}, c.title), el("span", {class: "chev", style: "transform:scaleX(-1)"}, icon("chevron", 18)))));
+        chip("library", "purple"), el("div", {class: "grow"}, c.title), el("span", {class: "chev"}, icon("chevron", 18)))));
       (d.cat.poems || []).forEach(p => g.append(el("button", {class: "row", style: "text-align:right", onclick: () => show("poem", true, {poem: p.id, title: p.title})},
         el("div", {class: "grow"}, p.title, el("small", {}, p.excerpt || "")))));
       box.append(g.children.length ? g : el("p", {class: "sub"}, "خالی است · Nothing here"));
@@ -1552,7 +1952,9 @@ PAGES.settings = () => {
   document.body.classList.add("grouped");
   page("Settings", "Home");
   const re = () => { applyLook(); show("settings", false); };
-  app.append(el("div", {class: "h"}, "Appearance"),
+  app.append(el("div", {class: "h"}, "Language"),
+    seg([["auto", "Automatic"], ["en", "English"], ["fa", "فارسی"]], store.get("lang", "auto"), v => { store.set("lang", v); location.reload(); }),
+    el("div", {class: "h"}, "Appearance"),
     seg([["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]], store.get("theme", "auto"), v => { store.set("theme", v); re(); }),
     el("div", {class: "h"}, "Text size"),
     seg([["small", "Small"], ["medium", "Medium"], ["large", "Large"]], store.get("uisize", "medium"), v => { store.set("uisize", v); re(); }),
@@ -1560,22 +1962,22 @@ PAGES.settings = () => {
       row("page", "gray", "Black & white screen", "Outlines instead of colours, for greyscale or e-ink", toggle(store.get("bw", "off") === "on", v => { store.set("bw", v ? "on" : "off"); re(); }))),
     el("div", {class: "h"}, "Reading"),
     el("div", {class: "group"},
-      row("target", "orange", "Daily goal", null, el("span", {class: "val"}, goal() + " min"), chooseGoal),
-      row("speaker", "blue", "Read-aloud speed", null, el("span", {class: "val"}, RATES[store.get("tts_rate", 1)] + "×"),
-        () => menu("Read-aloud speed", RATES.map((r, i) => [r + "×", () => { store.set("tts_rate", i); re(); }, i === store.get("tts_rate", 1) ? "speaker" : null])))),
+      row("target", "orange", "Daily goal", null, el("span", {class: "val"}, t("{0} min", goal())), chooseGoal),
+      row("speaker", "blue", "Read-aloud speed", null, el("span", {class: "val"}, num(RATES[store.get("tts_rate", 1)]) + "×"),
+        () => menu("Read-aloud speed", RATES.map((r, i) => [num(r) + "×", () => { store.set("tts_rate", i); re(); }, i === store.get("tts_rate", 1) ? "speaker" : null])))),
     el("div", {class: "h"}, "AI"),
     el("div", {class: "group"},
       row("sparkles", AIS[mainAI()].color, "Main AI", null, el("span", {class: "val"}, aiName()),
         () => menu("Main AI", Object.keys(AIS).map(k => [AIS[k].name, () => { store.set("ai", k); re(); }, k === mainAI() ? "sparkles" : null]))),
       row("globe", "purple", "Answers in Persian", "The reading helper asks the AI to answer in فارسی", toggle(store.get("ai_fa", false), v => store.set("ai_fa", v)))),
-    el("div", {class: "foot-note"}, "Questions open in " + aiName() + " (its app, if installed) and are copied too. "
-      + "Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini. " + (AIS[mainAI()].note || "")),
+    el("div", {class: "foot-note"}, t("Questions open in {0} (its app, if installed) and are copied too.", aiName()) + " "
+      + tr("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini.") + (AIS[mainAI()].note ? " " + tr(AIS[mainAI()].note) : "")),
     el("div", {class: "h"}, "Your data"),
     el("div", {class: "group"},
       row("backup", "green", "Back up", "Highlights, words, notes and reading time", undefined, backup),
       row("restore", "teal", "Restore from a backup", "Adds what's in the file; nothing is deleted", undefined, restore)),
-    el("div", {class: "foot-note"}, "The same file works in the Android app, so it also moves your data between devices. "
-      + "Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app."),
+    el("div", {class: "foot-note"}, tr("The same file works in the Android app, so it also moves your data between devices.") + " "
+      + tr("Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.")),
     el("div", {class: "group"},
       el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"},
         chip("info", "indigo"), el("div", {class: "grow"}, "About AI Reader", el("small", {}, "Open source (GPL-3.0) · help and the Android app")), chev()),
@@ -1593,7 +1995,7 @@ function restore() {
   input.addEventListener("change", async () => {
     try {
       const data = JSON.parse(await input.files[0].text());
-      if (data.app !== "ai-reader") throw new Error("not an AI Reader backup");
+      if (data.app !== "ai-reader") throw new Error(tr("not an AI Reader backup"));
       // adds what isn't here yet (same rules as the Android app's Backup.java), so nothing is lost
       const ids = {highlights: h => h.time + "\n" + h.text, words: w => String(w.word).toLowerCase(), notes: n => n.id + "\n" + n.text};
       let added = 0;
@@ -1609,8 +2011,8 @@ function restore() {
         store.set("minutes", all);
       }
       if (data.goal) store.set("goal", data.goal);
-      toast("Restored: " + added + (added === 1 ? " item" : " items") + " added");
-    } catch (e) { toast("Couldn't restore: " + e.message); }
+      toast(t(added === 1 ? "Restored: {0} item added" : "Restored: {0} items added", added));
+    } catch (e) { toast(t("Couldn't restore: {0}", e.message)); }
     input.remove();
   });
   document.body.append(input); input.click();

@@ -67,16 +67,16 @@ final class Backup {
                     }
                 }
                 int added = restore(a, new JSONObject(buf.toString("UTF-8")));
-                toast(a, "Restored: " + added + (added == 1 ? " item" : " items") + " added");
+                toast(a, L.t(added == 1 ? "Restored: {0} item added" : "Restored: {0} items added", added));
             }
         } catch (IOException | JSONException | RuntimeException e) {
-            toast(a, (request == SAVE ? "Couldn't back up: " : "Couldn't restore: ") + e.getMessage());
+            toast(a, L.t(request == SAVE ? "Couldn't back up: {0}" : "Couldn't restore: {0}", L.tr(e.getMessage())));
         }
         return true;
     }
 
     private static void toast(Context c, String s) {
-        Toast.makeText(c, s, Toast.LENGTH_LONG).show();
+        L.toast(c, s, Toast.LENGTH_LONG).show();
     }
 
     private static SharedPreferences prefs(Context c) {

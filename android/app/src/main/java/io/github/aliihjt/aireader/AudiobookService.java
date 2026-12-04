@@ -66,6 +66,7 @@ public class AudiobookService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        L.init(this);
         audio = getSystemService(AudioManager.class);
         wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AIReader:audiobook");
         session = new MediaSession(this, "AI Reader audiobook");
@@ -99,7 +100,7 @@ public class AudiobookService extends Service {
         tts = new TextToSpeech(this, status -> main.post(() -> {
             ttsReady = status == TextToSpeech.SUCCESS;
             if (!ttsReady) {
-                Toast.makeText(this, "No text-to-speech engine installed.", Toast.LENGTH_LONG).show();
+                L.toast(this, "No text-to-speech engine installed.", Toast.LENGTH_LONG).show();
                 stopSelf();
                 return;
             }
@@ -180,7 +181,7 @@ public class AudiobookService extends Service {
                 });
             } catch (Exception e) {
                 main.post(() -> {
-                    Toast.makeText(this, "Can't read this book aloud: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    L.toast(this, L.t("Can't read this book aloud: {0}", L.tr(e.getMessage())), Toast.LENGTH_LONG).show();
                     stopSelf();
                 });
             }
@@ -254,7 +255,7 @@ public class AudiobookService extends Service {
 
     private void nextPart() {
         if (part + 1 >= total) {
-            Toast.makeText(this, "📕 The end of “" + title + "”", Toast.LENGTH_LONG).show();
+            L.toast(this, L.t("📕 The end of “{0}”", title), Toast.LENGTH_LONG).show();
             stopSelf();
             return;
         }
@@ -268,7 +269,7 @@ public class AudiobookService extends Service {
                 | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP;
         session.setPlaybackState(new PlaybackState.Builder().setActions(actions)
                 .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, para, 1f).build());
-        String where = (total > 1 ? "Part " + (part + 1) + " of " + total + " · " : "") + "paragraph " + (para + 1);
+        String where = (total > 1 ? L.t("Part {0} of {1}", part + 1, total) + " · " : "") + L.t("paragraph {0}", para + 1);
         session.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, where).build());
         showNotification(where);
@@ -281,7 +282,7 @@ public class AudiobookService extends Service {
 
     private void showNotification(String text) {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Audiobook", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, L.tr("Audiobook"), NotificationManager.IMPORTANCE_LOW));
         Intent open = new Intent(this, ReaderActivity.class).putExtra("uri", uri).putExtra("title", title)
                 .putExtra("type", type).putExtra("pos", part);
         Notification n = new Notification.Builder(this, CHANNEL)

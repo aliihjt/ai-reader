@@ -110,7 +110,7 @@ final class ReadingData {
     static String weekdayLetter(int daysAgo) {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.DAY_OF_YEAR, -daysAgo);
-        return new SimpleDateFormat("EEEEE", Locale.getDefault()).format(cal.getTime());
+        return new SimpleDateFormat("EEEEE", L.locale()).format(cal.getTime());
     }
 
     // ---- highlights ----
@@ -169,13 +169,16 @@ final class ReadingData {
     /** One book's highlights and notes as Markdown, ready for Notes, Obsidian or a computer. */
     static String markdown(Context c, String book, String title) {
         StringBuilder md = new StringBuilder("# ").append(title).append("\n\n");
-        String date = new SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(new Date());
-        md.append("_Highlights from AI Reader, ").append(date).append("_\n\n");
+        String date = L.fa  // the Iranian (Solar Hijri) calendar in Persian
+                ? android.icu.text.DateFormat.getDateInstance(android.icu.text.DateFormat.LONG,
+                        new android.icu.util.ULocale("fa_IR@calendar=persian")).format(new Date())
+                : new SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(new Date());
+        md.append("_").append(L.t("Highlights from AI Reader, {0}", date)).append("_\n\n");
         int part = -1;
         for (Highlight h : highlights(c, book)) {
             if (h.part != part) {
                 part = h.part;
-                md.append("## Part ").append(part + 1).append("\n\n");
+                md.append("## ").append(L.t("Part {0}", part + 1)).append("\n\n");
             }
             md.append("> ").append(h.text.replace("\n", "\n> ")).append("\n");
             if (!h.note.isEmpty()) md.append("\n").append(h.note).append("\n");

@@ -113,6 +113,7 @@ final class Theme {
         v.setImageDrawable(iconDrawable(name, color, sizeDp));
         v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         v.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)));
+        if (L.fa && ("back".equals(name) || "chevron".equals(name))) v.setScaleX(-1);  // arrows point the other way in Persian
         return v;
     }
 
@@ -150,17 +151,17 @@ final class Theme {
 
     TextView text(String s, float sp, int color, boolean semibold) {
         TextView t = new TextView(ctx);
-        t.setText(s);
+        t.setText(L.tr(s));
         t.setTextSize(sp * Ui.scale);
         t.setTextColor(color);
-        t.setTypeface(Typeface.create(semibold ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
+        t.setTypeface(L.font(semibold, semibold ? "sans-serif-medium" : "sans-serif"));
         t.setIncludeFontPadding(false);
         return t;
     }
 
     TextView largeTitle(String s) {
         TextView t = text(s, 33, text, false);
-        t.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        t.setTypeface(L.font(true, "sans-serif"));
         return t;
     }
 
@@ -176,7 +177,7 @@ final class Theme {
 
     /** Small grey heading above a group, like iOS Settings. */
     TextView sectionHeader(String s) {
-        TextView t = text(s.toUpperCase(java.util.Locale.ROOT), 12.5f, secondary, false);
+        TextView t = text(L.tr(s).toUpperCase(java.util.Locale.ROOT), 12.5f, secondary, false);
         t.setPadding(dp(16), dp(22), dp(16), dp(7));
         return t;
     }
@@ -347,7 +348,7 @@ final class Theme {
         if (symbol != null) {
             View chip = iconChip(symbol, color, 30);
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) chip.getLayoutParams();
-            lp.rightMargin = dp(14);
+            lp.setMarginEnd(dp(14));
             r.addView(chip);
         }
         LinearLayout texts = new LinearLayout(ctx);
@@ -368,11 +369,13 @@ final class Theme {
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         LinearLayout head = row(symbol, color, title, null, null);
-        head.setPadding(head.getPaddingLeft(), head.getPaddingTop(), head.getPaddingRight(), 0);
+        head.setPaddingRelative(head.getPaddingStart(), head.getPaddingTop(), head.getPaddingEnd(), 0);
         box.addView(head);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(36));
-        lp.setMargins(dp(52), 0, dp(14), dp(10));
+        lp.setMargins(0, 0, 0, dp(10));
+        lp.setMarginStart(dp(52));
+        lp.setMarginEnd(dp(14));
         box.addView(bar, lp);
         return box;
     }
@@ -386,7 +389,7 @@ final class Theme {
                 line.setBackgroundColor(separator);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.5f)));
-                lp.leftMargin = dp(58);
+                lp.setMarginStart(dp(58));
                 c.addView(line, lp);
             }
             c.addView(rows[i]);
@@ -415,7 +418,7 @@ final class Theme {
     View chevron() {
         android.widget.ImageView v = icon("chevron", alpha(secondary, 0x99), 18);
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) v.getLayoutParams();
-        lp.leftMargin = dp(6);
+        lp.setMarginStart(dp(6));
         return v;
     }
 
@@ -513,7 +516,7 @@ final class Theme {
     LinearLayout.LayoutParams weighted(int leftGapDp) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        lp.leftMargin = dp(leftGapDp);
+        lp.setMarginStart(dp(leftGapDp));
         return lp;
     }
 }

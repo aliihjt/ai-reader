@@ -74,7 +74,7 @@ final class AiApp {
         String[] ai = find(key);
         Intent i = c.getPackageManager().getLaunchIntentForPackage(ai[2]);
         if (i == null) {
-            Toast.makeText(c, "Install the " + ai[1] + " app (free), then come back", Toast.LENGTH_LONG).show();
+            L.toast(c, L.t("Install the {0} app (free), then come back", ai[1]), Toast.LENGTH_LONG).show();
             openStore(c, ai[2]);
             return;
         }
@@ -97,8 +97,8 @@ final class AiApp {
         String main = main(a);
         List<Sheet.Item> items = new ArrayList<>();
         for (String[] ai : AIS) {
-            items.add(new Sheet.Item(ai[1] + (ai[0].equals(main) ? " · main" : "")
-                    + (installed(a, ai[0]) ? "" : " · website"), "sparkles", () -> then.accept(ai[0])));
+            items.add(new Sheet.Item(ai[1] + (ai[0].equals(main) ? L.tr(" · main") : "")
+                    + (installed(a, ai[0]) ? "" : L.tr(" · website")), "sparkles", () -> then.accept(ai[0])));
         }
         Sheet.menu(a, "Ask with", items);
     }
@@ -118,15 +118,15 @@ final class AiApp {
         String[] ai = find(key);
         c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Question", question));
         Uri image = picture == null ? null : savePicture(c, picture);
-        String pictureNote = image != null ? " The page picture is in Gallery › AI Reader." : "";
+        String pictureNote = image != null ? L.tr(" The page picture is in Gallery › AI Reader.") : "";
         if (!installed(c, ai[0])) {
             String q = question.length() > 6000 ? question.substring(0, 6000) + "…" : question;
             try {
                 c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(ai[3].replace("%s", Uri.encode(q))))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                Toast.makeText(c, "Opening " + ai[1] + " in the browser. The question is copied"
-                        + (ai[3].contains("%s") ? ", in case you need to paste it." : ": paste it there.") + pictureNote
-                        + ("gemini".equals(ai[0]) ? " Gemini needs a VPN where Google is blocked." : ""), Toast.LENGTH_LONG).show();
+                L.toast(c, L.t(ai[3].contains("%s") ? "Opening {0} in the browser. The question is copied, in case you need to paste it."
+                        : "Opening {0} in the browser. The question is copied: paste it there.", ai[1]) + pictureNote
+                        + ("gemini".equals(ai[0]) ? L.tr(" Gemini needs a VPN where Google is blocked.") : ""), Toast.LENGTH_LONG).show();
             } catch (ActivityNotFoundException e) {
                 open(c, ai[0]);
             }
@@ -144,12 +144,12 @@ final class AiApp {
         }
         try {
             c.startActivity(send);
-            Toast.makeText(c, "Sent to " + ai[1] + ". The question is also copied, in case you need to paste it.",
+            L.toast(c, L.t("Sent to {0}. The question is also copied, in case you need to paste it.", ai[1]),
                     Toast.LENGTH_LONG).show();
         } catch (ActivityNotFoundException | SecurityException e) {
             // this app version takes no shares: open it, the question is on the clipboard
             open(c, ai[0]);
-            Toast.makeText(c, "Question copied: paste it in " + ai[1] + "." + pictureNote, Toast.LENGTH_LONG).show();
+            L.toast(c, L.t("Question copied: paste it in {0}.", ai[1]) + pictureNote, Toast.LENGTH_LONG).show();
         }
     }
 

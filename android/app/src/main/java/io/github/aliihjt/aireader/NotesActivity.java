@@ -148,7 +148,7 @@ public class NotesActivity extends Page {
         form.setPadding(p, th.dp(8), p, 0);
 
         EditText text = new EditText(this);
-        text.setHint("Write anything, in any language");
+        text.setHint(L.tr("Write anything, in any language"));
         text.setText(existing == null ? "" : existing.optString("text"));
         text.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -164,7 +164,7 @@ public class NotesActivity extends Page {
             View s = new View(this);
             swatches[i] = s;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(th.dp(34), th.dp(34));
-            lp.rightMargin = th.dp(10);
+            lp.setMarginEnd(th.dp(10));
             palette.addView(s, lp);
             th.click(s, v -> {
                 colour[0] = c;
@@ -176,9 +176,9 @@ public class NotesActivity extends Page {
         form.addView(text, th.fullWidth(10));
 
         AlertDialog.Builder dialog = new AlertDialog.Builder(this)
-                .setTitle(existing == null ? "New note" : "Edit note")
+                .setTitle(L.tr(existing == null ? "New note" : "Edit note"))
                 .setView(form)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(L.tr("Save"), (d, w) -> {
                     String body = text.getText().toString().trim();
                     if (body.isEmpty()) return;
                     try {
@@ -194,9 +194,9 @@ public class NotesActivity extends Page {
                     } catch (JSONException ignored) {
                     }
                 })
-                .setNegativeButton("Cancel", null);
+                .setNegativeButton(L.tr("Cancel"), null);
         if (existing != null) {
-            dialog.setNeutralButton("Delete", (d, w) -> {
+            dialog.setNeutralButton(L.tr("Delete"), (d, w) -> {
                 JSONArray all = notes();
                 all.remove(index);
                 save(all);

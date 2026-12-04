@@ -1,6 +1,6 @@
 // AI Reader offline: the app itself is kept, so it opens without internet (books live in the browser already).
 // The PDF viewer (pdfjs/) is kept too, the first time a PDF is opened.
-const CACHE = "ai-reader-v5";
+const CACHE = "ai-reader-v6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.png", "icon-512.png",
   "fonts/Vazirmatn-Regular.ttf", "fonts/Vazirmatn-Bold.ttf"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

@@ -137,7 +137,7 @@ final class Sheet {
                 View line = new View(a);
                 line.setBackgroundColor(th.separator);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, th.dp(0.5f)));
-                lp.leftMargin = th.dp(56);
+                lp.setMarginStart(th.dp(56));
                 list.addView(line, lp);
             }
             int color = it.danger ? Theme.RED : th.text;
@@ -149,8 +149,8 @@ final class Sheet {
             View icon = it.icon == null ? new View(a) : th.icon(it.icon, it.danger ? Theme.RED : th.accent, 22);
             row.addView(icon, new LinearLayout.LayoutParams(th.dp(24), th.dp(24)));
             TextView label = th.text(it.label, 17, color, false);
-            label.setPadding(th.dp(16), 0, 0, 0);
-            label.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+            label.setPaddingRelative(th.dp(16), 0, 0, 0);
+            label.setTextDirection(L.fa ? View.TEXT_DIRECTION_ANY_RTL : View.TEXT_DIRECTION_FIRST_STRONG);
             row.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
             th.click(row, v -> {
                 s.dismiss();

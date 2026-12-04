@@ -61,13 +61,13 @@ public class PoemActivity extends Page {
 
     private void loading() {
         pane.removeAllViews();
-        pane.addView(th.caption("در حال بارگذاری…  Loading…"));
+        pane.addView(th.caption(L.fa ? "در حال بارگذاری…" : "در حال بارگذاری…  Loading…"));
     }
 
     private void failed(Exception e) {
         main.post(() -> {
             pane.removeAllViews();
-            pane.addView(th.caption("Couldn't reach Ganjoor (" + e.getMessage() + "). Check the internet."));
+            pane.addView(th.caption(L.t("Couldn't reach Ganjoor ({0}). Check the internet.", e.getMessage())));
             pane.addView(th.secondaryButton("Open ganjoor.net", v ->
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://ganjoor.net")))), th.fullWidth(10));
         });
@@ -187,7 +187,7 @@ public class PoemActivity extends Page {
                 + poem.optString("plainText").trim() + "\n— " + poem.optString("fullTitle"), null)));
         tools.addView(act("note", "Notes", () -> {
             NotesActivity.addNote(this, poem.optString("plainText").trim() + "\n— " + poem.optString("fullTitle"));
-            Toast.makeText(this, "Saved in Notes", Toast.LENGTH_SHORT).show();
+            L.toast(this, "Saved in Notes", Toast.LENGTH_SHORT).show();
         }));
         tools.addView(act("share", "Share", () -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
                 .setType("text/plain").putExtra(Intent.EXTRA_TEXT, poem.optString("plainText").trim() + "\n— "
@@ -239,7 +239,7 @@ public class PoemActivity extends Page {
         }
         tts = new TextToSpeech(this, status -> main.post(() -> {
             if (status != TextToSpeech.SUCCESS) {
-                Toast.makeText(this, "No text-to-speech engine installed.", Toast.LENGTH_LONG).show();
+                L.toast(this, "No text-to-speech engine installed.", Toast.LENGTH_LONG).show();
                 return;
             }
             speak(text);
@@ -249,7 +249,7 @@ public class PoemActivity extends Page {
     private void speak(String text) {
         Locale fa = new Locale("fa", "IR");
         if (tts.isLanguageAvailable(fa) < TextToSpeech.LANG_AVAILABLE) {
-            Toast.makeText(this, "No Persian voice yet: install one (e.g. eSpeak NG or RHVoice) and pick it in "
+            L.toast(this, "No Persian voice yet: install one (e.g. eSpeak NG or RHVoice) and pick it in "
                     + "Android Settings › Text-to-speech.", Toast.LENGTH_LONG).show();
         }
         tts.setLanguage(fa);

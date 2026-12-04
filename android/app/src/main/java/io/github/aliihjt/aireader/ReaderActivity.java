@@ -164,8 +164,8 @@ public class ReaderActivity extends Page {
             else if ("epub".equals(type)) openEpub();
             else openText();
         } catch (Exception e) {
-            TextView err = th.body("Can't open this book: " + e.getMessage()
-                    + "\nIt may have been moved or deleted. Remove it from Books and add it again.");
+            TextView err = th.body(L.t("Can't open this book: {0}\nIt may have been moved or deleted. Remove it from Books and add it again.",
+                    L.tr(e.getMessage())));
             err.setPadding(th.dp(20), th.dp(20), th.dp(20), th.dp(20));
             body.addView(err);
         }
@@ -188,7 +188,7 @@ public class ReaderActivity extends Page {
         TextView aa = th.text("Aa", 19, th.accent, false);
         aa.setTypeface(android.graphics.Typeface.SERIF);
         aa.setGravity(Gravity.CENTER);
-        aa.setContentDescription("Themes & Settings");
+        aa.setContentDescription(L.tr("Themes & Settings"));
         th.click(aa, v -> themesSheet());
         tools.addView(aa, new LinearLayout.LayoutParams(th.dp(44), th.dp(44)));
         if ("pdf".equals(type)) {
@@ -199,7 +199,7 @@ public class ReaderActivity extends Page {
         tools.addView(icon("headphones", "Audiobook", v -> audiobook()));
         tools.addView(icon("highlighter", "Highlight", v -> highlight()));
         tools.addView(icon("note", "Note", v -> note()));
-        tools.addView(icon("sparkles", "Ask " + AiApp.name(this), v -> askAi(AiApp.main(this))));
+        tools.addView(icon("sparkles", L.t("Ask {0}", AiApp.name(this)), v -> askAi(AiApp.main(this))));
         tools.addView(icon("share", "Share", v -> handoff()));
         tools.addView(icon("saved", "Highlights in this book", v -> startActivity(new Intent(this, HighlightsActivity.class)
                 .putExtra("uri", uri).putExtra("title", bookTitle))));
@@ -208,7 +208,7 @@ public class ReaderActivity extends Page {
         scroll.setFillViewport(true);
         scroll.addView(tools, new FrameLayout.LayoutParams(-1, -2, Gravity.END));
         bar.addView(scroll, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        bar.setPadding(th.dp(6), 0, th.dp(8), th.dp(4));
+        bar.setPaddingRelative(th.dp(6), 0, th.dp(8), th.dp(4));
         return bar;
     }
 
@@ -237,7 +237,7 @@ public class ReaderActivity extends Page {
         sleepButton = tool("⏲", v -> sleepTimer());
         listenBar.addView(sleepButton);
         listenBar.addView(tool("✕", v -> stopListening()));
-        listenBar.setPadding(th.dp(14), 0, th.dp(8), th.dp(8));
+        listenBar.setPaddingRelative(th.dp(14), 0, th.dp(8), th.dp(8));
         return listenBar;
     }
 
@@ -250,7 +250,7 @@ public class ReaderActivity extends Page {
     private View icon(String name, String label, View.OnClickListener l) {
         ImageView i = th.icon(name, th.accent, 44);
         i.setPadding(th.dp(10), th.dp(10), th.dp(10), th.dp(10));
-        i.setContentDescription(label);
+        i.setContentDescription(L.tr(label));
         i.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(Theme.alpha(th.accent, 0x33)), null, null));
         th.click(i, l);
@@ -262,14 +262,14 @@ public class ReaderActivity extends Page {
         b.setTextSize(14 * Ui.scale);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, th.dp(38));
-        lp.leftMargin = th.dp(6);
+        lp.setMarginStart(th.dp(6));
         b.setLayoutParams(lp);
         b.setPadding(th.dp(12), 0, th.dp(12), 0);
         return b;
     }
 
     private void showWhere() {
-        where.setText(total <= 0 ? "" : ("pdf".equals(type) ? "Page " : "Part ") + (index + 1) + " / " + total);
+        where.setText(total <= 0 ? "" : L.t("pdf".equals(type) ? "Page {0} / {1}" : "Part {0} / {1}", index + 1, total));
     }
 
     private void go(int i) {
@@ -301,7 +301,7 @@ public class ReaderActivity extends Page {
         size.setBackground(th.surface(cardBg, th.dp(12)));
         TextView small = th.text("A", 16, th.text, false), big = th.text("A", 26, th.text, false);
         TextView pct = th.text("", 13, th.secondary, false);
-        Runnable showPct = () -> pct.setText(zoom + "%");
+        Runnable showPct = () -> pct.setText(L.t("{0}%", zoom));
         showPct.run();
         for (TextView a : new TextView[]{small, big}) {
             a.setTypeface(android.graphics.Typeface.SERIF);
@@ -315,8 +315,8 @@ public class ReaderActivity extends Page {
             scale(1);
             showPct.run();
         });
-        small.setContentDescription("Smaller text");
-        big.setContentDescription("Bigger text");
+        small.setContentDescription(L.tr("Smaller text"));
+        big.setContentDescription(L.tr("Bigger text"));
         size.addView(small, new LinearLayout.LayoutParams(0, th.dp(52), 1f));
         pct.setGravity(Gravity.CENTER);
         size.addView(pct, new LinearLayout.LayoutParams(th.dp(64), -2));
@@ -334,8 +334,8 @@ public class ReaderActivity extends Page {
                     row = new LinearLayout(this);
                     grid.addView(row, th.fullWidth(i == 0 ? 0 : 10));
                 }
-                TextView tile = th.text("Aa\n" + t[1], 13, Color.parseColor(t[3]), false);
-                android.text.SpannableString sp = new android.text.SpannableString("Aa\n" + t[1]);
+                TextView tile = th.text("Aa\n" + L.tr(t[1]), 13, Color.parseColor(t[3]), false);
+                android.text.SpannableString sp = new android.text.SpannableString("Aa\n" + L.tr(t[1]));
                 sp.setSpan(new android.text.style.RelativeSizeSpan(2f), 0, 2, 0);
                 sp.setSpan(new android.text.style.TypefaceSpan("serif"), 0, 2, 0);
                 if (!t[4].isEmpty()) sp.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, 2, 0);
@@ -790,7 +790,7 @@ public class ReaderActivity extends Page {
                 askAi(ai);
             }));
             items.add(items.size() - 1, AiApp.other(this, this::askAi));
-            Sheet.menu(this, "Reading helper · " + AiApp.name(ai), items);
+            Sheet.menu(this, L.t("Reading helper · {0}", AiApp.name(ai)), items);
         });
     }
 
@@ -798,23 +798,23 @@ public class ReaderActivity extends Page {
 
     private void note() {
         selection(sel -> {
-            String place = bookTitle + ("pdf".equals(type) ? ", page " + (index + 1) : "");
+            String place = "pdf".equals(type) ? L.t("{0}, page {1}", bookTitle, index + 1) : bookTitle;
             if (!sel.isEmpty()) {
                 NotesActivity.addNote(this, "“" + sel + "”\n— " + place);
-                Toast.makeText(this, "Saved in Notes", Toast.LENGTH_SHORT).show();
+                L.toast(this, "Saved in Notes", Toast.LENGTH_SHORT).show();
                 return;
             }
             EditText field = new EditText(this);
-            field.setHint("Your note about " + place);
+            field.setHint(L.t("Your note about {0}", place));
             field.setMinLines(3);
-            new AlertDialog.Builder(this).setTitle("Note").setView(field)
-                    .setPositiveButton("Save", (d, w) -> {
+            new AlertDialog.Builder(this).setTitle(L.tr("Note")).setView(field)
+                    .setPositiveButton(L.tr("Save"), (d, w) -> {
                         String t = field.getText().toString().trim();
                         if (t.isEmpty()) return;
                         NotesActivity.addNote(this, t + "\n— " + place);
-                        Toast.makeText(this, "Saved in Notes", Toast.LENGTH_SHORT).show();
+                        L.toast(this, "Saved in Notes", Toast.LENGTH_SHORT).show();
                     })
-                    .setNegativeButton("Cancel", null).show();
+                    .setNegativeButton(L.tr("Cancel"), null).show();
         });
     }
 
@@ -879,12 +879,12 @@ public class ReaderActivity extends Page {
 
     private void highlight() {
         if (web == null) {
-            Toast.makeText(this, "Highlights work in EPUB and text books. In a PDF, use 🗒 Note.", Toast.LENGTH_LONG).show();
+            L.toast(this, "Highlights work in EPUB and text books. In a PDF, use 🗒 Note.", Toast.LENGTH_LONG).show();
             return;
         }
         selection(sel -> {
             if (sel.isEmpty()) {
-                Toast.makeText(this, "Select text first: long-press a word, then drag.", Toast.LENGTH_LONG).show();
+                L.toast(this, "Select text first: long-press a word, then drag.", Toast.LENGTH_LONG).show();
                 return;
             }
             String text = sel.length() > 5000 ? sel.substring(0, 5000) : sel;
@@ -895,20 +895,20 @@ public class ReaderActivity extends Page {
             box.addView(th.segmented(new String[][]{{"yellow", "🟡 Yellow"}, {"green", "🟢 Green"},
                     {"blue", "🔵 Blue"}, {"pink", "🩷 Pink"}}, color[0], c -> color[0] = c));
             EditText note = new EditText(this);
-            note.setHint("Add a note (optional)");
+            note.setHint(L.tr("Add a note (optional)"));
             note.setMinLines(2);
             box.addView(note, th.fullWidth(10));
-            new AlertDialog.Builder(this).setTitle("Highlight")
+            new AlertDialog.Builder(this).setTitle(L.tr("Highlight"))
                     .setMessage(text.length() > 200 ? text.substring(0, 200) + "…" : text)
                     .setView(box)
-                    .setPositiveButton("Save", (d, w) -> {
+                    .setPositiveButton(L.tr("Save"), (d, w) -> {
                         prefs.edit().putString("hl_color", color[0]).apply();
                         ReadingData.addHighlight(this, uri, bookTitle, index, text, color[0],
                                 note.getText().toString().trim());
                         web.evaluateJavascript("window.getSelection().removeAllRanges()", null);
                         applyHighlights();
                     })
-                    .setNegativeButton("Cancel", null).show();
+                    .setNegativeButton(L.tr("Cancel"), null).show();
         });
     }
 
@@ -924,7 +924,7 @@ public class ReaderActivity extends Page {
 
     private void startListening() {
         if (web == null) {
-            Toast.makeText(this, "Read aloud works in EPUB and text books.", Toast.LENGTH_LONG).show();
+            L.toast(this, "Read aloud works in EPUB and text books.", Toast.LENGTH_LONG).show();
             return;
         }
         listening = true;
@@ -936,7 +936,7 @@ public class ReaderActivity extends Page {
             tts = new TextToSpeech(this, status -> main.post(() -> {
                 ttsReady = status == TextToSpeech.SUCCESS;
                 if (!ttsReady) {
-                    Toast.makeText(this, "No text-to-speech engine. Install one from the app store "
+                    L.toast(this, "No text-to-speech engine. Install one from the app store "
                             + "(Google Speech Services, or eSpeak NG / RHVoice for Persian).", Toast.LENGTH_LONG).show();
                     stopListening();
                     return;
@@ -992,7 +992,7 @@ public class ReaderActivity extends Page {
         Locale lang = ReadingData.persian(sample.toString()) ? new Locale("fa", "IR")
                 : "fa".equals(Locale.getDefault().getLanguage()) ? Locale.US : Locale.getDefault();
         if (tts.isLanguageAvailable(lang) < TextToSpeech.LANG_AVAILABLE && "fa".equals(lang.getLanguage())) {
-            Toast.makeText(this, "No Persian voice yet: install one (e.g. eSpeak NG or RHVoice) and pick it in "
+            L.toast(this, "No Persian voice yet: install one (e.g. eSpeak NG or RHVoice) and pick it in "
                     + "Android Settings › Text-to-speech.", Toast.LENGTH_LONG).show();
         }
         tts.setLanguage(lang);
@@ -1068,7 +1068,7 @@ public class ReaderActivity extends Page {
                 main.removeCallbacks(sleepStop);
                 stopAtPartEnd = minutes[w] < 0;
                 if (minutes[w] > 0) main.postDelayed(sleepStop, minutes[w] * 60_000L);
-                sleepButton.setText(minutes[w] == 0 ? "⏲" : minutes[w] < 0 ? "⏲ part" : "⏲ " + minutes[w] + "m");
+                sleepButton.setText(minutes[w] == 0 ? "⏲" : minutes[w] < 0 ? L.tr("⏲ part") : L.t("⏲ {0}m", minutes[w]));
             }));
         }
         Sheet.menu(this, "Stop reading after", items);
@@ -1078,7 +1078,7 @@ public class ReaderActivity extends Page {
 
     private void audiobook() {
         if (web == null) {
-            Toast.makeText(this, "Audiobook works with EPUB and text books.", Toast.LENGTH_LONG).show();
+            L.toast(this, "Audiobook works with EPUB and text books.", Toast.LENGTH_LONG).show();
             return;
         }
         stopListening();
@@ -1091,7 +1091,7 @@ public class ReaderActivity extends Page {
             } catch (Exception ignored) {
             }
             AudiobookService.start(this, uri, bookTitle, type, index, where);
-            Toast.makeText(this, "🎧 Playing in the background: lock the screen any time. Controls are in the notification.",
+            L.toast(this, "🎧 Playing in the background: lock the screen any time. Controls are in the notification.",
                     Toast.LENGTH_LONG).show();
         });
     }
@@ -1109,13 +1109,13 @@ public class ReaderActivity extends Page {
             send.setType("pdf".equals(type) ? "application/pdf" : "epub".equals(type) ? "application/epub+zip" : "text/plain")
                     .putExtra(Intent.EXTRA_STREAM, Uri.parse(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } else {
-            Toast.makeText(this, "This book can't be shared from here.", Toast.LENGTH_SHORT).show();
+            L.toast(this, "This book can't be shared from here.", Toast.LENGTH_SHORT).show();
             return;
         }
         try {
-            startActivity(Intent.createChooser(send, "Share “" + bookTitle + "”"));
+            startActivity(Intent.createChooser(send, L.t("Share “{0}”", bookTitle)));
         } catch (RuntimeException e) {
-            Toast.makeText(this, "Couldn't share: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            L.toast(this, L.t("Couldn't share: {0}", e.getMessage()), Toast.LENGTH_SHORT).show();
         }
     }
 

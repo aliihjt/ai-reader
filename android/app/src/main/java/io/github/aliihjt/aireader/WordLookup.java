@@ -43,7 +43,7 @@ final class WordLookup {
                 + (sentence.isEmpty() ? "" : "\n\nIt appears here: " + sentence)
                 : "Explain the word \"" + w + "\" simply, give its Persian (فارسی) translation and one example sentence."
                 + (sentence.isEmpty() ? "" : "\n\nIt appears here: " + sentence);
-        labels.add("Ask " + AiApp.name(a) + ": meaning " + (fa ? "in English" : "in Persian"));
+        labels.add(L.t(fa ? "Ask {0}: meaning in English" : "Ask {0}: meaning in Persian", AiApp.name(a)));
         actions.add(() -> AiApp.ask(a, question, null));
         icons.add("more");
         labels.add("Ask another AI…");
@@ -56,14 +56,14 @@ final class WordLookup {
         labels.add("Save to Words");
         actions.add(() -> {
             boolean added = ReadingData.addWord(a, w, sentence, book);
-            Toast.makeText(a, added ? "Saved in Words" : "Already in Words", Toast.LENGTH_SHORT).show();
+            L.toast(a, added ? "Saved in Words" : "Already in Words", Toast.LENGTH_SHORT).show();
         });
         icons.add("copy");
         labels.add("Copy");
         actions.add(() -> {
             android.content.ClipboardManager cm = a.getSystemService(android.content.ClipboardManager.class);
             cm.setPrimaryClip(android.content.ClipData.newPlainText("word", w));
-            Toast.makeText(a, "Copied", Toast.LENGTH_SHORT).show();
+            L.toast(a, "Copied", Toast.LENGTH_SHORT).show();
         });
         List<Sheet.Item> items = new ArrayList<>();
         for (int i = 0; i < labels.size(); i++) items.add(new Sheet.Item(labels.get(i), icons.get(i), actions.get(i)));

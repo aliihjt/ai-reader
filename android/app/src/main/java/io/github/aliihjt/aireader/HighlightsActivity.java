@@ -79,7 +79,7 @@ public class HighlightsActivity extends Page {
             head.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             head.addView(th.secondaryButton("share", "Export", v -> export(book, name)));
             list.addView(head, th.fullWidth(list.getChildCount() == 0 ? 0 : 26));
-            list.addView(th.caption(e.getValue().size() + " highlight" + (e.getValue().size() == 1 ? "" : "s")), th.fullWidth(2));
+            list.addView(th.caption(L.t(e.getValue().size() == 1 ? "{0} highlight" : "{0} highlights", e.getValue().size())), th.fullWidth(2));
             for (ReadingData.Highlight h : e.getValue()) list.addView(card(h), th.fullWidth(10));
         }
     }
@@ -92,7 +92,7 @@ public class HighlightsActivity extends Page {
         row.addView(bar, new LinearLayout.LayoutParams(th.dp(5), LinearLayout.LayoutParams.MATCH_PARENT));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(th.dp(12), 0, 0, 0);
+        texts.setPaddingRelative(th.dp(12), 0, 0, 0);
         TextView quote = th.body(h.text);
         quote.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         texts.addView(quote);
@@ -101,7 +101,7 @@ public class HighlightsActivity extends Page {
             note.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
             texts.addView(note, th.fullWidth(8));
         }
-        texts.addView(th.caption("Part " + (h.part + 1)), th.fullWidth(6));
+        texts.addView(th.caption(L.t("Part {0}", h.part + 1)), th.fullWidth(6));
         row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         c.addView(row);
         c.setPadding(th.dp(14), th.dp(12), th.dp(14), th.dp(12));
@@ -117,7 +117,7 @@ public class HighlightsActivity extends Page {
     private void actions(ReadingData.Highlight h) {
         Sheet.menu(this, h.text.length() > 140 ? h.text.substring(0, 140) + "…" : h.text,
                 new Sheet.Item("Open in the book", "book", () -> openBook(h)),
-                new Sheet.Item("Ask " + AiApp.name(this) + " about it", "sparkles", () -> AiApp.ask(this, question(h), null)),
+                new Sheet.Item(L.t("Ask {0} about it", AiApp.name(this)), "sparkles", () -> AiApp.ask(this, question(h), null)),
                 AiApp.other(this, ai -> AiApp.ask(this, ai, question(h), null)),
                 new Sheet.Item("Copy to Notes", "note", () -> {
                     NotesActivity.addNote(this, "“" + h.text + "”\n— " + h.title + (h.note.isEmpty() ? "" : "\n\n" + h.note));
@@ -150,9 +150,9 @@ public class HighlightsActivity extends Page {
     private void export(String book, String name) {
         String md = ReadingData.markdown(this, book, name);
         String file = name.replaceAll("[\\\\/:*?\"<>|]", " ").trim() + " - highlights.md";
-        Sheet.menu(this, "Export highlights of “" + name + "”",
+        Sheet.menu(this, L.t("Export highlights of “{0}”", name),
                 new Sheet.Item("Share (Obsidian, Keep, email…)", "share", () -> startActivity(Intent.createChooser(
-                        new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, name + " – highlights")
+                        new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, L.t("{0}: highlights", name))
                                 .putExtra(Intent.EXTRA_TEXT, md), "Share highlights"))),
                 new Sheet.Item("Save to Downloads", "download", () -> saveToDownloads(file, md)),
                 new Sheet.Item("Copy to Notes", "note", () -> {
@@ -177,12 +177,12 @@ public class HighlightsActivity extends Page {
             }
             toast("Saved in Downloads › AI Reader");
         } catch (Exception e) {
-            toast("Couldn't save: " + e.getMessage());
+            toast(L.t("Couldn't save: {0}", e.getMessage()));
         }
     }
 
 
     private void toast(String s) {
-        Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
+        L.toast(this, s, Toast.LENGTH_SHORT).show();
     }
 }

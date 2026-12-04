@@ -57,14 +57,14 @@ public class LibraryActivity extends BooksActivity {
         search.setBackground(th.surface(th.mono ? th.card : Theme.alpha(Theme.GRAY, 0x1F), th.dp(10)));
         search.addView(th.icon("search", th.secondary, 18));
         EditText q = new EditText(this);
-        q.setHint("Search your library");
+        q.setHint(L.tr("Search your library"));
         q.setText(words);
         q.setSingleLine(true);
         q.setBackground(null);
         q.setTextSize(16 * Ui.scale);
         q.setTextColor(th.text);
         q.setHintTextColor(th.secondary);
-        q.setPadding(th.dp(8), th.dp(10), 0, th.dp(10));
+        q.setPaddingRelative(th.dp(8), th.dp(10), 0, th.dp(10));
         q.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -100,7 +100,7 @@ public class LibraryActivity extends BooksActivity {
                 redraw();
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.rightMargin = th.dp(8);
+            lp.setMarginEnd(th.dp(8));
             chips.addView(c, lp);
         }
         if (shown > 2) {
@@ -170,7 +170,7 @@ public class LibraryActivity extends BooksActivity {
         foot.addView(state);
         foot.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         View more = th.icon("more", th.secondary, 22);
-        more.setContentDescription("More");
+        more.setContentDescription(L.tr("More"));
         th.click(more, v -> bookMenu(b));
         foot.addView(more, new LinearLayout.LayoutParams(th.dp(32), th.dp(26)));
         cell.addView(foot, th.fullWidth(8));
