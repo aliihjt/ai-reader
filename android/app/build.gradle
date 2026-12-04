@@ -2,20 +2,22 @@ plugins {
     id 'com.android.application'
 }
 
-// CI build number, so every new APK is a higher version than the last one
+// CI build number, so every new APK is a higher version than the last one;
+// the version people see (1.0.0) comes from the VERSION file at the top of the repo
 def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+def appVersion = rootProject.file('../VERSION').text.trim()
 
 android {
     namespace 'io.github.aliihjt.aireader'
     compileSdk 34
 
     // One fixed signing key: without it every CI build gets a random key and
-    // Android refuses to update the installed app. A private key is used when the
-    // repo has the AIREADER_KEYSTORE secret (see README › Signing key);
-    // otherwise the public debug.keystore in this repo.
+    // Android refuses to update the installed app. Official builds use the private key
+    // from the repo's AIREADER_KEYSTORE secret (see README › Signing key); builds
+    // without it (forks, your own computer) use the public debug.keystore in this repo.
     def privateStore = System.getenv('AIREADER_KEYSTORE_FILE')
     signingConfigs {
-        debug {
+        app {
             if (privateStore) {
                 storeFile file(privateStore)
                 storePassword System.getenv('AIREADER_KEYSTORE_PASSWORD')
@@ -35,7 +37,17 @@ android {
         minSdk 26
         targetSdk 34
         versionCode buildNumber
-        versionName "1.$buildNumber"
+        versionName appVersion
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.app
+        }
+        debug {
+            signingConfig signingConfigs.app
+        }
     }
 
     lint {

@@ -1573,10 +1573,14 @@ PAGES.settings = () => {
     el("div", {class: "h"}, "Your data"),
     el("div", {class: "group"},
       row("backup", "green", "Back up", "Highlights, words, notes and reading time", undefined, backup),
-      row("restore", "teal", "Restore from a backup", null, undefined, restore)),
-    el("div", {class: "foot-note"}, "Books and progress stay on this device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app."),
-    el("div", {class: "group"}, el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"},
-      chip("info", "indigo"), el("div", {class: "grow"}, "AI Reader on GitHub", el("small", {}, "Updates, help and the Android app")), chev())));
+      row("restore", "teal", "Restore from a backup", "Adds what's in the file; nothing is deleted", undefined, restore)),
+    el("div", {class: "foot-note"}, "The same file works in the Android app, so it also moves your data between devices. "
+      + "Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app."),
+    el("div", {class: "group"},
+      el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"},
+        chip("info", "indigo"), el("div", {class: "grow"}, "About AI Reader", el("small", {}, "Open source (GPL-3.0) · help and the Android app")), chev()),
+      el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader/blob/main/PRIVACY.md", target: "_blank", rel: "noopener"},
+        chip("target", "purple"), el("div", {class: "grow"}, "Privacy", el("small", {}, "No accounts, no ads, no tracking")), chev())));
 };
 const BACKUP_KEYS = ["highlights", "words", "notes", "minutes", "goal"];
 function backup() {
@@ -1590,8 +1594,22 @@ function restore() {
     try {
       const data = JSON.parse(await input.files[0].text());
       if (data.app !== "ai-reader") throw new Error("not an AI Reader backup");
-      BACKUP_KEYS.forEach(k => { if (data[k] !== null && data[k] !== undefined) store.set(k, data[k]); });
-      toast("Restored");
+      // adds what isn't here yet (same rules as the Android app's Backup.java), so nothing is lost
+      const ids = {highlights: h => h.time + "\n" + h.text, words: w => String(w.word).toLowerCase(), notes: n => n.id + "\n" + n.text};
+      let added = 0;
+      Object.entries(ids).forEach(([k, id]) => {
+        if (!Array.isArray(data[k])) return;
+        const have = store.get(k, []), seen = new Set(have.map(id));
+        data[k].forEach(x => { if (x && !seen.has(id(x))) { seen.add(id(x)); have.push(x); added++; } });
+        store.set(k, have);
+      });
+      if (data.minutes && typeof data.minutes === "object") {
+        const all = store.get("minutes", {});
+        Object.entries(data.minutes).forEach(([d, sec]) => { all[d] = Math.max(all[d] || 0, +sec || 0); });
+        store.set("minutes", all);
+      }
+      if (data.goal) store.set("goal", data.goal);
+      toast("Restored: " + added + (added === 1 ? " item" : " items") + " added");
     } catch (e) { toast("Couldn't restore: " + e.message); }
     input.remove();
   });

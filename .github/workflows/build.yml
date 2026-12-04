@@ -42,9 +42,13 @@ jobs:
           AIREADER_KEY_PASSWORD: ${{ secrets.AIREADER_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug lintDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../AIReader.apk
-          echo "$GITHUB_RUN_NUMBER" > ../version.txt
+          ./gradlew assembleRelease lintRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../AIReader.apk
+          # build number and version, read by the app's updater (Settings › App update)
+          echo "$GITHUB_RUN_NUMBER $(cat ../VERSION)" > ../version.txt
+          # what's new: this version's section of CHANGELOG.md
+          python3 ../tools/notes.py "$(cat ../VERSION)" > ../notes.txt
+          echo "VERSION=$(cat ../VERSION)" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: AIReader-apk
@@ -55,13 +59,39 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: AI Reader (newest build)
-          body: "Newest AI Reader app, build ${{ github.run_number }}. Download AIReader.apk on the tablet and install it."
+          name: AI Reader (test build)
+          body: "Test build ${{ github.run_number }} of AI Reader ${{ env.VERSION }}, made from the newest code. Most people want the newest numbered release instead."
           prerelease: true
           make_latest: false
           files: |
             AIReader.apk
             version.txt
+      # A numbered release (v1.0.0…) the first time VERSION has a new number, signed with the private key.
+      # The app's updater reads releases/latest, so only these reach people.
+      - name: Is this a new version?
+        id: newversion
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.AIREADER_KEYSTORE_FILE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish the numbered release
+        if: steps.newversion.outputs.new == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: AI Reader ${{ env.VERSION }}
+          body_path: notes.txt
+          make_latest: true
+          files: |
+            AIReader.apk
+            version.txt
+            notes.txt
 
   web:
     runs-on: ubuntu-latest

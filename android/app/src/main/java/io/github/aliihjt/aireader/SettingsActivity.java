@@ -81,17 +81,49 @@ public class SettingsActivity extends Page {
                         th.chevron()), () -> AiApp.open(this, ai)),
                 pref("globe", Theme.PURPLE, "AI answers in Persian", "The reading helper asks the AI to answer in فارسی",
                         "ai_persian", false)));
-        TextView note = th.text("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini."
-                + ("gemini".equals(ai) ? " Gemini is a Google service: it needs a VPN where Google is blocked." : ""),
-                13, th.secondary, false);
-        note.setPadding(th.dp(16), 0, th.dp(16), 0);
-        add(note, 6);
+        add(footnote("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini."
+                + ("gemini".equals(ai) ? " Gemini is a Google service: it needs a VPN where Google is blocked." : "")), 6);
+
+        section("Your data");
+        add(th.group(
+                link(th.row("backup", Theme.GREEN, "Back up", "Highlights, words, notes and reading time", th.chevron()),
+                        () -> Backup.save(this)),
+                link(th.row("restore", Theme.TEAL, "Restore from a backup", "Adds what's in the file; nothing is deleted",
+                        th.chevron()), () -> Backup.open(this))));
+        add(footnote("The same file works in the iPhone version, so it also moves your data between devices. "
+                + "Books themselves stay on each device."), 6);
+
+        section("App update");
+        TextView status = th.text("", 13, th.secondary, false);
+        status.setPadding(th.dp(16), 0, th.dp(16), 0);
+        add(th.group(
+                link(th.row("download", Theme.BLUE, "Check for updates", "Version " + version(), th.chevron()),
+                        () -> Update.run(this, (pct, text) -> status.setText(text))),
+                pref("restore", Theme.GRAY, "Check automatically", "Once a day; shows a note on Home", "update_check", true)));
+        add(status, 6);
 
         section("More");
         add(th.group(
                 pref("settings", Theme.GRAY, "Vibrate on tap", null, "haptics", true),
-                link(th.row("info", Theme.BLUE, "About AI Reader", "Version " + version() + " · updates on GitHub",
-                        th.chevron()), () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO + "/releases"))))));
+                link(th.row("info", Theme.BLUE, "About AI Reader", "Open source (GPL-3.0) · on GitHub",
+                        th.chevron()), () -> web(REPO)),
+                link(th.row("target", Theme.PURPLE, "Privacy", "No accounts, no ads, no tracking",
+                        th.chevron()), () -> web(REPO + "/blob/main/PRIVACY.md"))));
+    }
+
+    @Override
+    protected void onActivityResult(int request, int code, Intent data) {
+        if (!Backup.result(this, request, code, data)) super.onActivityResult(request, code, data);
+    }
+
+    private void web(String url) {
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+    }
+
+    private TextView footnote(String text) {
+        TextView t = th.text(text, 13, th.secondary, false);
+        t.setPadding(th.dp(16), 0, th.dp(16), 0);
+        return t;
     }
 
     private void chooseAi() {
@@ -121,7 +153,7 @@ public class SettingsActivity extends Page {
 
     private String version() {
         try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName + " (build " + Update.installed(this) + ")";
         } catch (Exception e) {
             return "?";
         }

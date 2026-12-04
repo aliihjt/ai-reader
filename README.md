@@ -23,7 +23,7 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | Persian: RTL text, Vazirmatn font (built in), Persian AI answers | ✅ | ✅ |
 | Black & white screen mode | ✅ | ✅ |
 | Notes | ✅ | ✅ |
-| Back up / restore highlights, words, notes | — | ✅ |
+| Back up / restore highlights, words, notes (one file for both) | ✅ | ✅ |
 
 AI goes to **Claude, ChatGPT or Gemini** (Settings › Main AI): on Android the AI's own app (or its website when the
 app isn't installed), on iPhone its website (which opens the app when installed). The question is also copied, so you
@@ -32,19 +32,22 @@ Google is blocked.
 
 ---
 
-## Install on the Android tablet
+## Install on Android
 
-1. On the tablet, open **https://github.com/aliihjt/ai-reader/releases/tag/latest-apk** in the browser.
-   ✅ done when you see **AIReader.apk** in the list.
+1. On the phone or tablet, open **https://github.com/aliihjt/ai-reader/releases/latest** in the browser.
+   ✅ done when you see **AIReader.apk** under *Assets*.
 2. Tap **AIReader.apk** to download it, then open it and tap **Install**
    (allow “Install unknown apps” for your browser if Android asks).
    ✅ done when **AI Reader** (indigo book icon) is on the home screen.
-3. Open it, tap **＋ Add books** and pick your PDF / EPUB files, or **📚 Get free books**.
+3. Open it, tap **＋** and pick your PDF / EPUB files, or get a free classic in **Discover**.
    ✅ done when your books appear in the Library.
 4. Optional: install the free **Claude** or **ChatGPT** app (or **Gemini**), and pick it in Settings › Main AI.
 
-To update: install the newest AIReader.apk the same way (your books and highlights stay).
-It installs next to Fedora Pad; the two don't share data.
+**Updates:** the app checks GitHub once a day and shows a note on Home; or tap Settings › App update ›
+**Check for updates**. Your books and highlights stay.
+
+**Moving to a new device:** Settings › Your data › **Back up**, then **Restore from a backup** on the other
+device. The same file works in the iPhone version.
 
 ## Use on iPhone
 
@@ -91,9 +94,32 @@ Every push builds the APK (with Android Lint) and runs the tests; pushes to `mai
 
 ### Signing key
 
-Without secrets the APK is signed with the public `android/debug.keystore`, so updates install over each other.
-For a private key, add the repo secrets `AIREADER_KEYSTORE` (the .jks file in base64),
-`AIREADER_KEYSTORE_PASSWORD`, `AIREADER_KEY_ALIAS` and `AIREADER_KEY_PASSWORD`
-(uninstall the old app once when switching keys).
+Official APKs (the numbered releases) are signed with a private key. Its certificate fingerprint is:
 
-Fonts: [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (SIL Open Font License, `android/app/src/main/assets/fonts/Vazirmatn-OFL.txt`).
+```
+SHA-256: AA:98:FD:23:38:40:FB:29:89:67:39:01:D5:4D:23:93:61:74:67:2C:81:66:1E:0A:AA:A7:2E:6B:3F:0F:E0:28
+```
+
+CI uses it when the repo has the secrets `AIREADER_KEYSTORE` (the .jks file in base64), `AIREADER_KEYSTORE_PASSWORD`,
+`AIREADER_KEY_ALIAS` and `AIREADER_KEY_PASSWORD`. Without them (forks, your own computer) the APK is signed with
+the public `android/debug.keystore`, and no numbered release is published.
+
+### Releasing a new version
+
+1. Put the new number in `VERSION` (for example `1.1.0`).
+2. Add a `## 1.1.0` section at the top of `CHANGELOG.md` with what's new (people see it in the app).
+3. Push to `main`. CI publishes the release `v1.1.0`, and the apps offer it as an update.
+
+Every push to `main` also updates the [test build](https://github.com/aliihjt/ai-reader/releases/tag/latest-apk).
+
+## Privacy
+
+No accounts, no ads, no tracking: see [PRIVACY.md](PRIVACY.md).
+
+## License
+
+AI Reader is free software under the [GNU General Public License v3.0](LICENSE): you may use, study, share and
+change it; shared or changed versions must stay under the same license.
+
+Included: the [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL Open Font License, `android/app/src/main/assets/fonts/Vazirmatn-OFL.txt`)
+and Mozilla [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0, `web/pdfjs/LICENSE`).

@@ -5,3 +5,7 @@ android/local.properties
 *.apk
 __pycache__/
 .idea/
+.ruff_cache/
+*.jks
+*.keystore
+!android/debug.keystore

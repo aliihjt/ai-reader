@@ -110,6 +110,7 @@ public class BooksActivity extends Page {
 
     /** Home: Continue, Reading Goals, More to Explore. */
     protected void refresh() {
+        Update.checkDaily(this, this::updateCard);
         List<Book> books = library(this);
         if (books.isEmpty()) {
             page.addView(empty("book", "Start your library",
@@ -131,6 +132,24 @@ public class BooksActivity extends Page {
         page.addView(hc.todayCard(), th.fullWidth(0));
         page.addView(heading("More to Explore", null));
         page.addView(hc.tiles(), th.fullWidth(0));
+    }
+
+    /** Home's note about a newer version: tap for what's new and the Update button. */
+    private void updateCard(Update.Release r) {
+        if (page == null || page.findViewWithTag("update") != null || isFinishing()) return;
+        String first = r.notes.isEmpty() ? "Tap to see what's new" : r.notes.split("\n")[0].replaceFirst("^[-*•]\\s*", "");
+        View card = th.group(th.row("download", Theme.BLUE, "Update available: " + r.name, first, th.chevron()));
+        card.setTag("update");
+        th.click(card, v -> {
+            Sheet s = Sheet.titled(this, "AI Reader " + r.name);
+            TextView notes = th.text(r.notes.isEmpty() ? "A newer version is ready." : r.notes, 15, th.text, false);
+            s.add(notes, 0);
+            TextView status = th.text("", 13, th.secondary, false);
+            s.add(th.primaryButton("download", "Update", b -> Update.run(this, (pct, text) -> status.setText(text))), 16);
+            s.add(status, 8);
+            s.show();
+        });
+        page.addView(card, 0, th.fullWidth(4));
     }
 
     private View carouselCell(Book b) {

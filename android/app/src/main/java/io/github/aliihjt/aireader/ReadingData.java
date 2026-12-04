@@ -19,7 +19,7 @@ import java.util.Locale;
  * streak), highlights with notes, and saved words.
  */
 final class ReadingData {
-    private static final String MINUTES = "read_minutes";   // {"2026-10-31": seconds}
+    static final String MINUTES = "read_minutes";   // {"2026-10-31": seconds}
     private static final String GOAL = "read_goal";         // minutes a day
     private static final String HIGHLIGHTS = "highlights";
     private static final String WORDS = "vocab";

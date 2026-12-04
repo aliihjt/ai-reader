@@ -1,27 +1,27 @@
-# AI Reader — what the owner wants (read this first)
+# AI Reader — notes for contributors (and AI coding assistants)
 
 A reading app with an AI helper, split out of Fedora Pad (github.com/aliihjt/Android-as-ubuntu-keyboard),
 which keeps its own copy of the reader. Two versions with the same features wherever the platform allows:
 
 - **Android app** (`android/`) — plain Java, no libraries, package `io.github.aliihjt.aireader`, minSdk 26.
-  Library (the first screen), reader (PDF / EPUB / text), Get Books (Gutenberg, Ganjoor poetry, Iranian stores),
-  Highlights, Words, Notes, Fal-e Hafez, audiobook (read aloud in the background), Settings.
-  AI = the official Claude app (`ClaudeApp.java`): questions and page pictures go to it through the share sheet.
-- **Web app for iPhone** (`web/index.html`, one file, no CDNs; PDFs use pdf.js kept in `web/pdfjs/`) — the same library, reader,
-  highlights, words, notes, Get Books and Fal-e Hafez in Safari. Books live in the browser (IndexedDB).
-  `web/serve.py` serves it from the laptop and fetches Gutenberg / Ganjoor for the phone (`/net`, allow-listed).
-  On GitHub Pages it runs without the laptop when the repo is public.
+  Home, Library, reader (PDF / EPUB / text), Discover (Gutenberg, Ganjoor poetry, Iranian stores),
+  Saved (highlights, words, notes), Fal-e Hafez, audiobook, Settings, backup (`Backup.java`), self-update (`Update.java`).
+  AI (`AiApp.java`) = Claude, ChatGPT or Gemini: questions and page pictures go to that AI's app through the
+  share sheet, or to its website when the app isn't installed.
+- **Web app for iPhone** (`web/index.html`, one file, no CDNs; PDFs use pdf.js kept in `web/pdfjs/`) — the same
+  features in Safari. Books live in the browser (IndexedDB). `web/serve.py` serves it from a laptop and fetches
+  Gutenberg / Ganjoor for the phone (`/net`, allow-listed). GitHub Pages hosts it too.
 
-## The owner
-- Persian-speaking, in Iran. Answer in **simple English with a short Persian summary**; short, clear, no jargon.
-- Not a developer: exact copy-paste steps, numbered, with a "✅ done when …" check for each.
-- Ask questions when a request is unclear instead of guessing.
-- Keep the **Apple (iPadOS) look**. Persian everywhere: RTL text, Vazirmatn font (bundled), Persian AI answers.
-
-## Constraints
-- **Google servers are blocked** on the owner's network; GitHub works. No Google fonts/CDNs; Persian features
-  must not depend on Google. The APK is published by CI to this repo's `latest-apk` release.
+## Rules
+- Keep the **Apple (iPadOS / Apple Books) look**, and the same design on both versions.
+- Persian is a first-class language: RTL text, the bundled Vazirmatn font, Persian AI answers.
+- Must work where **Google servers are blocked** (no Google fonts/CDNs; Persian features never depend on Google).
+  GitHub must be enough for downloads and updates.
+- Book HTML is untrusted: the web reader keeps only plain reading tags (`cleanChapter`); Android books may not load
+  anything from the internet.
+- The backup file format is shared by both versions (`Backup.KEYS` ↔ `BACKUP_KEYS` in `web/index.html`; a test checks it).
 - Scripts never change firewall settings themselves; they print the command.
-- Book HTML is untrusted: the web reader keeps only plain reading tags (`cleanChapter`), never scripts or links out.
 - `tests/` (run `python3 -m unittest discover -s tests`); CI also runs ruff, Android Lint and `node --check`.
-- Only pushes to `main` publish the APK.
+- Releases: bump `VERSION`, add its section to `CHANGELOG.md`, push to `main` (see README › Releasing a new version).
+  Every push to `main` also updates the `latest-apk` test build.
+- User-facing text: simple English, short sentences, no jargon.
