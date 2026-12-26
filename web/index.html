@@ -994,6 +994,65 @@ function forAddress(q, max = 8000) {
 /** Old e-books' separate letter shapes become normal Persian letters; hidden marks go. */
 const cleanText = s => s.replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/g, c => c.normalize("NFKC")).replace(/[\u00AD\uFEFF\uFFFC]/g, "")
   .replace(/\u00A0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+/**
+ * A PDF page's text in reading order. A PDF only says where each piece stands, and Persian often comes letter by
+ * letter from left to right, so lines are put together from the positions: spaces are real gaps, Persian lines run
+ * right to left, and Latin words and numbers inside them run left to right (and Persian words in a Latin line back).
+ */
+function pdfText(items) {
+  const RTL = /[\u0590-\u06EF\u06FA-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/, LTR = /[A-Za-z\u00C0-\u024F\u0370-\u052F]/, DIGIT = /[0-9\u0660-\u0669\u06F0-\u06F9]/;
+  const kind = s => { const t = s.replace(/[\u0660-\u0669\u06F0-\u06F9\u060C\u061B\u061F]/g, ""); return RTL.test(t) ? "r" : LTR.test(s) ? "l" : DIGIT.test(s) ? "n" : ""; };
+  const lines = []; let line = null;
+  for (const it of items) {
+    if (!it.str.trim()) continue;
+    const [a, b, , , x, y] = it.transform, size = Math.hypot(a, b) || it.height || 10;
+    if (!line || Math.abs(y - line.y) > 0.45 * Math.max(size, line.size)) lines.push(line = {y, size, p: []});
+    line.p.push({s: it.str, x, r: x + Math.abs(it.width), size, k: kind(it.str)});
+    line.size = Math.max(line.size, size);
+  }
+  const apart = (m, n) => { const [lo, hi] = m.x < n.x ? [m, n] : [n, m]; return hi.x - lo.r > 0.17 * Math.min(m.size, n.size); };
+  for (const l of lines) {
+    const marks = l.p.filter(q => /^\s*\p{M}+\s*$/u.test(q.s)); l.p = l.p.filter(q => !marks.includes(q)).sort((m, n) => m.x - n.x);
+    for (const m of marks) {  // a vowel sign belongs to the letter it stands on
+      const c = (m.x + m.r) / 2, on = l.p.find(q => q.x <= c && c <= q.r); if (on) on.s = on.s.trimEnd() + m.s.trim();
+    }
+    // which way the line runs: more Persian or more Latin words
+    let words = "", was = null;
+    for (const q of l.p) { words += (was && apart(was, q) ? " " : "") + q.s; was = q; }
+    const list = words.split(/\s+/); l.r = list.filter(w => RTL.test(w)).length; l.l = list.filter(w => LTR.test(w) && !RTL.test(w)).length;
+  }
+  const page = lines.reduce((n, l) => n + l.r - l.l, 0) > 0;
+  const flip = (p, main, digits) => {  // pieces that run against the line are put back in their own order, with their spaces
+    const space = p.map((q, i) => i > 0 && apart(p[i - 1], q));
+    for (let i = 0; i < p.length; i++) {
+      if (p[i].k !== main && !(digits && p[i].k === "n")) continue;
+      let end = i, seen = p[i].k === main;
+      for (let j = i + 1; j < p.length; j++) {
+        const k = p[j].k; if (k && k !== main && k !== "n") break;
+        if (k === main) seen = true;
+        if (!seen && space[j]) break;
+        if (k) end = j;
+      }
+      const sign = q => q && /^[@#$+~\/\\]+$/.test(q.s);
+      if (main === "l") while (sign(p[end + 1]) && !space[end + 1]) end++;
+      p.splice(i, end + 1 - i, ...p.slice(i, end + 1).reverse());
+      space.splice(i + 1, end - i, ...space.slice(i + 1, end + 1).reverse()); i = end;
+    }
+    return p.map((q, i) => (space[i] ? " " : "") + q.s).join("");
+  };
+  let out = "", last = null;
+  for (const l of lines) {
+    const rtl = l.r === l.l ? page && l.r > 0 : l.r > l.l;
+    let text = rtl ? flip(l.p.reverse(), "l", true) : flip(l.p, "r", false);
+    if (rtl) for (const [open, close] of ["()", "[]", "{}", "«»"]) {  // brackets are drawn mirrored
+      const o = text.indexOf(open), c = text.indexOf(close);
+      if (o >= 0 && c >= 0 && c < o) text = [...text].map(ch => ch === open ? close : ch === close ? open : ch).join("");
+    }
+    if (out) out += last.y - l.y > 2.1 * Math.max(l.size, last.size) || l.y > last.y + l.size ? "\n\n" : "\n";
+    out += text; last = l;
+  }
+  return out.replace(/[ \t]+/g, " ");
+}
 /** Where the reader is: a short part whole; in a long one, the paragraphs from the top of the screen on (and `before` above it). */
 function passage(root, before, after) {
   const all = (root.innerText || "").trim();
@@ -2141,7 +2200,7 @@ PAGES.pdf = async ({id}) => {
   // AI and read aloud use the page's text (a scanned page has none)
   async function pageText(i) {
     const t = await (await doc.getPage(i + 1)).getTextContent();
-    return t.items.map(x => x.str + (x.hasEOL ? "\n" : "")).join(" ").replace(/[ \t]+/g, " ").trim();
+    return cleanText(pdfText(t.items));
   }
   async function helper(ai = mainAI()) {
     const text = await pageText(current).catch(() => "");
