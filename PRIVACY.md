@@ -18,6 +18,7 @@ A backup file is only made when you tap **Back up**, and it goes wherever you ch
 | Get free classics | gutenberg.org | Your search and the book you download |
 | Read Persian poetry / Fal-e Hafez | ganjoor.net | The poem you open |
 | Open an Iranian book store | That store's website | Whatever you do on that website |
+| Tap “Support AI Reader” | nowpayments.io | Whatever you enter on that website; that company's own privacy policy applies |
 | Check for updates (Android) | github.com | A normal download request; no personal data |
 
 The Android app checks GitHub for a new version once a day; you can turn this off in
