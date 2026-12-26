@@ -5,6 +5,8 @@
 import base64
 import io
 import json
+import os
+import re
 import subprocess
 import sys
 import time
@@ -35,7 +37,6 @@ def epub():
 
 def start(phone, script, lang):
     """Starts the app fresh with a script to run in it."""
-    import os
     path = Path("/tmp/aireader-script.js")
     path.write_text(script, encoding="utf-8")
     sim("terminate", phone, APP, check=False)
@@ -46,11 +47,11 @@ def main():
     app, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     kinds = json.loads(sim("list", "devicetypes", "-j"))["devicetypes"]
-    kind = [k for k in kinds if "Pro Max" in k["name"]][-1]
+    kind = max((k for k in kinds if k["name"].endswith("Pro Max")), key=lambda k: int(re.search(r"\d+", k["name"])[0]))
     phone = sim("create", "shots", kind["identifier"]).strip()
     print("simulator:", kind["name"])
     sim("bootstatus", phone, "-b")
-    sim("status_bar", phone, "override", "--time", "10:00", "--batteryState", "charged", "--batteryLevel", "100", "--wifiBars", "3", "--cellularBars", "4")
+    sim("status_bar", phone, "override", "--time", "10:00", "--batteryState", "charged", "--batteryLevel", "100", "--wifiBars", "3", "--cellularBars", "4", check=False)
     sim("install", phone, app)
 
     books = {"epub": epub(), "pdf": base64.b64encode((HERE / "golestan.pdf").read_bytes()).decode()}
