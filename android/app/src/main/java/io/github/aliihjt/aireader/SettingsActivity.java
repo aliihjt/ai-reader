@@ -3,13 +3,16 @@ package io.github.aliihjt.aireader;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Look and reading options, grouped like iPad Settings. */
 public class SettingsActivity extends Page {
     static final String REPO = "https://github.com/aliihjt/ai-reader";
-    static final String DONATE = "https://nowpayments.io/donation/aliihjt";
     private SharedPreferences prefs;
 
     @Override
@@ -95,13 +98,16 @@ public class SettingsActivity extends Page {
         section("AI");
         String ai = AiApp.main(this);
         boolean app = AiApp.installed(this, ai);
-        add(th.group(
-                link(th.row("sparkles", AiApp.color(ai), "Main AI", AiApp.name(ai), th.chevron()), this::chooseAi),
-                link(th.row("download", Theme.TEAL, L.t(app ? "{0} app: installed" : "Get the {0} app (free)", AiApp.name(ai)),
-                        app ? "Questions and PDF pages go to it" : "Until then, questions open its website",
-                        th.chevron()), () -> AiApp.open(this, ai)),
-                pref("globe", Theme.PURPLE, "AI answers in Persian", "The reading helper asks the AI to answer in فارسی",
-                        "ai_persian", false)));
+        List<View> rows = new ArrayList<>();
+        rows.add(link(th.row("sparkles", AiApp.color(ai), "Main AI", AiApp.name(ai), th.chevron()), this::chooseAi));
+        if (app || Store.APP_LINKS) {
+            rows.add(link(th.row("download", Theme.TEAL, L.t(app ? "{0} app: installed" : "Get the {0} app (free)", AiApp.name(ai)),
+                    app ? "Questions and PDF pages go to it" : "Until then, questions open its website",
+                    th.chevron()), () -> AiApp.open(this, ai)));
+        }
+        rows.add(pref("globe", Theme.PURPLE, "AI answers in Persian", "The reading helper asks the AI to answer in فارسی",
+                "ai_persian", false));
+        add(th.group(rows.toArray(new View[0])));
         add(footnote(L.tr("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini.")
                 + ("gemini".equals(ai) ? L.tr(" Gemini is a Google service: it needs a VPN where Google is blocked.") : "")), 6);
 
@@ -114,24 +120,30 @@ public class SettingsActivity extends Page {
         add(footnote("The same file works in the iPhone version, so it also moves your data between devices. "
                 + "Books themselves stay on each device."), 6);
 
-        section("App update");
-        TextView status = th.text("", 13, th.secondary, false);
-        status.setPadding(th.dp(16), 0, th.dp(16), 0);
-        add(th.group(
-                link(th.row("download", Theme.BLUE, "Check for updates", L.t("Version {0}", version()), th.chevron()),
-                        () -> Update.run(this, (pct, text) -> status.setText(L.tr(text)))),
-                pref("restore", Theme.GRAY, "Check automatically", "Once a day; shows a note on Home", "update_check", true)));
-        add(status, 6);
+        if (Store.SELF_UPDATE) {
+            section("App update");
+            TextView status = th.text("", 13, th.secondary, false);
+            status.setPadding(th.dp(16), 0, th.dp(16), 0);
+            add(th.group(
+                    link(th.row("download", Theme.BLUE, "Check for updates", L.t("Version {0}", version()), th.chevron()),
+                            () -> Update.run(this, (pct, text) -> status.setText(L.tr(text)))),
+                    pref("restore", Theme.GRAY, "Check automatically", "Once a day; shows a note on Home", "update_check", true)));
+            add(status, 6);
+        }
 
         section("More");
-        add(th.group(
-                pref("settings", Theme.GRAY, "Vibrate on tap", null, "haptics", true),
-                link(th.row("info", Theme.BLUE, "About AI Reader", "Open source (GPL-3.0) · on GitHub",
-                        th.chevron()), () -> web(REPO)),
-                link(th.row("target", Theme.PURPLE, "Privacy", "No accounts, no ads, no tracking",
-                        th.chevron()), () -> web(REPO + "/blob/main/PRIVACY.md")),
-                link(th.row("star", Theme.PINK, "Support AI Reader", "Donate with crypto · opens in your browser",
-                        th.chevron()), () -> web(DONATE))));
+        List<View> more = new ArrayList<>();
+        more.add(pref("settings", Theme.GRAY, "Vibrate on tap", null, "haptics", true));
+        more.add(link(th.row("info", Theme.BLUE, "About AI Reader", "Open source (GPL-3.0) · on GitHub",
+                th.chevron()), () -> web(REPO)));
+        more.add(link(th.row("target", Theme.PURPLE, "Privacy", "No accounts, no ads, no tracking",
+                th.chevron()), () -> web(REPO + "/blob/main/PRIVACY.md")));
+        if (Store.DONATE != null) {
+            more.add(link(th.row("star", Theme.PINK, "Support AI Reader", "Donate with crypto · opens in your browser",
+                    th.chevron()), () -> web(Store.DONATE)));
+        }
+        add(th.group(more.toArray(new View[0])));
+        if (!Store.SELF_UPDATE) add(footnote(L.t("Version {0}", version())), 6);
     }
 
     @Override

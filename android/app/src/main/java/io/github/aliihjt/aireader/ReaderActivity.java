@@ -630,6 +630,8 @@ public class ReaderActivity extends Page {
                         return new WebResourceResponse("text/plain", "utf-8", null);
                     }
                 }
+                // the text book itself (newer WebViews ask about it too), or a picture inside a chapter: nothing is fetched
+                if (url.startsWith("data:")) return null;
                 if (zip == null || !url.startsWith(HOST)) {
                     // a book may not load anything from the internet
                     return new WebResourceResponse("text/plain", "utf-8", null);

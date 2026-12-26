@@ -44,8 +44,10 @@ jobs:
           AIREADER_KEY_PASSWORD: ${{ secrets.AIREADER_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease lintRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk ../AIReader.apk
+          ./gradlew assembleRelease lintGithubRelease lintBazaarRelease --no-daemon
+          cp app/build/outputs/apk/github/release/app-github-release.apk ../AIReader.apk
+          cp app/build/outputs/apk/bazaar/release/app-bazaar-release.apk ../AIReader-bazaar.apk
+          bash ../tools/check_bazaar.sh ../AIReader-bazaar.apk
           # build number and version, read by the app's updater (Settings › App update)
           echo "$GITHUB_RUN_NUMBER $(cat ../VERSION)" > ../version.txt
           # what's new: this version's section of CHANGELOG.md
@@ -55,6 +57,11 @@ jobs:
         with:
           name: AIReader-apk
           path: AIReader.apk
+      # The Cafe Bazaar edition, to upload in Bazaar's developer panel (store/bazaar/README.md)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIReader-bazaar-apk
+          path: AIReader-bazaar.apk
       # Fixed download link for the newest app: releases/download/latest-apk/AIReader.apk
       - name: Publish newest APK
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -230,6 +230,7 @@ abstract class Page extends Activity {
             b.addView(th.icon(t[0], color, 26));
             TextView label = th.text(t[1], 10.5f, color, true);
             label.setPadding(0, th.dp(2), 0, 0);
+            label.setGravity(Gravity.CENTER_HORIZONTAL);
             b.addView(label);
             b.setContentDescription(L.tr(t[1]));
             th.click(b, v -> {

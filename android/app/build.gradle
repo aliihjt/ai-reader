@@ -40,6 +40,19 @@ android {
         versionName appVersion
     }
 
+    // Two editions of the same app. github: updates itself and has the donation link.
+    // bazaar: for Cafe Bazaar, which must be the only source of updates (see store/bazaar/README.md).
+    flavorDimensions 'store'
+    productFlavors {
+        github {
+            dimension 'store'
+            isDefault true
+        }
+        bazaar {
+            dimension 'store'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false

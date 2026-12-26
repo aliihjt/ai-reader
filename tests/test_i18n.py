@@ -23,7 +23,7 @@ class PersianWords(unittest.TestCase):
     def test_templates_and_fixed_text_used_in_code_exist(self):
         web = re.sub(r"(?m)^\s*//.*", "", i18n.web_script())
         keys = set(re.findall(r'\b(?:t|tr)\("((?:[^"\\]|\\.)*)"(?!\.equals)', web))
-        for f in i18n.JAVA.glob("*.java"):
+        for f in i18n.java_files():
             keys |= set(re.findall(r'\bL\.(?:t|tr)\("((?:[^"\\]|\\.)*)"(?!\.equals)', f.read_text(encoding="utf-8")))
         keys = {json.loads('"' + k + '"') for k in keys}
         self.assertEqual(sorted(keys - set(self.fa)), [])

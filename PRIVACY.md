@@ -24,6 +24,8 @@ A backup file is only made when you tap **Back up**, and it goes wherever you ch
 The Android app checks GitHub for a new version once a day; you can turn this off in
 **Settings › App update › Check automatically**.
 
+The Cafe Bazaar edition never checks GitHub and has no "Support AI Reader" link; Bazaar updates it.
+
 ## Permissions (Android)
 
 - **Internet**: for the features above.
