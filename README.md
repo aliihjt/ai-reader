@@ -1,11 +1,18 @@
 # 📖 AI Reader
 
-A calm reading app with an AI reading helper, for an **Android tablet** and as a **web app on iPhone**.
-Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-as-ubuntu-keyboard).
+**A free, open-source e-book reader that lets you ask Claude, ChatGPT or Gemini about what you're reading. No API key needed.**
+
+EPUB and PDF · highlights and notes · read aloud · full Persian support · no ads, no accounts, no tracking
+
+**[⬇️ Download for Android](https://github.com/aliihjt/ai-reader/releases/latest)** · **[Open the web app (iPhone)](https://aliihjt.github.io/ai-reader/)** · [How to install](#install-on-android)
+
+![AI Reader: Home, a book, the AI helper menu and the Persian interface](docs/ai-reader-strip.png)
+
+AI Reader is free for everyone. If it helps you read more, you can support its development:
 
 <a href="https://nowpayments.io/donation/aliihjt"><img src="https://img.shields.io/badge/Donate_with-crypto-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Donate with crypto" height="35"></a>
 
-![AI Reader: Home, a book, the AI helper menu and the Persian interface](docs/ai-reader-strip.png)
+Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-as-ubuntu-keyboard).
 
 | | Android app | iPhone web app |
 |---|---|---|
