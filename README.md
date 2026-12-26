@@ -3,6 +3,8 @@
 A calm reading app with an AI reading helper, for an **Android tablet** and as a **web app on iPhone**.
 Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-as-ubuntu-keyboard).
 
+<a href="https://www.buymeacoffee.com/4liihjt"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="45"></a>
+
 ![AI Reader: Home, a book, the AI helper menu and the Persian interface](docs/ai-reader-strip.png)
 
 | | Android app | iPhone web app |
