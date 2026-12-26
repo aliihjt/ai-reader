@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FA = ROOT / "i18n" / "fa.json"
 WEB = ROOT / "web" / "index.html"
-JAVA = ROOT / "android" / "app" / "src" / "main" / "java" / "io" / "github" / "aliihjt" / "aireader"
+SRC = ROOT / "android" / "app" / "src"  # main, plus the two editions: github and bazaar
 START = "/* I18N-START (tools/i18n.py writes i18n/fa.json here) */"
 END = "/* I18N-END */"
 
@@ -63,9 +63,13 @@ def looks_like_text(s):
     return True
 
 
+def java_files():
+    return sorted(SRC.glob("*/java/**/*.java"))
+
+
 def java_strings():
     out = set()
-    for f in sorted(JAVA.glob("*.java")):
+    for f in java_files():
         code = re.sub(r"//[^\n]*|/\*.*?\*/", "", f.read_text(encoding="utf-8"), flags=re.S)
         code = re.sub(r'"(?:[^"\\\n]|\\.)*"', lambda m: m.group(0).replace("//", "\x00"), code)
         for run in _JAVA_RUN.findall(code):

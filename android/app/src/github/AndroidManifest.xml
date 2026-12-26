@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in the GitHub edition: the app's own updater -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Settings › App update: installs the newest release from GitHub (Android asks to confirm) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <receiver android:name=".Update$Done" android:exported="false" />
+    </application>
+</manifest>
