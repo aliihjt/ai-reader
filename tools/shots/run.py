@@ -54,16 +54,31 @@ def start(activity, extra=""):
     time.sleep(4)
 
 
+def screen():
+    for _ in range(5):  # uiautomator is sometimes killed on a busy emulator
+        sh("uiautomator dump /sdcard/ui.xml", check=False)
+        xml = sh("cat /sdcard/ui.xml; rm -f /sdcard/ui.xml", check=False)
+        if xml.startswith("<?xml"):
+            return list(ET.fromstring(xml).iter("node"))
+        time.sleep(4)
+    raise SystemExit("uiautomator gave no screen")
+
+
 def tap(label):
-    sh("uiautomator dump /sdcard/ui.xml")
-    root = ET.fromstring(sh("cat /sdcard/ui.xml"))
-    for n in root.iter("node"):
-        if label in (n.get("content-desc"), n.get("text")):
-            x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
-            sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
-            time.sleep(3)
-            return
-    seen = [n.get("content-desc") or n.get("text") for n in root.iter("node")]
+    for swipe in ("", "input swipe 300 {y} 900 {y} 300", "input swipe 900 {y} 300 {y} 300", "input swipe 900 {y} 300 {y} 300"):
+        if swipe:  # the reader's toolbar scrolls sideways
+            sh(swipe.replace("{y}", "230"))
+            time.sleep(1)
+        nodes = screen()
+        for n in nodes:
+            if label in (n.get("content-desc"), n.get("text")):
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+                if x2 - x1 < 20:
+                    continue
+                sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+                time.sleep(3)
+                return
+    seen = [n.get("content-desc") or n.get("text") for n in nodes]
     raise SystemExit(f"{label!r} is not on the screen: {[s for s in seen if s]}")
 
 
@@ -92,7 +107,7 @@ def main():
     book = f"--es uri file://{DATA}/files/books/golestan.txt --es title گلستان --es type txt"
     start("ReaderActivity", book)
     shot(out, "2-reader")
-    tap(fa["Reading helper"] if "Reading helper" in fa else "Reading helper")
+    tap(fa["Ask {0}"].replace("{0}", "Claude"))
     shot(out, "3-ai")
     seed("light")
     start("LibraryActivity")
