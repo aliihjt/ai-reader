@@ -3,6 +3,10 @@
 Each numbered version is a release on GitHub. The Android app's updater (Settings › App update)
 shows the newest section to people.
 
+## 1.2.1
+
+- ⭐ "Support AI Reader" in Settings: if the app helps you, you can donate with crypto. The app stays free, with no ads.
+
 ## 1.2.0
 
 - 🔖 Bookmarks: mark a page, see all of a book's bookmarks, jump back in one tap.
