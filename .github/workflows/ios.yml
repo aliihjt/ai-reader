@@ -13,7 +13,11 @@ permissions:
 
 jobs:
   ipa:
-    runs-on: macos-26
+    strategy:  # GitHub is often short of one kind of Mac
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +39,7 @@ jobs:
           ls Payload/AIReader.app Payload/AIReader.app/web
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa
+          name: ipa-${{ matrix.os }}
           path: "*.ipa"
       - name: Test in the simulator
         run: |
@@ -45,5 +49,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-screenshots
+          name: ios-screenshots-${{ matrix.os }}
           path: shots
