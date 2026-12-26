@@ -3,6 +3,12 @@
 Each numbered version is a release on GitHub. The Android app's updater (Settings › App update)
 shows the newest section to people.
 
+## 1.2.2
+
+- Text books open again on newer Android versions (they could show "Webpage not available").
+- Labels under the tab icons and in the daily goal ring are centred.
+- Reading Stats: long times are no longer cut off.
+
 ## 1.2.1
 
 - ⭐ "Support AI Reader" in Settings: if the app helps you, you can donate with crypto. The app stays free, with no ads.

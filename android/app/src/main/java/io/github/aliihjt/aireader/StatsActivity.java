@@ -103,15 +103,21 @@ public class StatsActivity extends Page {
         LinearLayout t = th.card();
         t.setPadding(th.dp(14), th.dp(14), th.dp(14), th.dp(14));
         TextView l = th.text(label, 13, th.secondary, false);
-        l.setSingleLine(true);
-        l.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.addView(l);
+        fit(l, 13);
+        t.addView(l, new LinearLayout.LayoutParams(-1, th.dp(19)));
         TextView v = th.text(value, 22, th.text, false);
         v.setTypeface(L.font(true, "sans-serif"));
-        v.setSingleLine(true);
-        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.addView(v, th.fullWidth(4));
+        fit(v, 22);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, th.dp(32));
+        p.topMargin = th.dp(3);
+        t.addView(v, p);
         return t;
+    }
+
+    /** One line that gets smaller instead of being cut off ("۳ ساعت و ۲ دقیقه" in a narrow tile). */
+    private static void fit(TextView t, int sp) {
+        t.setMaxLines(1);
+        t.setAutoSizeTextTypeUniformWithConfiguration(8, sp, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
     }
 
     /** A bar per value, labels underneath; strong[i] (or the last bar when null) in the full accent colour. */

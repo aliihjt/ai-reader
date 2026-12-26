@@ -46,8 +46,11 @@ final class HomeCards {
         num.setGravity(Gravity.CENTER);
         TextView n = th.text(L.num(today), 22, th.text, false);
         n.setTypeface(L.font(true, "sans-serif"));
+        n.setGravity(Gravity.CENTER_HORIZONTAL);
         num.addView(n);
-        num.addView(th.text(L.t("of {0} min", goal), 10.5f, th.secondary, false));
+        TextView of = th.text(L.t("of {0} min", goal), 10.5f, th.secondary, false);
+        of.setGravity(Gravity.CENTER_HORIZONTAL);
+        num.addView(of);
         ringBox.addView(num, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         row.addView(ringBox, new LinearLayout.LayoutParams(th.dp(88), th.dp(88)));
 
