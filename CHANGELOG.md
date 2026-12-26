@@ -3,6 +3,12 @@
 Each numbered version is a release on GitHub. The Android app's updater (Settings › App update)
 shows the newest section to people.
 
+## 1.2.3
+
+- Asking the AI about "this part" now sends the text you are reading, not the start of the book or chapter.
+- Long Persian text reaches the AI website without being broken off mid-word, and the app tells you when it was too long.
+- Old Persian text files (Windows encoding) and e-books with separated letters are read correctly.
+
 ## 1.2.2
 
 - Text books open again on newer Android versions (they could show "Webpage not available").

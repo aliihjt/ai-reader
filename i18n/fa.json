@@ -242,6 +242,7 @@
  "Opening {0} in the browser. The question is copied: paste it there.": "‏{0} در مرورگر باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
  "Opening {0}. The question is also copied, in case you need to paste it.": "‏{0} باز می‌شود. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
  "Opening {0}. The question is copied: paste it there.": "‏{0} باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
+ "Opening {0}. The text is long, so only its start is there. The whole question is copied: paste it instead.": "‏{0} باز می‌شود. متن بلند است و فقط اولش آنجاست. سؤال کامل کپی شده: آن را جای‌گذاری کنید.",
  "Opening…": "در حال باز کردن…",
  "Or paste the article's text here": "یا متن مقاله را اینجا بچسبانید",
  "Original": "اصلی",
