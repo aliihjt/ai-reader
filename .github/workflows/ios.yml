@@ -1,0 +1,49 @@
+name: iPhone app
+
+# Builds the iPhone app from web/ and ios/, tests it in the simulator, and keeps an unsigned IPA:
+# stores such as SibApp sign it themselves.
+on:
+  push:
+    branches: ["**"]
+    paths: ["ios/**", "tools/ios/**", ".github/workflows/ios.yml", "web/index.html", "VERSION"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: |
+          brew install xcodegen
+          rm -f web/serve.py web/sw.js
+          cd ios && xcodegen
+      - name: Build the IPA (unsigned)
+        run: |
+          cd ios
+          xcodebuild -project AIReader.xcodeproj -target AIReader -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" SYMROOT="$PWD/build" \
+            MARKETING_VERSION="$(cat ../VERSION)" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" -quiet
+          mkdir Payload && cp -R build/Release-iphoneos/AIReader.app Payload/
+          zip -qry "../AIReader-$(cat ../VERSION)-unsigned.ipa" Payload
+          plutil -p Payload/AIReader.app/Info.plist
+          lipo -info Payload/AIReader.app/AIReader
+          ls Payload/AIReader.app Payload/AIReader.app/web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: "*.ipa"
+      - name: Test in the simulator
+        run: |
+          (cd ios && xcodebuild -project AIReader.xcodeproj -target AIReader -configuration Debug -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" ONLY_ACTIVE_ARCH=NO MARKETING_VERSION="$(cat ../VERSION)" CURRENT_PROJECT_VERSION=1 -quiet)
+          python3 tools/ios/run.py ios/build/Debug-iphonesimulator/AIReader.app shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: shots
