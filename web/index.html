@@ -443,6 +443,7 @@ const FA = {
 "Delete": "حذف",
 "Delete shelf": "حذف قفسه",
 "Discover": "کاوش",
+"Donate with crypto · opens in your browser": "کمک مالی با ارز دیجیتال · در مرورگر باز می‌شود",
 "Done": "تمام",
 "Download as Markdown": "دانلود به‌صورت Markdown",
 "Download failed: {0}": "دانلود نشد: {0}",
@@ -676,6 +677,7 @@ const FA = {
 "Storage is full": "حافظه پر است",
 "Streaks": "رکوردها",
 "Summarise this part": "خلاصه‌ی این بخش",
+"Support AI Reader": "حمایت از AI Reader",
 "TEXT": "متن",
 "Tabs": "زبانه‌ها",
 "Take a screenshot, then share it to the {0} app with your question.": "از صفحه عکس بگیرید و آن را همراه سؤالتان با برنامه‌ی {0} به اشتراک بگذارید.",
@@ -2416,7 +2418,9 @@ PAGES.settings = () => {
       el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"},
         chip("info", "indigo"), el("div", {class: "grow"}, "About AI Reader", el("small", {}, "Open source (GPL-3.0) · help and the Android app")), chev()),
       el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader/blob/main/PRIVACY.md", target: "_blank", rel: "noopener"},
-        chip("target", "purple"), el("div", {class: "grow"}, "Privacy", el("small", {}, "No accounts, no ads, no tracking")), chev())));
+        chip("target", "purple"), el("div", {class: "grow"}, "Privacy", el("small", {}, "No accounts, no ads, no tracking")), chev()),
+      el("a", {class: "row", href: "https://nowpayments.io/donation/aliihjt", target: "_blank", rel: "noopener"},
+        chip("star", "pink"), el("div", {class: "grow"}, "Support AI Reader", el("small", {}, "Donate with crypto · opens in your browser")), chev())));
 };
 const BACKUP_KEYS = ["highlights", "words", "notes", "bookmarks", "minutes", "goal"];
 function backup() {

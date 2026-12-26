@@ -9,6 +9,7 @@ import android.widget.TextView;
 /** Look and reading options, grouped like iPad Settings. */
 public class SettingsActivity extends Page {
     static final String REPO = "https://github.com/aliihjt/ai-reader";
+    static final String DONATE = "https://nowpayments.io/donation/aliihjt";
     private SharedPreferences prefs;
 
     @Override
@@ -128,7 +129,9 @@ public class SettingsActivity extends Page {
                 link(th.row("info", Theme.BLUE, "About AI Reader", "Open source (GPL-3.0) · on GitHub",
                         th.chevron()), () -> web(REPO)),
                 link(th.row("target", Theme.PURPLE, "Privacy", "No accounts, no ads, no tracking",
-                        th.chevron()), () -> web(REPO + "/blob/main/PRIVACY.md"))));
+                        th.chevron()), () -> web(REPO + "/blob/main/PRIVACY.md")),
+                link(th.row("star", Theme.PINK, "Support AI Reader", "Donate with crypto · opens in your browser",
+                        th.chevron()), () -> web(DONATE))));
     }
 
     @Override
