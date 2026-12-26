@@ -3,8 +3,6 @@ name: Store screenshots
 # Installs the Cafe Bazaar edition on an Android emulator and takes the pictures for its store page.
 on:
   workflow_dispatch:
-  push:
-    branches: [bazaar]
 
 permissions:
   contents: read
