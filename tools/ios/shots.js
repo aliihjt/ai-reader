@@ -14,6 +14,9 @@ else if (SCENE === "settings") { show("settings", false); await new Promise(r =>
 else {
   store.set("library", library().map(b => ({...b, scroll: 0})));
   openBook(library()[0]);
-  await new Promise(r => setTimeout(r, 1500));
+  const began = performance.now();
+  while (!document.body.innerText.includes("منت خدای") && performance.now() - began < 60000) await new Promise(r => setTimeout(r, 100));
+  const shown = document.body.innerText.includes("منت خدای");
+  webkit.messageHandlers.app.postMessage({test: (shown ? "text shown after " : "FAIL no text after ") + Math.round(performance.now() - began) + " ms"});
   if (SCENE === "ai") document.querySelector('[aria-label="' + tr("AI helper") + '"]').click();
 }

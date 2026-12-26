@@ -84,9 +84,18 @@ def main():
 
     names = {"settings": "check-settings", "home": "1-home", "reader": "2-reader", "ai": "3-ai", "library": "4-library", "stats": "5-stats", "dark": "6-dark"}
     for scene, name in names.items():
+        log.unlink(missing_ok=True)
         start(phone, f"const SCENE = {json.dumps(scene)}, TEXT = {json.dumps(TEXT)};\n" + "store.set('lang', 'fa'); if (LANG !== 'fa') { location.reload(); return; }\n"
               + (HERE / "shots.js").read_text(encoding="utf-8"), "fa")
-        time.sleep(9 if scene == "settings" else 6)
+        for _ in range(45):
+            time.sleep(2)
+            text = log.read_text(encoding="utf-8") if log.exists() else ""
+            if "done:" in text:
+                break
+        time.sleep(5)
+        print(scene, text.strip())
+        if "FAIL" in text or "done:" not in text:
+            bad.append(f"picture of {scene}")
         sim("io", phone, "screenshot", str(out / f"{name}.png"))
         print("saved", name)
     for f in Path.home().glob("Library/Logs/DiagnosticReports/AIReader*"):
