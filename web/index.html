@@ -161,7 +161,7 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 .cell-foot .dots{color:var(--sub);width:30px;height:22px;display:grid;place-items:center}
 .newb{background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;letter-spacing:.04em}
 .donebadge{color:var(--green);font-weight:600}
-.carousel{display:flex;align-items:flex-end;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none}
+.carousel{display:flex;align-items:flex-end;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none}
 .carousel::-webkit-scrollbar{display:none}
 .carousel>*{flex:none;width:136px;scroll-snap-align:start;text-align:start}
 .carousel .first{width:176px}
@@ -176,7 +176,7 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 /* home */
 .goal{display:flex;align-items:center;gap:18px}
 .ringbox{position:relative;width:84px;height:84px;flex:none}
-.ringbox b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700;line-height:1}
+.ringbox b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:21px;font-weight:700;line-height:1}
 .ringbox b small{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:2px;text-align:center}
 .stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}
 .stat3 .card{margin:0;padding:14px}
@@ -961,7 +961,7 @@ async function net(url, asBlob) {
   if (!ALLOWED.includes(host)) throw new Error("not allowed");
   const tries = [];
   if (inApp || location.protocol.startsWith("http") && store.get("proxy", true)) tries.push("net?u=" + encodeURIComponent(url));  // serve.py
-  tries.push(url);  // direct, when the site allows it (Ganjoor does)
+  if (!inApp) tries.push(url);  // direct, when the site allows it (Ganjoor does)
   let last = null;
   for (const u of tries) {
     try {
@@ -1619,7 +1619,7 @@ function articleText(html, url) {  // {title, paragraphs}: the headings, paragra
 async function fetchPage(url) {
   const tries = [];
   if (inApp || location.protocol.startsWith("http") && store.get("proxy", true)) tries.push("page?u=" + encodeURIComponent(url));  // serve.py
-  tries.push(url);  // direct: only sites that allow it
+  if (!inApp) tries.push(url);  // direct: only sites that allow it
   let last = null;
   for (const u of tries) {
     try {

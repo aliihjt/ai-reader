@@ -60,7 +60,7 @@ final class AppFiles: NSObject, WKURLSchemeHandler, URLSessionTaskDelegate {
         var text = address ?? ""
         if page, text.lowercased().hasPrefix("http://") { text = "https://" + text.dropFirst(7) }
         guard let url = URL(string: text), Self.allowed(url, page: page) else { return fail(task, 403, "not allowed") }
-        var request = URLRequest(url: url, timeoutInterval: 40)
+        var request = URLRequest(url: url, timeoutInterval: 60)
         request.setValue(page ? "Mozilla/5.0 (iPhone) AIReader" : "AIReader", forHTTPHeaderField: "User-Agent")
         let id = ObjectIdentifier(task)
         let job = session.dataTask(with: request) { [weak self] data, response, error in

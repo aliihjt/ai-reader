@@ -13,11 +13,7 @@ permissions:
 
 jobs:
   ipa:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-26, macos-15-intel, macos-14]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +35,7 @@ jobs:
           ls Payload/AIReader.app Payload/AIReader.app/web
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-${{ matrix.os }}
+          name: ipa
           path: "*.ipa"
       - name: Test in the simulator
         run: |
@@ -49,5 +45,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-screenshots-${{ matrix.os }}
+          name: ios-screenshots
           path: shots

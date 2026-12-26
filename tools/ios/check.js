@@ -16,10 +16,12 @@ await check("persian pdf opens and its text is right", async () => {
   openBook(library().find(b => b.id === id));
   await wait(() => { const c = document.querySelector("canvas"); return c && c.width > 100; }, "page picture");
   const lib = await loadPdfjs(), doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false}).promise;
-  const text = pdfText((await (await doc.getPage(1)).getTextContent()).items);
+  const text = cleanText(pdfText((await (await doc.getPage(1)).getTextContent()).items));
   return words(text).includes(words("هر نفسی که فرو می‌رود ممد حیات است")) || "FAIL " + text.slice(0, 200);
 });
-await check("free books", async () => (await net("https://gutendex.com/books?search=alice")).count > 0);
+await check("a free book downloads", async () => (await net("https://www.gutenberg.org/ebooks/11.epub3.images", true)).size > 50000);
+// the catalogue site is often slow or down: reported, not counted as a failure
+await check("(site) free book catalogue", async () => (await net("https://gutendex.com/books/?search=alice")).count > 0);
 await check("poems", async () => (await net("https://api.ganjoor.net/api/ganjoor/poets")).length > 10);
 await check("web article", async () => (await fetchPage("https://example.com/")).text.includes("Example Domain"));
 await check("home network and other sites refused", async () => (await fetch("page?u=" + encodeURIComponent("https://192.168.1.1/"))).status === 403

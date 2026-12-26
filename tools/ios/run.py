@@ -51,7 +51,9 @@ def main():
     phone = sim("create", "shots", kind["identifier"]).strip()
     print("simulator:", kind["name"])
     sim("bootstatus", phone, "-b")
-    sim("status_bar", phone, "override", "--time", "10:00", "--batteryState", "charged", "--batteryLevel", "100", "--wifiBars", "3", "--cellularBars", "4", check=False)
+    for look in (["--time", "9:41"], ["--batteryState", "charged", "--batteryLevel", "100"],
+                 ["--dataNetwork", "wifi", "--wifiMode", "active", "--wifiBars", "3"], ["--cellularMode", "active", "--cellularBars", "4"]):
+        sim("status_bar", phone, "override", *look, check=False)
     sim("install", phone, app)
 
     books = {"epub": epub(), "pdf": base64.b64encode((HERE / "golestan.pdf").read_bytes()).decode()}
@@ -70,7 +72,7 @@ def main():
     print(text)
     lines = dict(line.split(": ", 1) for line in text.splitlines() if ": " in line)
     results = json.loads(lines.get("result", "{}"))
-    bad = [k for k, v in results.items() if v is not True]
+    bad = [k for k, v in results.items() if v is not True and not k.startswith("(site)")]
     if not results:
         bad.append("no results")
     if "ai-reader-backup.json" not in lines.get("saved", ""):
@@ -80,11 +82,11 @@ def main():
     if "clipboard true" not in lines.get("done", ""):
         bad.append("copying")
 
-    names = {"home": "1-home", "reader": "2-reader", "ai": "3-ai", "library": "4-library", "stats": "5-stats", "dark": "6-dark", "settings": "check-settings"}
+    names = {"settings": "check-settings", "home": "1-home", "reader": "2-reader", "ai": "3-ai", "library": "4-library", "stats": "5-stats", "dark": "6-dark"}
     for scene, name in names.items():
         start(phone, f"const SCENE = {json.dumps(scene)}, TEXT = {json.dumps(TEXT)};\n" + "store.set('lang', 'fa'); if (LANG !== 'fa') { location.reload(); return; }\n"
               + (HERE / "shots.js").read_text(encoding="utf-8"), "fa")
-        time.sleep(9 if scene == "home" else 6)
+        time.sleep(9 if scene == "settings" else 6)
         sim("io", phone, "screenshot", str(out / f"{name}.png"))
         print("saved", name)
     for f in Path.home().glob("Library/Logs/DiagnosticReports/AIReader*"):

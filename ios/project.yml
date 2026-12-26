@@ -3,7 +3,7 @@ name: AIReader
 options:
   bundleIdPrefix: io.github.aliihjt
   deploymentTarget:
-    iOS: "15.0"
+    iOS: "16.4"  # EPUB files need DecompressionStream in WebKit
 targets:
   AIReader:
     type: application
