@@ -575,6 +575,7 @@ const FA = {
 "Opening {0} in the browser. The question is copied: paste it there.": "‏{0} در مرورگر باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
 "Opening {0}. The question is also copied, in case you need to paste it.": "‏{0} باز می‌شود. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
 "Opening {0}. The question is copied: paste it there.": "‏{0} باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
+"Opening {0}. The text is long, so only its start is there. The whole question is copied: paste it instead.": "‏{0} باز می‌شود. متن بلند است و فقط اولش آنجاست. سؤال کامل کپی شده: آن را جای‌گذاری کنید.",
 "Opening…": "در حال باز کردن…",
 "Or paste the article's text here": "یا متن مقاله را اینجا بچسبانید",
 "Original": "اصلی",
@@ -981,12 +982,48 @@ const AIS = {
     note: "Gemini is a Google service: it needs a VPN on a network that blocks Google."}};
 const mainAI = () => AIS[store.get("ai", "claude")] ? store.get("ai", "claude") : "claude";
 const aiName = (k = mainAI()) => AIS[k].name;
+/** The question, or as much as a web address can hold (a Persian letter takes 6 places in it), ending at a sentence or a word. */
+function forAddress(q, max = 8000) {
+  let cost = 0, i = 0;
+  for (const ch of q) { cost += encodeURIComponent(ch.isWellFormed && !ch.isWellFormed() ? "?" : ch).length; if (cost > max) break; i += ch.length; }
+  if (i >= q.length) return q;
+  const head = q.slice(0, i), tail = head.slice(-400), s = Math.max(...[...".!?؟\n"].map(c => tail.lastIndexOf(c))), w = tail.lastIndexOf(" ");
+  const cut = s > 0 ? s + 1 : w > 0 ? w : tail.length;
+  return head.slice(0, head.length - tail.length + cut).trim() + " …";
+}
+/** Old e-books' separate letter shapes become normal Persian letters; hidden marks go. */
+const cleanText = s => s.replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/g, c => c.normalize("NFKC")).replace(/[\u00AD\uFEFF\uFFFC]/g, "")
+  .replace(/\u00A0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+/** Where the reader is: a short part whole; in a long one, the paragraphs from the top of the screen on (and `before` above it). */
+function passage(root, before, after) {
+  const all = (root.innerText || "").trim();
+  if (all.length <= 12000) return cleanText(all);
+  const q = "p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,dd,dt,td,figcaption,div";
+  const list = [...root.querySelectorAll(q)].filter(e => !e.querySelector(q) && e.innerText.trim()), b = list.map(e => e.innerText.trim());
+  if (!b.length) return cleanText(all.slice(0, after));
+  let at = list.findIndex(e => e.getBoundingClientRect().bottom > 60), n = 0, i; if (at < 0) at = b.length - 1;
+  const out = [];
+  for (i = at; i < b.length && n < after; i++) { out.push(b[i]); n += b[i].length; }
+  if (n < 2000) before = Math.max(before, 4000);
+  for (i = at - 1, n = 0; i >= 0 && n < before; i--) { out.unshift(b[i]); n += b[i].length; }
+  return cleanText(out.join("\n\n").slice(0, 20000));
+}
+/** A text file's words: UTF-8, UTF-16 or the old Windows Persian/Arabic encoding. */
+function decodeText(buf) {
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder("utf-16le").decode(b);
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder("utf-16be").decode(b);
+  try { return new TextDecoder("utf-8", {fatal: true}).decode(b); } catch (e) {
+    const old = new TextDecoder("windows-1256").decode(b);
+    return (old.match(/[\u0600-\u06FF]/g) || []).length > (old.match(/[a-z]/gi) || []).length ? old : new TextDecoder("windows-1252").decode(b);
+  }
+}
 function askAI(question, k = mainAI()) {
   const ai = AIS[k];
   if (navigator.clipboard) navigator.clipboard.writeText(question).catch(() => {});
-  const q = question.length > 6000 ? question.slice(0, 6000) + "…" : question;
+  const q = forAddress(question);
   window.open(ai.url(q), "_blank");
-  toast(ai.paste ? t("Opening {0}. The question is copied: paste it there.", ai.name)
+  toast(!ai.paste && q !== question ? t("Opening {0}. The text is long, so only its start is there. The whole question is copied: paste it instead.", ai.name) : ai.paste ? t("Opening {0}. The question is copied: paste it there.", ai.name)
     : t("Opening {0}. The question is also copied, in case you need to paste it.", ai.name));
 }
 /** "Ask another AI…": pick Claude, ChatGPT or Gemini for this one question. */
@@ -1754,7 +1791,7 @@ PAGES.read = async ({id}) => {
     const file = await getFile(b.id);
     if (!file) throw new Error(tr("the file is missing: add it again"));
     if (b.type === "epub") { epub = await Epub.open(file); total = epub.chapters.length; }
-    else { parts = textParts(await file.text()); total = parts.length; }
+    else { parts = textParts(decodeText(await file.arrayBuffer())); total = parts.length; }
   } catch (e) { bookEl.innerHTML = ""; bookEl.append(el("p", {}, t("⚠️ Couldn't open this book: {0}", tr(e.message)))); return; }
   if (!bookEl.isConnected) return;  // left the page while the book was opening
   part = Math.min(part, total - 1);
@@ -1762,9 +1799,8 @@ PAGES.read = async ({id}) => {
   countReadingTime();
   cleanup.push(() => document.documentElement.classList.remove("pages"));
   recapOffer(b, (days, pct) => {
-    const txt = bookEl.innerText || "", k = Math.round(txt.length * where() / 1000);
     askAI(recapQuestion(title, days, pct, total > 1 ? "part " + (part + 1) + " of " + total : "")
-      + "\n\nThis is the text where I stopped:\n---\n" + txt.slice(Math.max(0, k - 6000), k + 500));
+      + "\n\nThis is the text where I stopped:\n---\n" + passage(bookEl, 6000, 500));
   });
 
   const where = () => Math.round(1000 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
@@ -1942,10 +1978,10 @@ PAGES.read = async ({id}) => {
     menu("Contents", items);
   }
   function helper(ai = mainAI(), sel = (getSelection() || "").toString().trim()) {
-    const text = bookEl.innerText.slice(0, 20000);
+    const here = label => label === "What happened so far" ? passage(bookEl, 9000, 500) : passage(bookEl, 0, 9000);
     const items = [];
-    if (sel) items.push(["Explain the selected text", () => askAI("Explain this passage from “" + title + "”:\n\n" + sel + aiLang(), ai), "quote"]);
-    HELP.forEach(([label, prompt, ic]) => items.push([label, () => askAI(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + text, ai), ic]));
+    if (sel) items.push(["Explain the selected text", () => askAI("Explain this passage from “" + title + "”." + aiLang() + "\n\n---\n" + cleanText(sel), ai), "quote"]);
+    HELP.forEach(([label, prompt, ic]) => items.push([label, () => askAI(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + here(label), ai), ic]));
     items.push(otherAI(k => helper(k, sel)));
     items.push(persianToggle(() => helper(ai, sel)));
     menu(t("Reading helper · asks {0} about this part", aiName(ai)), items);

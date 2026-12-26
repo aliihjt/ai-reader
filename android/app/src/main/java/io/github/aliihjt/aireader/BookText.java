@@ -35,7 +35,7 @@ final class BookText implements AutoCloseable {
         this.uri = uri;
         this.type = type;
         if ("epub".equals(type)) openEpub();
-        else if ("txt".equals(type)) plain = split(read(c.getContentResolver().openInputStream(Uri.parse(uri)), 8_000_000));
+        else if ("txt".equals(type)) plain = split(Passage.decode(bytes(c.getContentResolver().openInputStream(Uri.parse(uri)), 8_000_000)));
         else throw new IOException("PDF books can't be read aloud");
     }
 
@@ -62,13 +62,17 @@ final class BookText implements AutoCloseable {
     }
 
     private static String read(InputStream in, int max) throws IOException {
+        return new String(bytes(in, max), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] bytes(InputStream in, int max) throws IOException {
         if (in == null) throw new IOException("can't open the book");
         try (InputStream s = in) {
             ByteArrayOutputStream all = new ByteArrayOutputStream();
             byte[] buf = new byte[64 * 1024];
             int n;
             while ((n = s.read(buf)) > 0 && all.size() < max) all.write(buf, 0, n);
-            return new String(all.toByteArray(), StandardCharsets.UTF_8);
+            return all.toByteArray();
         }
     }
 

@@ -120,11 +120,13 @@ final class AiApp {
         Uri image = picture == null ? null : savePicture(c, picture);
         String pictureNote = image != null ? L.tr(" The page picture is in Gallery › AI Reader.") : "";
         if (!installed(c, ai[0])) {
-            String q = question.length() > 6000 ? question.substring(0, 6000) + "…" : question;
+            String q = Passage.forAddress(question);
+            boolean cut = ai[3].contains("%s") && !q.equals(question);
             try {
                 c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(ai[3].replace("%s", Uri.encode(q))))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                L.toast(c, L.t(ai[3].contains("%s") ? "Opening {0} in the browser. The question is copied, in case you need to paste it."
+                L.toast(c, L.t(cut ? "Opening {0}. The text is long, so only its start is there. The whole question is copied: paste it instead."
+                        : ai[3].contains("%s") ? "Opening {0} in the browser. The question is copied, in case you need to paste it."
                         : "Opening {0} in the browser. The question is copied: paste it there.", ai[1]) + pictureNote
                         + ("gemini".equals(ai[0]) ? L.tr(" Gemini needs a VPN where Google is blocked.") : ""), Toast.LENGTH_LONG).show();
             } catch (ActivityNotFoundException e) {

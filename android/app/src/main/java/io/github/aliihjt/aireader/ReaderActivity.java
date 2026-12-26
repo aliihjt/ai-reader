@@ -47,7 +47,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -568,7 +567,7 @@ public class ReaderActivity extends Page {
             int n;
             while ((n = in.read(buf)) > 0 && all.size() < 8_000_000) all.write(buf, 0, n);
         }
-        String text = new String(all.toByteArray(), StandardCharsets.UTF_8);
+        String text = Passage.decode(all.toByteArray());
         // paragraphs, so read aloud can follow along
         StringBuilder html = new StringBuilder("<html><head><meta charset='utf-8'>"
                 + "<meta name='viewport' content='width=device-width'></head><body dir='auto'>");
@@ -820,7 +819,7 @@ public class ReaderActivity extends Page {
                 items.add(new Sheet.Item(i < 0 ? "Explain the selected text" : HELP[i][1], i < 0 ? "quote" : HELP[i][0], () -> {
                     String lang = fa ? "\n\nAnswer in Persian (فارسی)." : "";
                     if (i < 0) {
-                        AiApp.ask(this, ai, "Explain this passage from “" + bookTitle + "”:\n\n" + sel + lang, null);
+                        AiApp.ask(this, ai, "Explain this passage from “" + bookTitle + "”." + lang + "\n\n---\n" + Passage.clean(sel), null);
                         return;
                     }
                     String prompt = String.format(HELP[i][2], bookTitle) + lang;
@@ -828,13 +827,15 @@ public class ReaderActivity extends Page {
                         if (pageBitmap != null) AiApp.ask(this, ai, prompt + "\n\n(This is page " + (index + 1) + ".)", pageBitmap);
                         return;
                     }
-                    web.evaluateJavascript("document.body.innerText.substring(0,20000)", v -> {
+                    // where the reader is, not the start of the book; "what happened so far" needs what came before
+                    boolean soFar = i == HELP.length - 1;
+                    web.evaluateJavascript(Passage.script(soFar ? 9000 : 0, soFar ? 500 : 9000), v -> {
                         String text = "";
                         try {
                             text = new JSONArray("[" + v + "]").getString(0).trim();
                         } catch (Exception ignored) {
                         }
-                        AiApp.ask(this, ai, prompt + "\n\n---\n" + text, null);
+                        AiApp.ask(this, ai, prompt + "\n\n---\n" + Passage.clean(text), null);
                     });
                 }));
             }
@@ -1365,14 +1366,13 @@ public class ReaderActivity extends Page {
             return;
         }
         // the text just before where I stopped, so the AI knows the place
-        web.evaluateJavascript("(function(){var t=document.body.innerText||'',k=Math.round(t.length*scrollY/Math.max(1,document.body.scrollHeight));"
-                + "return t.substring(Math.max(0,k-6000),k+500);})()", v -> {
+        web.evaluateJavascript(Passage.script(6000, 500), v -> {
             String text = "";
             try {
                 text = new JSONArray("[" + v + "]").getString(0).trim();
             } catch (Exception ignored) {
             }
-            AiApp.ask(this, text.isEmpty() ? ask : ask + "\n\nThis is the text where I stopped:\n---\n" + text, null);
+            AiApp.ask(this, text.isEmpty() ? ask : ask + "\n\nThis is the text where I stopped:\n---\n" + Passage.clean(text), null);
         });
     }
 
