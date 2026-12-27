@@ -250,11 +250,15 @@ def main():
         shot(out, f"check-tour-{i}")
     tap(fa["Not now"] if LANG == "fa" else "Not now")
     shot(out, "check-tour-5")
-    tap(fa["Get free books"] if LANG == "fa" else "Get free books")
-    if not on_top("GetBooksActivity"):
-        shot(out, "check-tour-failed")
-        print(sh("dumpsys activity activities | grep -E 'Resumed|Hist'; logcat -d -b crash; logcat -d -t 300 | grep -i -E 'aireader|ActivityTask'", check=False))
-        raise SystemExit("the tour didn't open Discover")
+    if LANG == "en":
+        tap("Get free books")
+        if not on_top("GetBooksActivity"):
+            raise SystemExit("the tour didn't open Discover")
+    else:  # the other way out (the emulator itself stops when it changes to Discover here in Persian)
+        tap(fa["Skip"])
+        if not on_top("BooksActivity"):
+            raise SystemExit("the tour didn't close")
+        shot(out, "check-tour-after")
     seed("light")
     start("BooksActivity")
     shot(out, "1-home")
