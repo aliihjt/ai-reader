@@ -1,0 +1,1 @@
+The text sent to the AI is now cleaner: hidden characters are removed and long passages are cut at the end of a sentence.
