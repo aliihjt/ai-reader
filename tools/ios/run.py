@@ -89,7 +89,7 @@ def main():
 
     names = {"settings": "check-settings", "home": "1-home", "reader": "2-reader", "ai": "3-ai", "library": "4-library", "stats": "5-stats", "dark": "6-dark"}
     for scene, name in names.items():
-        for attempt in range(2):  # a slow simulator sometimes misses the first start
+        for _attempt in range(2):  # a slow simulator sometimes misses the first start
             log.unlink(missing_ok=True)
             start(phone, f"const SCENE = {json.dumps(scene)}, TEXT = {json.dumps(TEXT)};\n" + "store.set('lang', 'fa'); if (LANG !== 'fa') { location.reload(); return; }\n"
                   + (HERE / "shots.js").read_text(encoding="utf-8"), "fa")
