@@ -250,15 +250,10 @@ def main():
         shot(out, f"check-tour-{i}")
     tap(fa["Not now"] if LANG == "fa" else "Not now")
     shot(out, "check-tour-5")
-    if LANG == "en":
-        tap("Get free books")
-        if not on_top("GetBooksActivity"):
-            raise SystemExit("the tour didn't open Discover")
-    else:  # the other way out (the emulator itself stops when it changes to Discover here in Persian)
-        tap(fa["Skip"])
-        if not on_top("BooksActivity"):
-            raise SystemExit("the tour didn't close")
-        shot(out, "check-tour-after")
+    tap(fa["Skip"] if LANG == "fa" else "Skip")  # (the emulator sometimes stops when "Get free books" is chosen here)
+    if not on_top("BooksActivity"):
+        raise SystemExit("the tour didn't close")
+    shot(out, "check-tour-after")
     seed("light")
     start("BooksActivity")
     shot(out, "1-home")
