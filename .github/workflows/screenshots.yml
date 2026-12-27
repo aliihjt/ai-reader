@@ -1,7 +1,8 @@
 name: Store screenshots
 
 # Installs the app on an Android emulator and takes the pictures for its store pages:
-# Persian from the Cafe Bazaar edition, English from the GitHub edition (Uptodown, Aptoide, APKPure).
+# Persian (Cafe Bazaar, Myket) or English (Uptodown, Aptoide, APKPure). Always the Bazaar edition,
+# because the GitHub edition would show its update notice here.
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +26,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleBazaarRelease assembleGithubRelease --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleBazaarRelease --no-daemon
       - name: Allow KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -38,7 +39,7 @@ jobs:
           profile: pixel_5
           ram-size: 4096M
           disable-animations: true
-          script: python3 tools/shots/run.py android/app/build/outputs/apk/${{ inputs.lang == 'en' && 'github/release/app-github-release.apk' || 'bazaar/release/app-bazaar-release.apk' }} shots ${{ inputs.lang }}
+          script: python3 tools/shots/run.py android/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk shots ${{ inputs.lang }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

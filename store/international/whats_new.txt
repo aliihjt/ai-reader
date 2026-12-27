@@ -1,3 +1,1 @@
-- Asking the AI about “this part” now sends the text you are reading, not the start of the book.
-- The app tells you when a passage was too long for the AI website.
-- Old Persian text files and e-books with separated letters are read correctly.
+The AI button is now always on the screen while you read. On phones it was hidden at the end of the toolbar.
