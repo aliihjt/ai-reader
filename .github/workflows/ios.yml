@@ -13,12 +13,15 @@ permissions:
 
 jobs:
   ipa:
-    strategy:  # GitHub is often short of one kind of Mac
+    # One Mac kind only: when GitHub is short of Apple-silicon Macs it cancels those jobs
+    # ("not acquired"), and one cancelled job turned the whole run red even when another Mac passed.
+    # The Intel Mac has always been free; it is slower, so it gets more time.
+    strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15, macos-15-intel]
+        os: [macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Make the Xcode project
