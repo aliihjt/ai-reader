@@ -161,7 +161,7 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 .cell-foot .dots{color:var(--sub);width:30px;height:22px;display:grid;place-items:center}
 .newb{background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;letter-spacing:.04em}
 .donebadge{color:var(--green);font-weight:600}
-.carousel{display:flex;align-items:flex-end;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none}
+.carousel{display:flex;align-items:flex-end;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none}
 .carousel::-webkit-scrollbar{display:none}
 .carousel>*{flex:none;width:136px;scroll-snap-align:start;text-align:start}
 .carousel .first{width:176px}
@@ -176,7 +176,7 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 /* home */
 .goal{display:flex;align-items:center;gap:18px}
 .ringbox{position:relative;width:84px;height:84px;flex:none}
-.ringbox b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700;line-height:1}
+.ringbox b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:21px;font-weight:700;line-height:1}
 .ringbox b small{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:2px;text-align:center}
 .stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}
 .stat3 .card{margin:0;padding:14px}
@@ -400,6 +400,7 @@ const FA = {
 "Books": "کتاب‌ها",
 "Books from Files": "کتاب از Files",
 "Books from this tablet": "کتاب از همین تبلت",
+"Books stay on each device.": "کتاب‌ها روی همان دستگاه می‌مانند.",
 "Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.": "کتاب‌ها روی هر دستگاه می‌مانند. در آیفون: Share › Add to Home Screen تا AI Reader مثل یک برنامه بماند.",
 "Books you finish appear here.": "کتاب‌هایی که تمام می‌کنید اینجا می‌آیند.",
 "Built in, no download": "داخل برنامه، بدون دانلود",
@@ -424,10 +425,12 @@ const FA = {
 "Copy to Notes": "کپی در یادداشت‌ها",
 "Couldn't add {0}: {1}": "‏{0} اضافه نشد: {1}",
 "Couldn't back up: {0}": "پشتیبان‌گیری نشد: {0}",
+"Couldn't fetch it ({0}). Paste the article's text below.": "دریافت نشد ({0}). متن مقاله را پایین جای‌گذاری کنید.",
 "Couldn't fetch it here ({0}). Paste the article's text below, or open AI Reader from the laptop (serve.py), which fetches pages for this device.": "از اینجا دریافت نشد ({0}). متن مقاله را پایین بچسبانید، یا AI Reader را از لپ‌تاپ باز کنید (serve.py) که صفحه‌ها را برای این دستگاه می‌گیرد.",
 "Couldn't reach Ganjoor ({0}). Check the internet.": "به گنجور وصل نشد ({0}). اینترنت را بررسی کنید.",
 "Couldn't reach GitHub. Check the internet and try again.": "به گیت‌هاب وصل نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.",
 "Couldn't reach Project Gutenberg ({0}). Check the internet, or try the Iranian stores tab.": "به پروژه‌ی گوتنبرگ وصل نشد ({0}). اینترنت را بررسی کنید یا سراغ زبانه‌ی فروشگاه‌های ایرانی بروید.",
+"Couldn't reach {0} ({1}). Check the internet and try again.": "دسترسی به {0} ممکن نشد ({1}). اینترنت را بررسی کنید و دوباره امتحان کنید.",
 "Couldn't reach {0} ({1}). Check the internet; for free books, open AI Reader from the laptop (serve.py), which fetches them for this device.": "به {0} وصل نشد ({1}). اینترنت را بررسی کنید؛ برای کتاب رایگان، AI Reader را از لپ‌تاپ باز کنید (serve.py) تا کتاب را برای این دستگاه بگیرد.",
 "Couldn't restore: {0}": "بازگردانی نشد: {0}",
 "Couldn't save it ({0}). Check the address and the internet.": "ذخیره نشد ({0}). نشانی و اینترنت را بررسی کنید.",
@@ -951,13 +954,14 @@ function applyLook() {
 applyLook();
 
 // ---------------------------------------------------------------- the network: direct, or through serve.py on the laptop
+const inApp = !!window.AIREADER_APP;  // inside the iPhone app (ios/), which has the same helpers as serve.py
 const ALLOWED = ["gutendex.com", "www.gutenberg.org", "gutenberg.org", "api.ganjoor.net"];
 async function net(url, asBlob) {
   const host = new URL(url).hostname;
   if (!ALLOWED.includes(host)) throw new Error("not allowed");
   const tries = [];
-  if (location.protocol.startsWith("http") && store.get("proxy", true)) tries.push("net?u=" + encodeURIComponent(url));  // serve.py
-  tries.push(url);  // direct, when the site allows it (Ganjoor does)
+  if (inApp || location.protocol.startsWith("http") && store.get("proxy", true)) tries.push("net?u=" + encodeURIComponent(url));  // serve.py
+  if (!inApp) tries.push(url);  // direct, when the site allows it (Ganjoor does)
   let last = null;
   for (const u of tries) {
     try {
@@ -971,7 +975,8 @@ async function net(url, asBlob) {
 }
 const loading = box => { box.innerHTML = ""; box.append(el("p", {class: "sub"}, "Loading…")); };
 const failed = (box, err, what) => { box.innerHTML = ""; box.append(el("p", {class: "sub"},
-  t("Couldn't reach {0} ({1}). Check the internet; for free books, open AI Reader from the laptop (serve.py), which fetches them for this device.", what, err.message))); };
+  inApp ? t("Couldn't reach {0} ({1}). Check the internet and try again.", what, err.message)
+  : t("Couldn't reach {0} ({1}). Check the internet; for free books, open AI Reader from the laptop (serve.py), which fetches them for this device.", what, err.message))); };
 
 // ---------------------------------------------------------------- AI: Claude, ChatGPT or Gemini, and read aloud
 // The question opens in the AI's own site (or its app, when installed) and is copied too.
@@ -1613,8 +1618,8 @@ function articleText(html, url) {  // {title, paragraphs}: the headings, paragra
 }
 async function fetchPage(url) {
   const tries = [];
-  if (location.protocol.startsWith("http") && store.get("proxy", true)) tries.push("page?u=" + encodeURIComponent(url));  // serve.py
-  tries.push(url);  // direct: only sites that allow it
+  if (inApp || location.protocol.startsWith("http") && store.get("proxy", true)) tries.push("page?u=" + encodeURIComponent(url));  // serve.py
+  if (!inApp) tries.push(url);  // direct: only sites that allow it
   let last = null;
   for (const u of tries) {
     try {
@@ -1660,7 +1665,7 @@ function articleSheet() {
       await keep(a.title, a.host, a.paragraphs, m[0]);
     } catch (e) {
       btn.disabled = false;
-      status.textContent = t("Couldn't fetch it here ({0}). Paste the article's text below, or open AI Reader from the laptop (serve.py), which fetches pages for this device.", e.message);
+      status.textContent = inApp ? t("Couldn't fetch it ({0}). Paste the article's text below.", e.message) : t("Couldn't fetch it here ({0}). Paste the article's text below, or open AI Reader from the laptop (serve.py), which fetches pages for this device.", e.message);
       pasted.focus();
     }
   });
@@ -2398,7 +2403,7 @@ PAGES.discover = () => {
           const blob = await net(epub, true);
           await addBookFile(new File([blob], safeName(b.title) + ".epub", {type: "application/epub+zip"}), {id, title: b.title, author: who, gid: b.id});
           close(); openBook(library().find(x => x.id === id));
-        } catch (err) { e.target.disabled = false; status.textContent = t("⚠️ {0}. Open AI Reader from the laptop (serve.py) to download free books.", err.message); }
+        } catch (err) { e.target.disabled = false; status.textContent = inApp ? "⚠️ " + err.message : t("⚠️ {0}. Open AI Reader from the laptop (serve.py) to download free books.", err.message); }
       }}, icon(have ? "book" : "download", 22), have ? "Read" : "Get and read"),
       status, about ? el("p", {style: "font-size:15px;line-height:1.5;color:var(--sub)"}, about + (about.length >= 600 ? "…" : "")) : null);
     return close;
@@ -2508,13 +2513,13 @@ PAGES.settings = () => {
       row("backup", "green", "Back up", "Highlights, words, notes and reading time", undefined, backup),
       row("restore", "teal", "Restore from a backup", "Adds what's in the file; nothing is deleted", undefined, restore)),
     el("div", {class: "foot-note"}, tr("The same file works in the Android app, so it also moves your data between devices.") + " "
-      + tr("Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.")),
+      + tr(inApp ? "Books stay on each device." : "Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.")),
     el("div", {class: "group"},
       el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"},
         chip("info", "indigo"), el("div", {class: "grow"}, "About AI Reader", el("small", {}, "Open source (GPL-3.0) · help and the Android app")), chev()),
       el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader/blob/main/PRIVACY.md", target: "_blank", rel: "noopener"},
         chip("target", "purple"), el("div", {class: "grow"}, "Privacy", el("small", {}, "No accounts, no ads, no tracking")), chev()),
-      el("a", {class: "row", href: "https://nowpayments.io/donation/aliihjt", target: "_blank", rel: "noopener"},
+      inApp ? null : el("a", {class: "row", href: "https://nowpayments.io/donation/aliihjt", target: "_blank", rel: "noopener"},
         chip("star", "pink"), el("div", {class: "grow"}, "Support AI Reader", el("small", {}, "Donate with crypto · opens in your browser")), chev())));
 };
 const BACKUP_KEYS = ["highlights", "words", "notes", "bookmarks", "minutes", "goal"];

@@ -9,3 +9,8 @@ __pycache__/
 *.jks
 *.keystore
 !android/debug.keystore
+ios/build/
+ios/Payload/
+ios/*.xcodeproj/
+ios/Info.plist
+*.ipa
