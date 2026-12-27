@@ -40,6 +40,11 @@ def start(phone, script, lang):
     path = Path("/tmp/aireader-script.js")
     path.write_text(script, encoding="utf-8")
     sim("terminate", phone, APP, check=False)
+    # On slow Macs the old copy can still be closing; launching then reuses it and the script never runs.
+    for _ in range(20):
+        if APP not in sim("spawn", phone, "launchctl", "list", check=False):
+            break
+        time.sleep(0.5)
     sim("launch", phone, APP, "-AppleLanguages", f"({lang})", env={**os.environ, "SIMCTL_CHILD_AIREADER_SCRIPT": str(path)})
 
 
@@ -84,14 +89,18 @@ def main():
 
     names = {"settings": "check-settings", "home": "1-home", "reader": "2-reader", "ai": "3-ai", "library": "4-library", "stats": "5-stats", "dark": "6-dark"}
     for scene, name in names.items():
-        log.unlink(missing_ok=True)
-        start(phone, f"const SCENE = {json.dumps(scene)}, TEXT = {json.dumps(TEXT)};\n" + "store.set('lang', 'fa'); if (LANG !== 'fa') { location.reload(); return; }\n"
-              + (HERE / "shots.js").read_text(encoding="utf-8"), "fa")
-        for _ in range(45):
-            time.sleep(2)
-            text = log.read_text(encoding="utf-8") if log.exists() else ""
+        for attempt in range(2):  # a slow simulator sometimes misses the first start
+            log.unlink(missing_ok=True)
+            start(phone, f"const SCENE = {json.dumps(scene)}, TEXT = {json.dumps(TEXT)};\n" + "store.set('lang', 'fa'); if (LANG !== 'fa') { location.reload(); return; }\n"
+                  + (HERE / "shots.js").read_text(encoding="utf-8"), "fa")
+            for _ in range(45):
+                time.sleep(2)
+                text = log.read_text(encoding="utf-8") if log.exists() else ""
+                if "done:" in text:
+                    break
             if "done:" in text:
                 break
+            print(scene, "no answer, starting again")
         time.sleep(5)
         print(scene, text.strip())
         if "FAIL" in text or "done:" not in text:
