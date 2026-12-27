@@ -1,0 +1,1 @@
+The AI button is now always on the screen while you read. On phones it was hidden at the end of the toolbar.

@@ -207,7 +207,6 @@ public class ReaderActivity extends Page {
         tools.addView(icon("headphones", "Audiobook", v -> audiobook()));
         tools.addView(icon("highlighter", "Highlight", v -> highlight()));
         tools.addView(icon("note", "Note", v -> note()));
-        tools.addView(icon("sparkles", L.t("Ask {0}", AiApp.name(this)), v -> askAi(AiApp.main(this))));
         tools.addView(icon("share", "Share", v -> handoff()));
         tools.addView(icon("saved", "Highlights in this book", v -> startActivity(new Intent(this, HighlightsActivity.class)
                 .putExtra("uri", uri).putExtra("title", bookTitle))));
@@ -216,6 +215,8 @@ public class ReaderActivity extends Page {
         scroll.setFillViewport(true);
         scroll.addView(tools, new FrameLayout.LayoutParams(-1, -2, Gravity.END));
         bar.addView(scroll, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        // always on the screen: on a phone the scrolling part hides whatever is at its end
+        bar.addView(icon("sparkles", L.t("Ask {0}", AiApp.name(this)), v -> askAi(AiApp.main(this))));
         bar.setPaddingRelative(th.dp(6), 0, th.dp(8), th.dp(4));
         return bar;
     }

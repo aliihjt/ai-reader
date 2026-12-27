@@ -1,6 +1,6 @@
-"""Screenshots of the Cafe Bazaar edition for its store page, from a rooted emulator (CI: screenshots.yml).
+"""Screenshots for the store pages, from a rooted emulator (CI: screenshots.yml).
 
-    python3 tools/shots/run.py AIReader-bazaar.apk out/
+    python3 tools/shots/run.py AIReader.apk out/ [fa|en]
 """
 import json
 import re
@@ -15,6 +15,15 @@ from xml.sax.saxutils import escape
 PKG = "io.github.aliihjt.aireader"
 DATA = f"/data/data/{PKG}"
 HERE = Path(__file__).resolve().parent
+LANG = sys.argv[3] if len(sys.argv) > 3 else "fa"
+TEXT = {"fa": "golestan.txt", "en": "alice.txt"}[LANG]
+BOOKS = {
+    "fa": [("golestan", "گلستان", "سعدی", 420), ("hafez", "دیوان حافظ", "حافظ", 640), ("shahnameh", "شاهنامه", "فردوسی", 180),
+           ("masnavi", "مثنوی معنوی", "مولوی", 60), ("rubaiyat", "رباعیات", "خیام", 1000)],
+    "en": [("alice", "Alice’s Adventures in Wonderland", "Lewis Carroll", 420), ("pride", "Pride and Prejudice", "Jane Austen", 640),
+           ("sherlock", "The Adventures of Sherlock Holmes", "Arthur Conan Doyle", 180), ("frankenstein", "Frankenstein", "Mary Shelley", 60),
+           ("moby", "Moby-Dick", "Herman Melville", 1000)],
+}[LANG]
 
 
 def adb(*a, check=True):
@@ -26,26 +35,23 @@ def sh(cmd, check=True):
 
 
 def prefs(theme):
-    books = [("golestan", "گلستان", "سعدی", 420), ("hafez", "دیوان حافظ", "حافظ", 640), ("shahnameh", "شاهنامه", "فردوسی", 180),
-             ("masnavi", "مثنوی معنوی", "مولوی", 60), ("rubaiyat", "رباعیات", "خیام", 1000)]
     now = int(time.time() * 1000)
     lib = [{"uri": f"file://{DATA}/files/books/{k}.txt", "title": t, "type": "txt", "author": a, "pos": 0, "total": 1,
-            "scroll": s, "opened": now - i * 3_600_000} for i, (k, t, a, s) in enumerate(books)]
+            "scroll": s, "opened": now - i * 3_600_000} for i, (k, t, a, s) in enumerate(BOOKS)]
     mins = {str(date.today() - timedelta(days=d)): m * 60 for d, m in enumerate([14, 25, 32, 21, 28, 40, 22, 0, 24, 31, 26])}
-    s = {"lang": "fa", "theme": theme, "books": json.dumps(lib, ensure_ascii=False), "read_minutes": json.dumps(mins)}
+    s = {"lang": LANG, "theme": theme, "books": json.dumps(lib, ensure_ascii=False), "read_minutes": json.dumps(mins)}
     rows = "".join(f'<string name="{k}">{escape(v)}</string>' for k, v in s.items())
-    return f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>{rows}<int name="read_goal" value="20" /></map>\n', books
+    return f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>{rows}<int name="read_goal" value="20" /></map>\n'
 
 
 def seed(theme):
     sh(f"am force-stop {PKG}")
-    xml, books = prefs(theme)
-    Path("/tmp/p.xml").write_text(xml, encoding="utf-8")
+    Path("/tmp/p.xml").write_text(prefs(theme), encoding="utf-8")
     owner = sh(f"stat -c %u {DATA}").strip()
     sh(f"mkdir -p {DATA}/shared_prefs {DATA}/files/books")
     adb("push", "/tmp/p.xml", f"{DATA}/shared_prefs/aireader.xml")
-    for k, *_ in books:
-        adb("push", str(HERE / "golestan.txt"), f"{DATA}/files/books/{k}.txt")
+    for k, *_ in BOOKS:
+        adb("push", str(HERE / TEXT), f"{DATA}/files/books/{k}.txt")
     sh(f"chown -R {owner}:{owner} {DATA}/shared_prefs {DATA}/files; restorecon -R {DATA}")
 
 
@@ -104,10 +110,10 @@ def main():
     seed("light")
     start("BooksActivity")
     shot(out, "1-home")
-    book = f"--es uri file://{DATA}/files/books/golestan.txt --es title گلستان --es type txt"
+    book = f"--es uri file://{DATA}/files/books/{BOOKS[0][0]}.txt --es title '{BOOKS[0][1]}' --es type txt"
     start("ReaderActivity", book)
     shot(out, "2-reader")
-    tap(fa["Ask {0}"].replace("{0}", "Claude"))
+    tap((fa["Ask {0}"] if LANG == "fa" else "Ask {0}").replace("{0}", "Claude"))
     shot(out, "3-ai")
     seed("light")
     start("LibraryActivity")

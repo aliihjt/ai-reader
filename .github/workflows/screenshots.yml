@@ -1,8 +1,15 @@
 name: Store screenshots
 
-# Installs the Cafe Bazaar edition on an Android emulator and takes the pictures for its store page.
+# Installs the app on an Android emulator and takes the pictures for its store pages:
+# Persian (Cafe Bazaar, Myket) or English (Uptodown, Aptoide, APKPure). Always the Bazaar edition,
+# because the GitHub edition would show its update notice here.
 on:
   workflow_dispatch:
+    inputs:
+      lang:
+        type: choice
+        options: [fa, en]
+        default: fa
 
 permissions:
   contents: read
@@ -32,7 +39,7 @@ jobs:
           profile: pixel_5
           ram-size: 4096M
           disable-animations: true
-          script: python3 tools/shots/run.py android/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk shots
+          script: python3 tools/shots/run.py android/app/build/outputs/apk/bazaar/release/app-bazaar-release.apk shots ${{ inputs.lang }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

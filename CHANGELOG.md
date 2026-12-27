@@ -3,6 +3,12 @@
 Each numbered version is a release on GitHub. The Android app's updater (Settings › App update)
 shows the newest section to people.
 
+## 1.2.4
+
+- The AI button in a book is always on the screen. On phones it was hidden at the end of the toolbar.
+- Long words in a book title are no longer split on the cover.
+- iPhone web app: the daily goal ring and the first book on Home are placed correctly.
+
 ## 1.2.3
 
 - Asking the AI about "this part" now sends the text you are reading, not the start of the book or chapter.
