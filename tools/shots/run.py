@@ -211,7 +211,17 @@ def main():
     for c in ("enter", "clock -e hhmm 1000", "battery -e level 100 -e plugged false", "notifications -e visible false",
               "network -e wifi show -e level 4 -e mobile hide"):
         sh(f"am broadcast -a com.android.systemui.demo -e command {c}")
-    start("BooksActivity")  # makes the app's data folder
+    start("BooksActivity")  # makes the app's data folder; the first start opens the welcome tour
+    shot(out, "check-tour-1")
+    tap("فارسی" if LANG == "fa" else "English")
+    for i in range(2, 5):
+        tap(fa["Continue"] if LANG == "fa" else "Continue")
+        shot(out, f"check-tour-{i}")
+    tap(fa["Not now"] if LANG == "fa" else "Not now")
+    shot(out, "check-tour-5")
+    tap(fa["Get free books"] if LANG == "fa" else "Get free books")
+    if "GetBooksActivity" not in sh("dumpsys activity activities | grep ResumedActivity"):
+        raise SystemExit("the tour didn't open Discover")
     seed("light")
     start("BooksActivity")
     shot(out, "1-home")

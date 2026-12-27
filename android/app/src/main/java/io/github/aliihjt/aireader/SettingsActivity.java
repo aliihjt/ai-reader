@@ -114,6 +114,8 @@ public class SettingsActivity extends Page {
 
         section("About");
         List<View> more = new ArrayList<>();
+        more.add(link(th.row("play", Theme.INDIGO, "Welcome tour", "See it again", th.chevron()),
+                () -> startActivityForResult(new Intent(this, WelcomeActivity.class), 9)));
         more.add(link(th.row("info", Theme.BLUE, "About AI Reader", "Open source (GPL-3.0) · on GitHub",
                 th.chevron()), () -> web(REPO)));
         more.add(link(th.row("target", Theme.PURPLE, "Privacy", "No accounts, no ads, no tracking",
@@ -276,6 +278,9 @@ public class SettingsActivity extends Page {
 
     @Override
     protected void onActivityResult(int request, int code, Intent data) {
+        if (request == 9 && data != null && data.getStringExtra(WelcomeActivity.THEN) != null) {
+            openTab(this, "pick".equals(data.getStringExtra(WelcomeActivity.THEN)) ? "library" : "discover");
+        }
         if (!Backup.result(this, request, code, data)) super.onActivityResult(request, code, data);
     }
 

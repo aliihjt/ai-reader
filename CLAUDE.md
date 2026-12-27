@@ -5,7 +5,7 @@ which keeps its own copy of the reader. Two versions with the same features wher
 
 - **Android app** (`android/`) — plain Java, no libraries, package `io.github.aliihjt.aireader`, minSdk 26.
   Home, Library, reader (PDF / EPUB / text), Discover (Gutenberg, Ganjoor poetry, Iranian stores, your own OPDS book servers),
-  Saved (highlights, words, notes), Fal-e Hafez, audiobook, Settings, backup (`Backup.java`), self-update (`Update.java`).
+  Saved (highlights, words, notes), Fal-e Hafez, audiobook, Settings, badges (`Achievements.java` ↔ `BADGES`), welcome tour, backup (`Backup.java`), self-update (`Update.java`).
   AI (`AiApp.java`) = Claude, ChatGPT or Gemini: questions and page pictures go to that AI's app through the
   share sheet, or to its website when the app isn't installed.
   Two editions share this code: `github` (self-update, donation link) and `bazaar` (neither; Cafe Bazaar's rules).

@@ -28,7 +28,7 @@ import java.util.Locale;
  */
 public class BooksActivity extends Page {
     private static final String LIBRARY = "books";
-    private static final int PICK = 51;
+    private static final int PICK = 51, WELCOME = 52;
     protected LinearLayout page;
 
     static final class Book {
@@ -96,6 +96,7 @@ public class BooksActivity extends Page {
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         add(page, 0);
+        if ("home".equals(tab()) && WelcomeActivity.wanted(this)) startActivityForResult(new Intent(this, WelcomeActivity.class), WELCOME);
     }
 
     @Override
@@ -453,6 +454,11 @@ public class BooksActivity extends Page {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == WELCOME && data != null) {
+            String then = data.getStringExtra(WelcomeActivity.THEN);
+            if ("pick".equals(then)) pick();
+            if ("discover".equals(then)) Page.openTab(this, "discover");
+        }
         if (request != PICK || result != RESULT_OK || data == null) return;
         List<Uri> uris = new ArrayList<>();
         if (data.getClipData() != null) {

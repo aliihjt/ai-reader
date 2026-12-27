@@ -13,6 +13,7 @@ shows the newest section to people.
 - 🔔 Better reminders: they name your book and open it, and "Save my streak" sends a second one only when your streak would end
   that night. (Android)
 - 🧭 New Discover page: a book of the day, subjects, famous classics, Persian poets and stores on one page.
+- 👋 A short welcome tour on the first start: language, your AI, daily goal, reminder and your first book. See it again in Settings.
 - ⚙️ Simpler Settings: a short first page that shows what is chosen, with a page for each group.
 
 ## 1.3.0
