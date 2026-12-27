@@ -18,6 +18,11 @@ final class WordLookup {
     }
 
     static void show(Activity a, String word, String sentence, String book) {
+        show(a, word, sentence, book, null);
+    }
+
+    /** @param who what "Who is this again?" does, or null outside a book */
+    static void show(Activity a, String word, String sentence, String book, Runnable who) {
         word = word.trim().replaceAll("^[\\p{Punct}«»“”‘’]+|[\\p{Punct}«»“”‘’،؛؟]+$", "");
         if (word.isEmpty()) return;
         String w = word;
@@ -66,6 +71,7 @@ final class WordLookup {
             L.toast(a, "Copied", Toast.LENGTH_SHORT).show();
         });
         List<Sheet.Item> items = new ArrayList<>();
+        if (who != null && Mentions.canBeName(w)) items.add(new Sheet.Item(L.t("Who is “{0}” again?", Mentions.tidy(w)), "search", who));
         for (int i = 0; i < labels.size(); i++) items.add(new Sheet.Item(labels.get(i), icons.get(i), actions.get(i)));
         Sheet.menu(a, w, items);
     }

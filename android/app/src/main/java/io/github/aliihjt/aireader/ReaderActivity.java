@@ -845,11 +845,41 @@ public class ReaderActivity extends Page {
                 askAi(ai);
             }));
             items.add(items.size() - 1, AiApp.other(this, this::askAi));
+            if (web != null) {
+                boolean named = Mentions.canBeName(sel);
+                items.add(items.size() - 2, new Sheet.Item(named ? L.t("Who is “{0}” again?", Mentions.tidy(sel)) : "Who is this character again?", "search", () -> {
+                    if (named) WhoIs.show(this, sel, bookTitle, ai, this::mentions);
+                    else WhoIs.ask(this, bookTitle, ai, this::mentions);
+                }));
+            }
             Sheet.menu(this, L.t("Reading helper · {0}", AiApp.name(ai)), items);
         });
     }
 
 
+
+    /** Where a name comes up from the start of the book to the bottom of the screen, never further. */
+    private void mentions(String name, java.util.function.Consumer<Mentions> then) {
+        int part = index;
+        web.evaluateJavascript(Passage.READ_SO_FAR, v -> worker.execute(() -> {
+            List<String> read = new ArrayList<>();
+            if (part > 0) {
+                try (BookText book = new BookText(this, uri, type)) {
+                    for (int p = 0; p < part && p < book.parts(); p++) for (String s : book.paragraphs(p)) read.add(Passage.clean(s));
+                } catch (Exception ignored) {  // the part on the screen is still there
+                }
+            }
+            try {
+                JSONArray here = new JSONArray(new JSONArray("[" + v + "]").getString(0));
+                for (int i = 0; i < here.length(); i++) read.add(Passage.clean(here.getString(i)));
+            } catch (Exception ignored) {
+            }
+            Mentions found = new Mentions(name, read);
+            main.post(() -> {
+                if (!isDestroyed()) then.accept(found);
+            });
+        }));
+    }
 
     private void note() {
         selection(sel -> {
@@ -893,7 +923,8 @@ public class ReaderActivity extends Page {
         @JavascriptInterface
         public void word(String word, String sentence) {
             main.post(() -> {
-                if (!isDestroyed()) WordLookup.show(ReaderActivity.this, word, sentence == null ? "" : sentence, bookTitle);
+                if (!isDestroyed()) WordLookup.show(ReaderActivity.this, word, sentence == null ? "" : sentence, bookTitle,
+                        () -> WhoIs.show(ReaderActivity.this, word, bookTitle, AiApp.main(ReaderActivity.this), ReaderActivity.this::mentions));
             });
         }
     }

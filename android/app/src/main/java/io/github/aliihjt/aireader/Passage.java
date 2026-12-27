@@ -32,6 +32,19 @@ final class Passage {
                 + "return out.join('\\n\\n').substring(0,20000);})(" + before + "," + after + ")";
     }
 
+    /**
+     * JavaScript for the paragraphs of this part down to the bottom of the screen, as a JSON list; one that runs off
+     * the screen is cut there. The same as readSoFar() in web/index.html.
+     */
+    static final String READ_SO_FAR = "JSON.stringify((function readSoFar(root, limit) {var q = \"p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,dd,dt,td,figcaption,di"
+            + "v\", out = [];var list = [...root.querySelectorAll(q)].filter(e => !e.querySelector(q) && e.textContent.trim());for (va"
+            + "r e of list.length ? list : [root]) {var box = e.getBoundingClientRect();if (!box.height) continue;if (box.top >= limi"
+            + "t) break;if (box.bottom <= limit) { out.push(e.textContent); continue; }var walk = document.createTreeWalker(e, NodeFi"
+            + "lter.SHOW_TEXT), r = document.createRange();var s = \"\";while (walk.nextNode()) {var n = walk.currentNode, to = k => { "
+            + "r.setStart(n, 0); r.setEnd(n, k); return r.getBoundingClientRect().bottom <= limit; };var lo = 0, hi = n.length;while "
+            + "(lo < hi) { var mid = (lo + hi + 1) >> 1; if (to(mid)) lo = mid; else hi = mid - 1; }s += n.nodeValue.slice(0, lo);if "
+            + "(lo < n.length) break;}out.push(s); break;}return out;})(document.body,innerHeight))";
+
     /** Joined-up Persian letters some old e-books store as separate shapes become normal letters; hidden marks go. */
     static String clean(String s) {
         StringBuilder out = new StringBuilder(s.length());

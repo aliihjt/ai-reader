@@ -22,6 +22,7 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | EPUB and text books | ✅ | ✅ |
 | PDF | ✅ in the app (zoom, reading themes) | ✅ in the app (zoom, reading themes, AI on the page's text) |
 | ✨ AI reading helper (summary, quiz, explain, key words, Persian summary) | ✅ Claude, ChatGPT or Gemini app (or website) | ✅ claude.ai, chatgpt.com or Gemini (or their apps) |
+| 🕵️ “Who is this character again?”: uses only the pages you’ve already read | ✅ EPUB and text | ✅ EPUB, text and PDF |
 | Pick your main AI in Settings, plus “Ask another AI…” in every AI menu | ✅ | ✅ |
 | Select text → Ask the AI, Highlight, Save word, Note | ✅ | ✅ |
 | Highlights (colours, notes, export to Markdown) | ✅ | ✅ |
