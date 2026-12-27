@@ -178,6 +178,45 @@ textarea{width:100%;min-height:180px;border-radius:12px;border:0;background:var(
 .ringbox{position:relative;width:84px;height:84px;flex:none}
 .ringbox b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:21px;font-weight:700;line-height:1}
 .ringbox b small{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:2px;text-align:center}
+.gcard{border-radius:20px;padding:20px 18px 18px;color:#fff;background:linear-gradient(150deg,#5a4fd6,#8a3fc4);margin-bottom:12px;cursor:pointer}
+.gcard.met{background:linear-gradient(150deg,#1e8a5a,#176b73)}
+.gcard .goal{width:100%;text-align:start}
+.gcard .ringbox{width:124px;height:124px}
+.gcard .ringbox svg{width:124px;height:124px}
+.gcard .ringbox b{font-size:34px;color:#fff}.gcard .ringbox b small{font-size:12.5px;color:rgba(255,255,255,.85);margin-top:4px}
+.gcard .sub{color:rgba(255,255,255,.85)}
+.gcard .streak{background:rgba(255,255,255,.18);color:#fff;border-radius:16px;padding:7px 12px;font-size:14px;margin-top:12px}
+.gcard .week{border-top:0;padding-top:0;margin-top:20px}
+.gcard .week div{color:rgba(255,255,255,.85);font-size:12px}
+.gcard .week i{width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.18)}
+.gcard .week i.met{background:#fff;color:#4a3fc0;font-weight:700}.gcard .week i.some{background:rgba(255,255,255,.5)}
+.gcard .week .today{color:#fff}
+.gcard .go{display:block;width:100%;background:#fff;color:#3a2fa8;font-weight:600;border-radius:14px;padding:14px 16px;margin-top:18px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+:root.bw .gcard,:root.bw .today-book{background:var(--card);color:var(--text);border:1.5px solid var(--text)}
+:root.bw .gcard *{color:var(--text)}:root.bw .gcard .streak,:root.bw .gcard .week i{background:var(--fill)}
+:root.bw .gcard .week i.met,:root.bw .gcard .go{background:var(--text);color:var(--bg2)}
+.emo{font-size:26px;line-height:1;flex:none}
+.row .meter{margin-top:8px;height:5px;flex:none}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.badges .card{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.badges .emo{width:68px;height:68px;border-radius:34px;display:grid;place-items:center;font-size:32px;background:var(--fill);opacity:.45}
+.badges .got .emo{background:color-mix(in srgb,var(--orange) 20%,transparent);opacity:1}
+.badges b{font-size:16px;margin-top:10px}.badges .sub{font-size:13px;margin:4px 0 10px}
+.badges .meter{width:100%;height:5px;flex:none;margin-top:auto}.badges small{font-size:12px;color:var(--sub);margin-top:5px}
+.badges .got small{margin-top:auto;color:var(--orange);font-weight:600;font-size:13px}
+.you{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.you .ringbox,.you .ringbox svg{width:64px;height:64px}
+.today-book{display:flex;align-items:center;gap:18px;width:100%;text-align:start;border-radius:18px;padding:18px;color:#fff;
+ background:linear-gradient(150deg,#1f3b73,#5a4fd6);margin:4px 0 18px}
+.today-book .thumb.thumb{width:96px;height:auto;aspect-ratio:2/3;flex:none}
+.today-book small{font-size:13px;font-weight:600;opacity:.85}.today-book b{display:block;font-size:21px;line-height:1.2;margin:6px 0 4px}
+.today-book span{opacity:.85;font-size:15px}
+.today-book em{display:inline-block;font-style:normal;background:#fff;color:#2b2a7a;font-weight:600;font-size:15px;border-radius:18px;padding:8px 18px;margin-top:12px}
+.carousel.small>*{width:116px}.carousel.small .thumb.thumb{width:116px;height:auto;aspect-ratio:2/3}
+.poets{display:flex;gap:6px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.poets button{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px}
+.poets .avatar{width:60px;height:60px;border-radius:30px;font-size:20px}
 .stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}
 .stat3 .card{margin:0;padding:14px}
 .stat3 small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -342,13 +381,18 @@ const FA = {
 "30 minutes": "۳۰ دقیقه",
 "60 minutes": "۶۰ دقیقه",
 "75,000 books from Gutenberg": "۷۵٬۰۰۰ کتاب از گوتنبرگ",
+"A full shelf": "یک قفسه‌ی پر",
 "A newer version is ready.": "نسخه‌ی تازه‌تری آماده است.",
+"A second reminder, only when your streak would end tonight": "یادآوری دوم، فقط وقتی زنجیره‌ی روزهایتان امشب قطع می‌شود",
+"A small shelf": "یک قفسه‌ی کوچک",
+"A whole month": "یک ماه کامل",
 "AI": "هوش مصنوعی",
 "AI Reader audiobook": "کتاب صوتی AI Reader",
 "AI Reader can't open this format ({0}). It reads EPUB, PDF and text.": "‏AI Reader این قالب را باز نمی‌کند ({0}). قالب‌های EPUB، PDF و متن را می‌خواند.",
 "AI Reader {0}": "AI Reader {0}",
 "AI answers in Persian": "پاسخ هوش مصنوعی به فارسی",
 "AI helper": "دستیار هوش مصنوعی",
+"About": "درباره",
 "About AI Reader": "درباره‌ی AI Reader",
 "Add": "افزودن",
 "Add EPUB, PDF or text books from Files or iCloud, or get a free classic.": "کتاب‌های EPUB، PDF یا متنی را از Files یا iCloud اضافه کنید، یا یک کتاب کلاسیک رایگان بگیرید.",
@@ -366,12 +410,15 @@ const FA = {
 "Adds a daily event with an alert to Calendar": "یک رویداد روزانه با هشدار به تقویم اضافه می‌کند",
 "Adds a daily “Time to read” event with an alert to your Calendar. To stop it, delete the event in Calendar.": "یک رویداد روزانهٔ «وقت خواندن» با هشدار به تقویم اضافه می‌کند. برای قطع آن، رویداد را در تقویم پاک کنید.",
 "Adds what's in the file; nothing is deleted": "محتوای فایل اضافه می‌شود؛ چیزی پاک نمی‌شود",
+"Adventure": "ماجراجویی",
 "All": "همه",
+"All badges earned": "همه‌ی نشان‌ها را گرفته‌اید",
 "Allow AI Reader to install updates, then tap Update again.": "به AI Reader اجازه‌ی نصب به‌روزرسانی بدهید، بعد دوباره «به‌روزرسانی» را بزنید.",
 "Already in Words": "از قبل در واژه‌ها هست",
 "Answers in Persian": "پاسخ به فارسی",
 "Answers in Persian: off": "پاسخ به فارسی: خاموش",
 "Answers in Persian: on": "پاسخ به فارسی: روشن",
+"App": "برنامه",
 "App update": "به‌روزرسانی برنامه",
 "Appearance": "ظاهر",
 "Article": "مقاله",
@@ -387,7 +434,9 @@ const FA = {
 "Back": "بازگشت",
 "Back after {0} days? Get a short recap from {1}, with no spoilers.": "بعد از {0} روز برگشتید؟ از {1} یک خلاصهٔ کوتاه بگیرید، بدون لو رفتن ادامه.",
 "Back up": "پشتیبان‌گیری",
+"Back up and restore": "پشتیبان‌گیری و بازیابی",
 "Backed up. Keep the file somewhere safe (or send it to your other device).": "پشتیبان گرفته شد. فایل را جای امنی نگه دارید (یا به دستگاه دیگرتان بفرستید).",
+"Badges": "نشان‌ها",
 "Best streak": "بهترین رکورد",
 "Bigger": "بزرگ‌تر",
 "Bigger text": "متن بزرگ‌تر",
@@ -396,17 +445,20 @@ const FA = {
 "Bold text": "متن پررنگ",
 "Bold text in books": "متن پررنگ در کتاب‌ها",
 "Book": "کتاب",
+"Book of the day": "کتاب امروز",
 "Book server": "سرور کتاب",
 "Bookmark removed": "نشانک برداشته شد",
 "Bookmark this page": "نشانک گذاشتن روی این صفحه",
 "Bookmarked": "نشانک گذاشته شد",
 "Bookmarks": "نشانک‌ها",
 "Books": "کتاب‌ها",
+"Books and voice": "کتاب‌ها و صدا",
 "Books from Files": "کتاب از Files",
 "Books from this tablet": "کتاب از همین تبلت",
 "Books stay on each device.": "کتاب‌ها روی همان دستگاه می‌مانند.",
 "Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.": "کتاب‌ها روی هر دستگاه می‌مانند. در آیفون: Share › Add to Home Screen تا AI Reader مثل یک برنامه بماند.",
 "Books you finish appear here.": "کتاب‌هایی که تمام می‌کنید اینجا می‌آیند.",
+"Bookworm": "کرم کتاب",
 "Built in, no download": "داخل برنامه، بدون دانلود",
 "Buy or borrow Persian books. Their own apps work best; these open in Safari.": "خرید یا امانت کتاب فارسی. اپ خودشان بهتر کار می‌کند؛ این‌ها در Safari باز می‌شوند.",
 "Buy or borrow Persian books. Their own apps work best; these open in the browser.": "خرید یا امانت کتاب فارسی. اپ خودشان بهتر کار می‌کند؛ این‌ها در مرورگر باز می‌شوند.",
@@ -426,6 +478,8 @@ const FA = {
 "Connecting…": "در حال اتصال…",
 "Contents": "فهرست",
 "Continue": "ادامه",
+"Continue “{0}”": "ادامه‌ی «{0}»",
+"Continue “{0}” ({1}).": "«{0}» را ادامه دهید ({1}).",
 "Copied": "کپی شد",
 "Copy": "کپی",
 "Copy to Notes": "کپی در یادداشت‌ها",
@@ -435,7 +489,7 @@ const FA = {
 "Couldn't fetch it here ({0}). Paste the article's text below, or open AI Reader from the laptop (serve.py), which fetches pages for this device.": "از اینجا دریافت نشد ({0}). متن مقاله را پایین بچسبانید، یا AI Reader را از لپ‌تاپ باز کنید (serve.py) که صفحه‌ها را برای این دستگاه می‌گیرد.",
 "Couldn't reach Ganjoor ({0}). Check the internet.": "به گنجور وصل نشد ({0}). اینترنت را بررسی کنید.",
 "Couldn't reach GitHub. Check the internet and try again.": "به گیت‌هاب وصل نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.",
-"Couldn't reach Project Gutenberg ({0}). Check the internet, or try the Stores tab.": "به پروژه‌ی گوتنبرگ وصل نشد ({0}). اینترنت را بررسی کنید یا سراغ زبانه‌ی فروشگاه‌ها بروید.",
+"Couldn't reach Project Gutenberg ({0}). Check the internet and try again.": "به پروژه‌ی گوتنبرگ وصل نشد ({0}). اینترنت را بررسی کنید و دوباره امتحان کنید.",
 "Couldn't reach the server. Is it on, and is this device on the same Wi-Fi?": "به سرور وصل نشد. سرور روشن است و این دستگاه به همان وای‌فای وصل است؟",
 "Couldn't reach {0} ({1}). Check the internet and try again.": "دسترسی به {0} ممکن نشد ({1}). اینترنت را بررسی کنید و دوباره امتحان کنید.",
 "Couldn't reach {0} ({1}). Check the internet; for free books, open AI Reader from the laptop (serve.py), which fetches them for this device.": "به {0} وصل نشد ({1}). اینترنت را بررسی کنید؛ برای کتاب رایگان، AI Reader را از لپ‌تاپ باز کنید (serve.py) تا کتاب را برای این دستگاه بگیرد.",
@@ -450,6 +504,7 @@ const FA = {
 "Dark": "تیره",
 "Darker bars met your goal of {0} minutes.": "ستون‌های پررنگ‌تر به هدف {0} دقیقه رسیده‌اند.",
 "Days you read": "روزهای مطالعه",
+"Deep dive": "غرق در کتاب",
 "Delete": "حذف",
 "Delete shelf": "حذف قفسه",
 "Discover": "کاوش",
@@ -481,17 +536,24 @@ const FA = {
 "Explain this page": "توضیح این صفحه",
 "Export": "خروجی",
 "Export highlights of “{0}”": "خروجی هایلایت‌های «{0}»",
+"Famous classics": "کلاسیک‌های مشهور",
 "File missing": "فایل پیدا نشد",
+"Finish {0} book": "{0} کتاب را تمام کنید",
+"Finish {0} books": "{0} کتاب را تمام کنید",
 "Finished": "تمام‌شده",
 "Finished this year": "تمام‌شده امسال",
+"First book": "اولین کتاب",
+"First hour": "اولین ساعت",
 "First time": "اولین بار",
 "Font": "قلم",
 "For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, so nothing depends on colour. Automatic follows Android's greyscale setting (on now).": "برای تبلت یا صفحه‌ی جوهر الکترونیکی که روی خاکستری است: صفحه‌های ساده، خط‌ها و آیکون‌های سیاه، تا هیچ چیز به رنگ وابسته نباشد. حالت خودکار از تنظیم خاکستری اندروید پیروی می‌کند (الان روشن است).",
 "For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, so nothing depends on colour. Automatic follows Android's greyscale setting; if it doesn't switch by itself, choose On.": "برای تبلت یا صفحه‌ی جوهر الکترونیکی که روی خاکستری است: صفحه‌های ساده، خط‌ها و آیکون‌های سیاه، تا هیچ چیز به رنگ وابسته نباشد. حالت خودکار از تنظیم خاکستری اندروید پیروی می‌کند؛ اگر خودش عوض نشد، «روشن» را انتخاب کنید.",
+"For children": "کودکان",
 "Free Book": "کتاب رایگان",
 "Free Classics": "کلاسیک‌های رایگان",
 "Free Persian classic texts": "متن‌های کهن فارسی، رایگان",
 "Free Persian e-books (PDF / EPUB)": "کتاب الکترونیکی فارسی رایگان (PDF و EPUB)",
+"Free classics": "کلاسیک‌های رایگان",
 "Free · Project Gutenberg": "رایگان · پروژه‌ی گوتنبرگ",
 "Ganjoor": "گنجور",
 "Gemini is a Google service: it needs a VPN on a network that blocks Google.": "جمنای سرویس گوگل است: در شبکه‌ای که گوگل را مسدود می‌کند به VPN نیاز دارد.",
@@ -501,6 +563,7 @@ const FA = {
 "Get the {0} app (free)": "دریافت برنامه‌ی {0} (رایگان)",
 "Go to page": "رفتن به صفحه",
 "Go to page (1–{0})": "رفتن به صفحه (۱ تا {0})",
+"Goal reached!": "به هدف رسیدید!",
 "Goal reached. Well done!": "به هدف رسیدید. آفرین!",
 "Highlight": "هایلایت",
 "Highlight colour": "رنگ هایلایت",
@@ -511,6 +574,7 @@ const FA = {
 "Highlights in this book": "هایلایت‌های این کتاب",
 "Highlights work in EPUB and text books. In a PDF, use 🗒 Note.": "هایلایت در کتاب‌های EPUB و متنی کار می‌کند. در PDF از 🗒 یادداشت استفاده کنید.",
 "Highlights, words, notes and reading time": "هایلایت‌ها، واژه‌ها، یادداشت‌ها و زمان خواندن",
+"History": "تاریخ",
 "Home": "خانه",
 "In a book, double-tap a word, then “Save to Words”.": "در کتاب، روی یک واژه دو بار بزنید، بعد «ذخیره در واژه‌ها».",
 "In a book, select one word and tap Word.": "در کتاب، یک واژه را انتخاب کنید و «واژه» را بزنید.",
@@ -519,10 +583,13 @@ const FA = {
 "Install the {0} app (free), then come back": "برنامه‌ی {0} را نصب کنید (رایگان) و برگردید",
 "Installing {0}: confirm on the screen.": "نصب {0}: روی صفحه تأیید کنید.",
 "Iranian stores": "فروشگاه‌های ایرانی",
+"It names your book and skips days you've met your goal": "نام کتابتان را می‌گوید و روزهایی که به هدف رسیده‌اید چیزی نمی‌فرستد",
 "Justify text": "تراز دوطرفه",
+"Keep going": "ادامه می‌دهم",
 "Keeps the text and headings (no ads or menus) as a book in your Library.": "متن و تیترها (بدون تبلیغ و منو) به شکل کتاب در کتابخانه ذخیره می‌شود.",
 "Key words and meanings": "واژه‌های کلیدی و معنی‌شان",
 "Language": "زبان",
+"Language and look": "زبان و ظاهر",
 "Large": "بزرگ",
 "Last 12 months": "۱۲ ماه گذشته",
 "Last 7 days": "۷ روز گذشته",
@@ -533,25 +600,32 @@ const FA = {
 "Loading…": "در حال بارگذاری…",
 "Look it up": "معنی‌یابی",
 "Looking through what you’ve read…": "جستجو در بخش خوانده‌شده…",
+"Love stories": "عاشقانه",
 "Main AI": "هوش مصنوعی اصلی",
 "Make a wish, then tap": "نیت کنید و بزنید",
 "Mark as finished": "علامت تمام‌شده",
+"Master reader": "استاد مطالعه",
 "Match device": "مثل دستگاه",
 "Meaning in English ({0})": "معنی به انگلیسی ({0})",
 "Meaning in Persian ({0})": "معنی به فارسی ({0})",
 "Medium": "متوسط",
+"Meet your goal {0} days in a row": "{0} روز پشت سر هم به هدفتان برسید",
 "Minutes per week and month, books finished": "دقیقه در هفته و ماه، کتاب‌های تمام‌شده",
 "More": "بیشتر",
 "More to Explore": "چیزهای بیشتر",
+"Mystery": "معمایی",
 "NEW": "تازه",
 "Name": "نام",
 "Name (optional)": "نام (اختیاری)",
 "New": "تازه",
 "New Note": "یادداشت تازه",
+"New badge": "نشان تازه",
+"New badges": "نشان‌های تازه",
 "New note": "یادداشت تازه",
 "New shelf": "قفسهٔ تازه",
 "New shelf…": "قفسهٔ تازه…",
 "Next": "بعدی",
+"Next badge: {0}": "نشان بعدی: {0}",
 "Night": "شب",
 "Night theme when the iPhone is dark": "تم شب وقتی آیفون تیره است",
 "No EPUB of this one": "نسخه‌ی EPUB ندارد",
@@ -573,6 +647,7 @@ const FA = {
 "No words yet": "هنوز واژه‌ای نیست",
 "No words yet.": "هنوز واژه‌ای نیست.",
 "Normal": "معمولی",
+"Not now": "فعلاً نه",
 "Note": "یادداشت",
 "Note about this page": "یادداشت برای این صفحه",
 "Notes": "یادداشت‌ها",
@@ -583,6 +658,7 @@ const FA = {
 "Off": "خاموش",
 "On": "روشن",
 "Once a day; shows a note on Home": "روزی یک بار؛ در خانه خبر می‌دهد",
+"One full week": "یک هفته‌ی کامل",
 "Only the pages you have already read are used.": "فقط از صفحه‌هایی که خوانده‌اید استفاده می‌شود.",
 "Open": "باز کردن",
 "Open ganjoor.net": "باز کردن ganjoor.net",
@@ -590,6 +666,7 @@ const FA = {
 "Open source (GPL-3.0) · help and the Android app": "متن‌باز (GPL-3.0) · راهنما و برنامه‌ی اندروید",
 "Open source (GPL-3.0) · on GitHub": "متن‌باز (GPL-3.0) · در گیت‌هاب",
 "Open the file and tap “Add All” to finish.": "فایل را باز کنید و «Add All» را بزنید تا تمام شود.",
+"Open “{0}”": "باز کردن «{0}»",
 "Opening {0} in the browser. The question is copied, in case you need to paste it.": "‏{0} در مرورگر باز می‌شود. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
 "Opening {0} in the browser. The question is copied: paste it there.": "‏{0} در مرورگر باز می‌شود. سؤال کپی شده: آنجا جای‌گذاری کنید.",
 "Opening {0}. The question is also copied, in case you need to paste it.": "‏{0} باز می‌شود. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
@@ -601,9 +678,11 @@ const FA = {
 "Outlines instead of colours, for greyscale or e-ink": "خط‌های دور به‌جای رنگ، برای صفحه‌ی خاکستری یا جوهر الکترونیکی",
 "PDF books can't be read aloud": "کتاب‌های PDF را نمی‌شود بلند خواند",
 "PDFs": "‏PDFها",
+"Page turning, fonts, read-aloud speed": "ورق زدن، قلم، سرعت خواندن با صدا",
 "Page {0}": "صفحهٔ {0}",
 "Page {0} / {1}": "صفحه‌ی {0} / {1}",
 "Page {0} of {1}": "صفحه‌ی {0} از {1}",
+"Pages": "صفحه‌ها",
 "Paper": "کاغذی",
 "Part {0}": "بخش {0}",
 "Part {0} / {1}": "بخش {0} / {1}",
@@ -612,6 +691,8 @@ const FA = {
 "Paste a web address that starts with https://": "نشانی وبی را بچسبانید که با https:// شروع شود",
 "Persian audiobooks": "کتاب صوتی فارسی",
 "Persian font: Vazirmatn": "قلم فارسی: وزیرمتن",
+"Philosophy": "فلسفه",
+"Poetry": "شعر",
 "Previous": "قبلی",
 "Privacy": "حریم خصوصی",
 "Progress": "پیشرفت",
@@ -625,16 +706,22 @@ const FA = {
 "Quiet": "آرام",
 "Quiz me on this part": "از این بخش از من بپرس",
 "Quiz me with {0}": "آزمون با {0}",
+"Quote hunter": "شکارچی جمله‌ها",
 "Read": "خواندن",
 "Read aloud": "بلندخوانی",
 "Read aloud works in EPUB and text books.": "بلندخوانی در کتاب‌های EPUB و متنی کار می‌کند.",
+"Read for {0} hour in total": "در مجموع {0} ساعت بخوانید",
+"Read for {0} hours in total": "در مجموع {0} ساعت بخوانید",
+"Read free": "رایگان بخوانید",
 "Read today to start a streak": "امروز بخوانید تا زنجیره شروع شود",
+"Read {0} minutes in one day": "در یک روز {0} دقیقه بخوانید",
 "Read-aloud speed": "سرعت بلندخوانی",
 "Reading": "خواندن",
 "Reading Goals": "هدف‌های خواندن",
 "Reading Stats": "آمار مطالعه",
 "Reading aloud": "بلندخوانی",
 "Reading aloud. Tap the speaker again to stop.": "در حال بلندخوانی. برای توقف دوباره بلندگو را بزنید.",
+"Reading habit": "عادت مطالعه",
 "Reading helper · asks {0} about page {1}": "دستیار خواندن · درباره‌ی صفحه‌ی {1} از {0} می‌پرسد",
 "Reading helper · asks {0} about this part": "دستیار خواندن · درباره‌ی این بخش از {0} می‌پرسد",
 "Reading helper · {0}": "دستیار خواندن · {0}",
@@ -658,9 +745,12 @@ const FA = {
 "Restored: {0} items added": "بازگردانی شد: {0} مورد اضافه شد",
 "Save": "ذخیره",
 "Save a web article": "ذخیرهٔ مقالهٔ وب",
+"Save my streak": "زنجیره‌ام را نگه دار",
 "Save some words first.": "اول چند واژه ذخیره کنید.",
 "Save to Downloads": "ذخیره در Downloads",
 "Save to Words": "ذخیره در واژه‌ها",
+"Save {0} highlights": "{0} هایلایت ذخیره کنید",
+"Save {0} words": "{0} واژه ذخیره کنید",
 "Saved": "ذخیره‌ها",
 "Saved in Downloads › AI Reader": "در Downloads › AI Reader ذخیره شد",
 "Saved in Notes": "در یادداشت‌ها ذخیره شد",
@@ -669,6 +759,8 @@ const FA = {
 "Saving needs Android 10. Use Share instead.": "ذخیره به اندروید ۱۰ نیاز دارد. به‌جایش از اشتراک‌گذاری استفاده کنید.",
 "Saving…": "در حال ذخیره…",
 "Say it": "تلفظ",
+"Science fiction": "علمی‌تخیلی",
+"Search 75,000 free books": "جست‌وجو در ۷۵٬۰۰۰ کتاب رایگان",
 "Search free books": "جست‌وجوی کتاب رایگان",
 "Search in this book": "جستجو در این کتاب",
 "Search this server": "جست‌وجو در این سرور",
@@ -679,7 +771,6 @@ const FA = {
 "Select text first: long-press a word, then drag.": "اول متن را انتخاب کنید: روی یک واژه نگه دارید و بکشید.",
 "Selected text": "متن انتخاب‌شده",
 "Sent to {0}. The question is also copied, in case you need to paste it.": "برای {0} فرستاده شد. سؤال کپی هم شده، اگر لازم شد جای‌گذاری کنید.",
-"Servers": "سرورها",
 "Settings": "تنظیمات",
 "Share": "اشتراک‌گذاری",
 "Share (Notes, Obsidian, email…)": "اشتراک‌گذاری (Notes، Obsidian، ایمیل…)",
@@ -689,6 +780,7 @@ const FA = {
 "Share notes": "اشتراک‌گذاری یادداشت‌ها",
 "Share the file": "اشتراک‌گذاری فایل",
 "Share “{0}”": "اشتراک‌گذاری «{0}»",
+"Sharp eye": "چشم تیزبین",
 "Sheet": "برگه",
 "Small": "کوچک",
 "Smaller": "کوچک‌تر",
@@ -697,10 +789,10 @@ const FA = {
 "Sort": "مرتب‌سازی",
 "Sort by": "مرتب‌سازی بر اساس",
 "Start your library": "کتابخانه‌تان را بسازید",
+"Start “{0}”": "شروع «{0}»",
 "Stop reading after": "توقف خواندن پس از",
 "Stopped": "متوقف شد",
 "Storage is full": "حافظه پر است",
-"Stores": "فروشگاه‌ها",
 "Streaks": "رکوردها",
 "Summarise this part": "خلاصه‌ی این بخش",
 "Support AI Reader": "حمایت از AI Reader",
@@ -709,6 +801,7 @@ const FA = {
 "Take a screenshot, then share it to the {0} app with your question.": "از صفحه عکس بگیرید و آن را همراه سؤالتان با برنامه‌ی {0} به اشتراک بگذارید.",
 "Tap + for a new note, a note to edit it. Share sends them all as one text (Obsidian, Keep, email…).": "برای یادداشت تازه + را بزنید و برای ویرایش، خودِ یادداشت را. «اشتراک‌گذاری» همه را یک‌جا می‌فرستد (Obsidian، Keep، ایمیل…).",
 "Tap to see what's new": "برای دیدن تازه‌ها بزنید",
+"Ten hours in": "ده ساعت مطالعه",
 "Text": "متن",
 "Text size": "اندازه‌ی متن",
 "That book is no longer in Books.": "این کتاب دیگر در کتاب‌ها نیست.",
@@ -743,8 +836,10 @@ const FA = {
 "Try again": "تلاش دوباره",
 "Turn off": "خاموش کردن",
 "Turn on": "روشن کردن",
+"Turn on a daily reminder": "یادآور روزانه را روشن کنید",
 "Turn pages like a book": "ورق زدن مثل کتاب",
 "Unknown author": "نویسنده‌ی نامعلوم",
+"Unstoppable": "توقف‌ناپذیر",
 "Until then, questions open its website": "تا آن موقع، سؤال‌ها در وب‌سایتش باز می‌شوند",
 "Up to date": "به‌روز است",
 "Update": "به‌روزرسانی",
@@ -754,8 +849,11 @@ const FA = {
 "User name (if it has one)": "نام کاربری (اگر دارد)",
 "Version {0}": "نسخه‌ی {0}",
 "Vibrate on tap": "لرزش هنگام لمس",
+"Voice": "صدا",
 "Volume buttons turn pages": "ورق زدن با دکمه‌های صدا",
+"Walking dictionary": "فرهنگ لغت سیار",
 "Want to read": "می‌خواهم بخوانم",
+"Warming up": "گرم کردن",
 "Web address": "نشانی وب",
 "What happened so far": "تا اینجا چه شد",
 "Who is this character again?": "این شخصیت که بود؟",
@@ -764,16 +862,22 @@ const FA = {
 "Who is “{0}” again?": "‏«{0}» که بود؟",
 "Wiktionary": "ویکی‌واژه",
 "Word": "واژه",
+"Word collector": "گردآورنده‌ی واژه‌ها",
 "Words": "واژه‌ها",
 "Words to find": "کلمه‌های مورد جستجو",
 "Works with Calibre, Calibre-Web, Kavita, Komga and other OPDS servers. The password is kept encrypted on this device.": "با Calibre، Calibre-Web، Kavita، Komga و دیگر سرورهای OPDS کار می‌کند. گذرواژه رمزگذاری‌شده روی همین دستگاه می‌ماند.",
 "Write anything, in any language": "هر چه خواستید بنویسید، به هر زبانی",
 "Write anything, or save text and poems from a book.": "هر چه خواستید بنویسید، یا متن و شعر را از کتاب ذخیره کنید.",
+"You read {0} minutes today.": "امروز {0} دقیقه خواندید.",
+"You're almost there 🎯": "چیزی نمانده 🎯",
+"You're at {0}. Even five minutes counts.": "تا {0} خوانده‌اید. حتی پنج دقیقه هم خوب است.",
+"Your book servers": "سرورهای کتاب شما",
 "Your data": "داده‌های شما",
 "Your note": "یادداشت شما",
 "Your note about page {0}": "یادداشت شما درباره‌ی صفحه‌ی {0}",
 "Your note about {0}": "یادداشت شما درباره‌ی {0}",
 "Your own books, straight from a server at home or online: Calibre, Calibre-Web, Kavita, Komga and others with an OPDS catalog.": "کتاب‌های خودتان، مستقیم از سروری در خانه یا اینترنت: Calibre، Calibre-Web، Kavita، Komga و هر سروری که فهرست OPDS دارد.",
+"Your own library": "کتابخانه‌ی خودتان",
 "blue": "آبی",
 "can't open the book": "کتاب باز نمی‌شود",
 "can't read the file": "فایل خوانده نمی‌شود",
@@ -815,6 +919,11 @@ const FA = {
 "{0} minutes a day": "روزی {0} دقیقه",
 "{0} minutes to reach your goal": "‏{0} دقیقه تا هدف",
 "{0} minutes today keeps your streak going.": "‏{0} دقیقه خواندن امروز رکوردتان را حفظ می‌کند.",
+"{0} more minute reaches today's goal.": "تا هدف امروز {0} دقیقه مانده است.",
+"{0} more minutes reach today's goal.": "تا هدف امروز {0} دقیقه مانده است.",
+"{0} of {1}": "{0} از {1}",
+"{0} of {1} earned": "{0} از {1} نشان گرفته شده",
+"{0} of {1} minutes today": "امروز {0} از {1} دقیقه",
 "{0} saved": "‏{0} ذخیره‌شده",
 "{0} to learn": "‏{0} واژه برای یادگیری",
 "{0} · main": "‏{0} · اصلی",
@@ -833,6 +942,7 @@ const FA = {
 "کتابناک · Ketabnak": "کتابناک",
 "گنجور · Ganjoor": "گنجور",
 "“{0}” is not in the part you’ve read so far. Check the spelling.": "‏«{0}» در بخشی که تا اینجا خوانده‌اید نیست. املای نام را بررسی کنید.",
+"“{0}” is waiting for you": "«{0}» منتظر شماست",
 "⏲ part": "⏲ بخش",
 "⏲ {0}m": "‏⏲ {0} دقیقه",
 "⚠️ Couldn't open this PDF: {0}": "⚠️ این PDF باز نشد: {0}",
@@ -840,6 +950,8 @@ const FA = {
 "⚠️ {0}. Open AI Reader from the laptop (serve.py) to download free books.": "‏⚠️ {0}. برای دانلود کتاب رایگان، AI Reader را از لپ‌تاپ باز کنید (serve.py).",
 "🎧 Playing in the background: lock the screen any time. Controls are in the notification.": "🎧 در پس‌زمینه پخش می‌شود: هر وقت خواستید صفحه را قفل کنید. کنترل‌ها در اعلان هست.",
 "📕 The end of “{0}”": "📕 پایان «{0}»",
+"🔥 Day {0} of your streak?": "🔥 روز {0} پشت سر هم؟",
+"🔥 Your {0}-day streak ends tonight": "🔥 زنجیره‌ی {0} روزه‌ی شما امشب تمام می‌شود",
 "🔥 {0} day in a row": "‏🔥 {0} روز پشت سر هم",
 "🔥 {0} days in a row": "‏🔥 {0} روز پشت سر هم",
 "🔵 Blue": "🔵 آبی",
@@ -899,7 +1011,7 @@ function row(ic, color, title, sub, right, onclick) {
 // ---------------------------------------------------------------- pages, tabs and the navigation bar
 const PAGES = {};
 const TABS = [["home", "Home", "home"], ["library", "Library", "library"], ["discover", "Discover", "discover"], ["saved", "Saved", "saved"]];
-const TAB_OF = {home: "home", settings: "home", library: "library", discover: "discover", poem: "discover", saved: "saved"};
+const TAB_OF = {home: "home", settings: "home", badges: "home", library: "library", discover: "discover", poem: "discover", saved: "saved"};
 const tabbar = el("nav", {class: "tabs", "aria-label": "Tabs"}, TABS.map(([p, label, ic]) =>
   el("button", {"data-tab": p, onclick: () => current === p ? window.scrollTo({top: 0, behavior: "smooth"}) : show(p, false)}, icon(ic, 26), el("span", {}, label))));
 document.body.append(tabbar);
@@ -1566,11 +1678,11 @@ const progress = b => b.total ? Math.min(1, (b.pos + (b.type === "pdf" ? 1 : (b.
 const pctText = b => { const p = progress(b); return !b.total ? "" : p >= 0.995 ? "Finished" : t("{0}%", Math.max(1, Math.round(p * 100))); };
 
 // ---------------------------------------------------------------- Home
-function ring(frac) {
+function ring(frac, color = "var(--accent)", track = "var(--fill2)") {
   const r = 36, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   const box = el("div", {class: "ringbox"});
   box.innerHTML = '<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="' + r
-    + '" fill="none" stroke="var(--fill2)" stroke-width="8"/><circle cx="42" cy="42" r="' + r + '" fill="none" stroke="var(--accent)" stroke-width="8"'
+    + '" fill="none" stroke="' + track + '" stroke-width="8"/><circle cx="42" cy="42" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="8"'
     + ' stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - f)).toFixed(1)
     + '" transform="rotate(-90 42 42)"' + (f ? "" : ' opacity="0"') + "/></svg>";
   return box;
@@ -1578,6 +1690,7 @@ function ring(frac) {
 PAGES.home = () => {
   nav({title: "Home", right: [navBtn("settings", "Settings", () => show("settings"), "circle")]});
   const books = library().slice().sort((a, b) => (b.opened || 0) - (a.opened || 0));
+  if (books.length) goals(books[0]);
   if (!books.length) {
     app.append(empty("book", "Start your library", "Add EPUB, PDF or text books from Files or iCloud, or get a free classic.",
       el("button", {class: "btn", onclick: pickFiles}, icon("plus", 22), "Add books"),
@@ -1591,27 +1704,101 @@ PAGES.home = () => {
       el("div", {class: "ttl", dir: "auto"}, b.title))));
     app.append(car);
   }
-  // today's reading
-  const today = minutes(0), g = goal(), st = streak();
-  const week = el("div", {class: "week"});
-  for (let i = 6; i >= 0; i--) {
-    const m = minutes(i), d = new Date(); d.setDate(d.getDate() - i);
-    week.append(el("div", {class: i ? "" : "today"}, el("i", {class: m >= g ? "met" : m > 0 ? "some" : ""}, m >= g ? "✓" : ""),
-      d.toLocaleDateString(LOCALE, {weekday: "narrow"})));
-  }
-  app.append(el("button", {class: "sec", onclick: () => show("stats")}, "Reading Goals", icon("chevron", 20)),
-    el("button", {class: "card", onclick: chooseGoal, "aria-label": "Daily reading goal"},
-      el("div", {class: "goal"}, (() => { const r = ring(today / g); r.append(el("b", {}, el("span", {}, num(today), el("small", {}, t("of {0} min", g))))); return r; })(),
-        el("div", {style: "flex:1"}, el("div", {style: "font-size:20px;font-weight:700"}, "Today’s Reading"),
-          el("div", {class: "sub"}, today >= g ? "Goal reached. Well done!" : t("{0} minutes to reach your goal", g - today)),
-          st ? el("div", {class: "streak"}, t(st === 1 ? "🔥 {0} day in a row" : "🔥 {0} days in a row", st)) : el("div", {class: "sub", style: "margin-top:6px"}, "Read today to start a streak"))),
-      week));
+  if (!books.length) goals(null);
   app.append(el("div", {class: "sec"}, "More to Explore"),
     el("div", {class: "tiles"},
       el("button", {class: "tile hafez", onclick: () => show("poem", true, {faal: 1})}, icon("dice", 30), el("b", {dir: "rtl", style: "font-family:ARVazir,system-ui"}, "فال حافظ"), el("span", {}, "Make a wish, then tap")),
       el("button", {class: "tile free", onclick: () => show("discover", false)}, icon("globe", 30), el("b", {}, "Free Classics"), el("span", {}, "75,000 books from Gutenberg")),
       el("button", {class: "tile saved", onclick: () => show("saved", false)}, icon("highlighter", 30), el("b", {}, "Highlights"), el("span", {}, t("{0} saved", highlights().length))),
       el("button", {class: "tile words", onclick: () => { store.set("savedtab", "words"); show("saved", false); }}, icon("star", 30), el("b", {}, "Words"), el("span", {}, t("{0} to learn", store.get("words", []).length)))));
+};
+// today's goal first: the big card (ring, streak, week, the book you're reading), then the nearest badge
+function goals(now) {
+  const today = minutes(0), g = goal(), st = streak(), met = today >= g;
+  const week = el("div", {class: "week"});
+  for (let i = 6; i >= 0; i--) {
+    const m = minutes(i), d = new Date(); d.setDate(d.getDate() - i);
+    week.append(el("div", {class: i ? "" : "today"}, el("i", {class: m >= g ? "met" : m > 0 ? "some" : ""}, m >= g ? "✓" : ""),
+      d.toLocaleDateString(LOCALE, {weekday: "narrow"})));
+  }
+  const r = ring(today / g, "currentColor", document.documentElement.classList.contains("bw") ? "var(--fill2)" : "rgba(255,255,255,.25)");
+  r.append(el("b", {}, el("span", {}, num(today), el("small", {}, t("of {0} min", g)))));
+  const share = now ? progress(now) : 0;
+  app.append(el("button", {class: "sec", style: "margin-top:4px", onclick: () => show("stats")}, "Reading Goals", icon("chevron", 20)),
+    el("div", {class: "gcard" + (met ? " met" : ""), onclick: chooseGoal},
+      el("button", {class: "goal", "aria-label": "Daily reading goal"}, r,
+        el("div", {style: "flex:1"}, el("div", {style: "font-size:22px;font-weight:700"}, "Today’s Reading"),
+          el("div", {class: "sub"}, met ? "Goal reached. Well done!" : t("{0} minutes to reach your goal", g - today)),
+          el("div", {class: "streak"}, st ? t(st === 1 ? "🔥 {0} day in a row" : "🔥 {0} days in a row", st) : "Read today to start a streak"))),
+      week,
+      now ? el("button", {class: "go", dir: "auto", onclick: e => { e.stopPropagation(); openBook(now); }},
+        t(share >= .995 ? "Open “{0}”" : share > 0 ? "Continue “{0}”" : "Start “{0}”", now.title)) : null));
+  const have = store.get("achievements", {}), p = badgeProgress(), b = nextBadge(have, p);
+  app.append(el("div", {class: "group"}, el("button", {class: "row", onclick: () => show("badges")},
+    el("span", {class: "emo"}, b ? b[1] : "🏆"),
+    el("div", {class: "grow"}, b ? t("Next badge: {0}", tr(b[2])) : "All badges earned", b ? el("small", {}, t(b[3], b[5])) : null,
+      b ? el("div", {class: "meter"}, el("i", {style: "width:" + Math.round(100 * p[b[4]] / b[5]) + "%"})) : null), chev())));
+  celebrate();
+}
+
+// ---------------------------------------------------------------- badges: the same list as the Android app's Achievements.java
+const BADGES = [
+  ["streak3", "🔥", "Warming up", "Meet your goal {0} days in a row", "streak", 3],
+  ["streak7", "🔥", "One full week", "Meet your goal {0} days in a row", "streak", 7],
+  ["streak30", "🔥", "A whole month", "Meet your goal {0} days in a row", "streak", 30],
+  ["streak100", "🔥", "Unstoppable", "Meet your goal {0} days in a row", "streak", 100],
+  ["hour1", "⏰", "First hour", "Read for {0} hour in total", "hours", 1],
+  ["hour10", "⏰", "Ten hours in", "Read for {0} hours in total", "hours", 10],
+  ["hour50", "⏰", "Bookworm", "Read for {0} hours in total", "hours", 50],
+  ["hour100", "⏰", "Master reader", "Read for {0} hours in total", "hours", 100],
+  ["day60", "🌊", "Deep dive", "Read {0} minutes in one day", "day", 60],
+  ["book1", "📖", "First book", "Finish {0} book", "books", 1],
+  ["book5", "📚", "A small shelf", "Finish {0} books", "books", 5],
+  ["book10", "📚", "A full shelf", "Finish {0} books", "books", 10],
+  ["book25", "📚", "Your own library", "Finish {0} books", "books", 25],
+  ["high10", "✏️", "Sharp eye", "Save {0} highlights", "highlights", 10],
+  ["high50", "✏️", "Quote hunter", "Save {0} highlights", "highlights", 50],
+  ["word20", "💬", "Word collector", "Save {0} words", "words", 20],
+  ["word100", "💬", "Walking dictionary", "Save {0} words", "words", 100]];
+function badgeProgress() {
+  const all = Object.values(store.get("minutes", {})).map(s => Math.floor(s / 60)), g = goal();
+  let best = 0, run = 0;
+  for (let d = 0; d < 370; d++) { run = minutes(d) >= g ? run + 1 : 0; best = Math.max(best, run); }
+  return {streak: best, hours: Math.floor(all.reduce((a, m) => a + m, 0) / 60), day: Math.max(0, ...all),
+    books: library().filter(b => b.done).length, highlights: highlights().length, words: store.get("words", []).length};
+}
+function freshBadges() {  // reached since the last time; they stay earned
+  const have = store.get("achievements", {}), p = badgeProgress(), out = BADGES.filter(b => !have[b[0]] && p[b[4]] >= b[5]);
+  if (out.length) { out.forEach(b => have[b[0]] = Date.now()); store.set("achievements", have); }
+  return out;
+}
+const nextBadge = (have, p) => BADGES.filter(b => !have[b[0]] && p[b[4]] < b[5])
+  .reduce((best, b) => !best || p[b[4]] / b[5] > p[best[4]] / best[5] ? b : best, null);
+function celebrate() {  // on Home: once for today's goal, once for each new badge
+  const fresh = freshBadges(), d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
+  const met = minutes(0) >= goal() && store.get("goal_day", "") !== today;
+  if (met) store.set("goal_day", today);
+  if (!met && !fresh.length) return;
+  const st = streak();
+  const close = sheet(met ? "Goal reached!" : fresh.length === 1 ? "New badge" : "New badges",
+    el("div", {class: "center", style: "font-size:64px;line-height:1.2"}, met ? "🎉" : fresh[0][1]),
+    met ? el("div", {class: "center", style: "font-size:20px;font-weight:600;margin-top:10px"}, t("You read {0} minutes today.", minutes(0))) : null,
+    met ? el("div", {class: "center", style: "color:var(--orange);font-weight:600;margin-top:6px"}, t(st === 1 ? "🔥 {0} day in a row" : "🔥 {0} days in a row", st)) : null,
+    fresh.length ? el("div", {class: "group", style: "margin:18px 0 0"}, fresh.map(b => el("div", {class: "row"}, el("span", {class: "emo"}, b[1]),
+      el("div", {class: "grow"}, b[2], el("small", {}, t(b[3], b[5])))))) : null,
+    el("button", {class: "btn", style: "width:100%;margin-top:18px", onclick: () => close()}, "Keep going"));
+}
+PAGES.badges = () => {
+  document.body.classList.add("grouped");
+  freshBadges();
+  const have = store.get("achievements", {}), p = badgeProgress(), when = new Intl.DateTimeFormat(LOCALE, {dateStyle: "medium"});
+  page("Badges", "Back");
+  app.append(el("div", {class: "sub"}, t("{0} of {1} earned", Object.keys(have).length, BADGES.length)),
+    el("div", {class: "badges"}, BADGES.map(([id, emoji, title, how, kind, target]) => el("div", {class: "card" + (have[id] ? " got" : "")},
+      el("span", {class: "emo"}, emoji), el("b", {}, title), el("div", {class: "sub"}, t(how, target)),
+      have[id] ? el("small", {}, "✓ " + when.format(new Date(have[id])))
+        : [el("div", {class: "meter"}, el("i", {style: "width:" + Math.min(100, Math.round(100 * p[kind] / target)) + "%"})),
+           el("small", {}, t("{0} of {1}", Math.min(p[kind], target), target))]))));
 };
 function chooseGoal() {
   menu("Daily reading goal", [10, 15, 20, 30, 45, 60, 90].map(m => [t("{0} minutes a day", m), () => { store.set("goal", m); show(current, false); }, m === goal() ? "target" : null]));
@@ -1665,7 +1852,8 @@ PAGES.stats = () => {
     el("div", {class: "group"},
       row("target", "orange", "Current streak", null, el("span", {class: "val"}, t(st === 1 ? "{0} day" : "{0} days", st))),
       row("star", "yellow", "Best streak", null, el("span", {class: "val"}, t(best === 1 ? "{0} day" : "{0} days", best))),
-      row("chart", "blue", "Days you read", "In the last year", el("span", {class: "val"}, num(read)))),
+      row("chart", "blue", "Days you read", "In the last year", el("span", {class: "val"}, num(read))),
+      row("star", "pink", "Badges", t("{0} of {1} earned", Object.keys(store.get("achievements", {})).length, BADGES.length), chev(), () => show("badges"))),
     el("div", {class: "sec"}, "Finished this year"),
     done.length ? el("div", {class: "group"}, done.map(b => row("book", "green", b.title, when.format(new Date(b.done)), chev(), () => openBook(b))))
       : el("p", {class: "sub"}, "Books you finish appear here."));
@@ -2507,15 +2695,56 @@ const STORES = [["طاقچه · Taaghche", "https://taaghche.com", "E-books and 
   ["گنجور · Ganjoor", "https://ganjoor.net", "Every Persian poet, online"]];
 const GANJOOR = "https://api.ganjoor.net/api/ganjoor/";
 const AVATAR = ["#af52de", "#ff2d55", "#5a4fd6", "#ff9500", "#30b0c7", "#34c759"];
-PAGES.discover = () => {
-  nav({title: "Discover"});
+// famous books for the first page, so it is full before anything has loaded: Gutenberg's number, title, author
+const FAMOUS = [
+  "1342|Pride and Prejudice|Jane Austen", "1661|The Adventures of Sherlock Holmes|Arthur Conan Doyle",
+  "11|Alice’s Adventures in Wonderland|Lewis Carroll", "84|Frankenstein|Mary Shelley",
+  "2554|Crime and Punishment|Fyodor Dostoyevsky", "345|Dracula|Bram Stoker",
+  "174|The Picture of Dorian Gray|Oscar Wilde", "120|Treasure Island|Robert Louis Stevenson",
+  "2701|Moby-Dick|Herman Melville", "1260|Jane Eyre|Charlotte Brontë",
+  "35|The Time Machine|H. G. Wells", "98|A Tale of Two Cities|Charles Dickens",
+  "514|Little Women|Louisa May Alcott", "5200|Metamorphosis|Franz Kafka",
+  "103|Around the World in Eighty Days|Jules Verne", "2680|Meditations|Marcus Aurelius",
+  "74|The Adventures of Tom Sawyer|Mark Twain", "768|Wuthering Heights|Emily Brontë",
+  "55|The Wonderful Wizard of Oz|L. Frank Baum", "36|The War of the Worlds|H. G. Wells",
+  "1400|Great Expectations|Charles Dickens", "16|Peter Pan|J. M. Barrie"];
+const SUBJECTS = [["Adventure", "adventure", "🧭"], ["Mystery", "detective", "🔎"], ["Love stories", "love stories", "💌"],
+  ["Science fiction", "science fiction", "🚀"], ["For children", "children", "🧸"], ["Philosophy", "philosophy", "🏛️"],
+  ["Poetry", "poetry", "🪶"], ["History", "history", "🏺"]];
+PAGES.discover = (arg = {}) => {  // the first page, or one part of it: {part: "en" | "fa" | "ir", subject, topic, words}
+  const part = arg.part || "";
+  if (part) page(part === "en" ? arg.subject || "Free classics" : part === "fa" ? "شعر فارسی" : "Iranian stores", "Discover");
+  else nav({title: "Discover"});
   const pane = el("div");
-  let tab = store.get("bookstab", "en");
-  app.append(seg([["en", "Classics"], ["fa", "شعر فارسی"], ["ir", "Iranian stores"]], tab, t => { tab = t; store.set("bookstab", t); draw(); }), pane);
-  const draw = () => { pane.innerHTML = ""; ({en: classics, fa: poetry, ir: stores})[tab](); };
+  app.append(pane);
+  const draw = () => ({en: classics, fa: poetry, ir: stores})[part] ? ({en: classics, fa: poetry, ir: stores})[part]() : first();
+  function searchField(hint, words, go) {
+    const q = el("input", {type: "search", placeholder: hint, "aria-label": "Search free books", enterkeyhint: "search", value: words});
+    q.addEventListener("keydown", e => { if (e.key === "Enter") { q.blur(); go(q.value.trim()); } });
+    return el("label", {class: "search"}, icon("search", 18), q);
+  }
+  function first() {
+    const day = new Date(), at = Math.floor(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 864e5) % FAMOUS.length;
+    const book = i => { const [id, title, who] = FAMOUS[(at + i) % FAMOUS.length].split("|");
+      return {b: {id: +id, title}, who, pic: "https://www.gutenberg.org/cache/epub/" + id + "/pg" + id + ".cover.medium.jpg", epub: "https://www.gutenberg.org/ebooks/" + id + ".epub3.images"}; };
+    const open = x => bookSheet(x.b, x.who, x.epub, x.pic), art = x => thumb(x.pic, {id: "g" + x.b.id, title: x.b.title, author: x.who}), now = book(0);
+    const more = (title, fn) => el("button", {class: "sec", onclick: fn}, title, icon("chevron", 20));
+    pane.append(searchField("Search 75,000 free books", "", words => words && show("discover", true, {part: "en", words})),
+      el("button", {class: "today-book", onclick: () => open(now)}, art(now),
+        el("div", {style: "min-width:0"}, el("small", {}, "Book of the day"), el("b", {}, now.b.title), el("span", {}, now.who), el("div", {}, el("em", {}, "Read free")))),
+      el("div", {class: "filters", style: "margin-bottom:0"}, SUBJECTS.map(([name, topic, emoji]) =>
+        el("button", {onclick: () => show("discover", true, {part: "en", subject: name, topic})}, emoji + "  " + tr(name)))),
+      more("Famous classics", () => show("discover", true, {part: "en"})),
+      el("div", {class: "carousel small"}, Array.from({length: 12}, (_, i) => book(i + 1)).map(x =>
+        el("button", {onclick: () => open(x)}, art(x), el("div", {class: "ttl"}, x.b.title), el("div", {class: "sub", style: "font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"}, x.who)))),
+      more("شعر فارسی", () => show("discover", true, {part: "fa"})), hafez(),
+      el("div", {class: "poets"}, POETS.map(([name, cat], i) => el("button", {onclick: () => show("poem", true, {cat, title: name})},
+        el("div", {class: "avatar", style: "background:" + AVATAR[i % AVATAR.length]}, name[0]), el("span", {}, name)))),
+      more("Iranian stores", () => show("discover", true, {part: "ir"})),
+      el("div", {class: "group"}, STORES.slice(0, 3).map(storeRow)));
+  }
   function classics() {
-    const q = el("input", {type: "search", placeholder: "Title or author", "aria-label": "Search free books", enterkeyhint: "search"});
-    const results = el("div");
+    const results = el("div"), base = "https://gutendex.com/books/?" + (arg.topic ? "topic=" + encodeURIComponent(arg.topic) + "&" : "");
     const go = url => { loading(results); net(url).then(d => {
       results.innerHTML = "";
       if (!d.results.length) return results.append(el("p", {class: "sub"}, "Nothing found. Try an author's surname."));
@@ -2531,10 +2760,10 @@ PAGES.discover = () => {
       });
       if (d.next) results.append(el("button", {class: "btn2", style: "width:100%", onclick: () => go(d.next)}, "More"));
     }).catch(e => failed(results, e, "Project Gutenberg")); };
-    q.addEventListener("keydown", e => { if (e.key === "Enter") { q.blur(); go("https://gutendex.com/books/?search=" + encodeURIComponent(q.value.trim())); } });
-    pane.append(el("label", {class: "search"}, icon("search", 18), q),
+    const find = words => go(base + (words ? "search=" + encodeURIComponent(words) : ""));
+    pane.append(searchField("Title or author", arg.words || "", find),
       el("div", {class: "sub", style: "margin:-4px 4px 14px"}, "Project Gutenberg: 75,000 books old enough to be free."), results);
-    go("https://gutendex.com/books/");
+    find(arg.words);
   }
   function thumb(pic, b) {
     if (!pic) return cover(b, "thumb");
@@ -2562,21 +2791,26 @@ PAGES.discover = () => {
       status, about ? el("p", {style: "font-size:15px;line-height:1.5;color:var(--sub)"}, about + (about.length >= 600 ? "…" : "")) : null);
     return close;
   }
+  function hafez() {
+    return el("button", {class: "hero", dir: "rtl", onclick: () => show("poem", true, {faal: 1})},
+      el("b", {}, "فال حافظ"), el("span", {}, "نیت کنید و بزنید · Make a wish, then tap"));
+  }
   function poetry() {
-    pane.append(el("button", {class: "hero", dir: "rtl", onclick: () => show("poem", true, {faal: 1})},
-      el("b", {}, "فال حافظ"), el("span", {}, "نیت کنید و بزنید · Make a wish, then tap")),
+    pane.append(hafez(),
       el("div", {class: "h", style: "text-align:right"}, "شاعران · Poets"),
       el("div", {class: "group", dir: "rtl"}, POETS.map(([name, cat], i) =>
         el("button", {class: "row", style: "text-align:right", onclick: () => show("poem", true, {cat, title: name})},
           el("div", {class: "avatar", style: "background:" + AVATAR[i % AVATAR.length]}, name[0]),
           el("div", {class: "grow", style: "font-size:18px"}, name), el("span", {class: "chev"}, icon("chevron", 18))))));
   }
-  function stores() {
-    pane.append(el("div", {class: "group"}, STORES.map(([name, url, about], i) =>
-      el("a", {class: "row", href: url, target: "_blank", rel: "noopener"},
+  function storeRow([name, url, about], i) {
+    return el("a", {class: "row", href: url, target: "_blank", rel: "noopener"},
         el("div", {class: "avatar", style: "border-radius:9px;background:" + AVATAR[(i + 2) % AVATAR.length] + ";font-family:ARVazir,system-ui"}, name[0]),
-        el("div", {class: "grow"}, name, el("small", {}, about)), chev()))),
-    el("div", {class: "foot-note"}, "Buy or borrow Persian books. Their own apps work best; these open in Safari."));
+        el("div", {class: "grow"}, name, el("small", {}, about)), chev());
+  }
+  function stores() {
+    pane.append(el("div", {class: "group"}, STORES.map(storeRow)),
+      el("div", {class: "foot-note"}, "Buy or borrow Persian books. Their own apps work best; these open in Safari."));
   }
   draw();
 };
@@ -2636,38 +2870,55 @@ PAGES.poem = (arg = {}) => {
 };
 
 // ---------------------------------------------------------------- Settings
-PAGES.settings = () => {
+PAGES.settings = (arg = {}) => {  // a short first page, and a page for each group: {page: "look" | "voice" | "ai" | "data"}
   document.body.classList.add("grouped");
-  page("Settings", "Home");
-  const re = () => { applyLook(); show("settings", false); };
-  app.append(el("div", {class: "h"}, "Language"),
+  const sub = arg.page || "";
+  page({look: "Language and look", voice: "Voice", ai: "AI", data: "Your data"}[sub] || "Settings", sub ? "Settings" : "Home");
+  const re = () => { applyLook(); show("settings", false, sub ? arg : undefined); };
+  const open = (ic, color, title, now, name) => row(ic, color, title, now, chev(), () => show("settings", true, {page: name}));
+  const val = v => [el("span", {class: "val"}, v), chev()];
+  if (sub === "look") return app.append(el("div", {class: "h"}, "Language"),
     seg([["auto", "Automatic"], ["en", "English"], ["fa", "فارسی"]], store.get("lang", "auto"), v => { store.set("lang", v); location.reload(); }),
     el("div", {class: "h"}, "Appearance"),
     seg([["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]], store.get("theme", "auto"), v => { store.set("theme", v); re(); }),
     el("div", {class: "h"}, "Text size"),
     seg([["small", "Small"], ["medium", "Medium"], ["large", "Large"]], store.get("uisize", "medium"), v => { store.set("uisize", v); re(); }),
     el("div", {class: "group"},
-      row("page", "gray", "Black & white screen", "Outlines instead of colours, for greyscale or e-ink", toggle(store.get("bw", "off") === "on", v => { store.set("bw", v ? "on" : "off"); re(); }))),
-    el("div", {class: "h"}, "Reading"),
-    el("div", {class: "group"},
-      row("target", "orange", "Daily goal", null, el("span", {class: "val"}, t("{0} min", goal())), chooseGoal),
-      row("bell", "red", "Daily reminder", "Adds a daily event with an alert to Calendar", chev(), reminderSheet),
-      row("chart", "blue", "Reading stats", "Minutes per week and month, books finished", chev(), () => show("stats")),
+      row("page", "gray", "Black & white screen", "Outlines instead of colours, for greyscale or e-ink", toggle(store.get("bw", "off") === "on", v => { store.set("bw", v ? "on" : "off"); re(); }))));
+  if (sub === "voice") return app.append(el("div", {class: "group"},
       row("speaker", "blue", "Read-aloud speed", null, el("span", {class: "val"}, num(RATES[store.get("tts_rate", 1)]) + "×"),
-        () => menu("Read-aloud speed", RATES.map((r, i) => [num(r) + "×", () => { store.set("tts_rate", i); re(); }, i === store.get("tts_rate", 1) ? "speaker" : null])))),
-    el("div", {class: "h"}, "AI"),
+        () => menu("Read-aloud speed", RATES.map((r, i) => [num(r) + "×", () => { store.set("tts_rate", i); re(); }, i === store.get("tts_rate", 1) ? "speaker" : null])))));
+  if (sub === "ai") return app.append(
     el("div", {class: "group"},
       row("sparkles", AIS[mainAI()].color, "Main AI", null, el("span", {class: "val"}, aiName()),
         () => menu("Main AI", Object.keys(AIS).map(k => [AIS[k].name, () => { store.set("ai", k); re(); }, k === mainAI() ? "sparkles" : null]))),
       row("globe", "purple", "Answers in Persian", "The reading helper asks the AI to answer in فارسی", toggle(store.get("ai_fa", false), v => store.set("ai_fa", v)))),
     el("div", {class: "foot-note"}, t("Questions open in {0} (its app, if installed) and are copied too.", aiName()) + " "
-      + tr("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini.") + (AIS[mainAI()].note ? " " + tr(AIS[mainAI()].note) : "")),
-    el("div", {class: "h"}, "Your data"),
+      + tr("Every AI menu also has “Ask another AI…” for Claude, ChatGPT or Gemini.") + (AIS[mainAI()].note ? " " + tr(AIS[mainAI()].note) : "")));
+  if (sub === "data") return app.append(
     el("div", {class: "group"},
       row("backup", "green", "Back up", "Highlights, words, notes and reading time", undefined, backup),
       row("restore", "teal", "Restore from a backup", "Adds what's in the file; nothing is deleted", undefined, restore)),
     el("div", {class: "foot-note"}, tr("The same file works in the Android app, so it also moves your data between devices.") + " "
-      + tr(inApp ? "Books stay on each device." : "Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.")),
+      + tr(inApp ? "Books stay on each device." : "Books stay on each device. On iPhone: Share › Add to Home Screen to keep AI Reader like an app.")));
+  const today = minutes(0), g = goal(), st = streak(), r = ring(today / g), lang = store.get("lang", "auto"), theme = store.get("theme", "auto");
+  r.append(el("b", {}, num(today)));
+  app.append(el("button", {class: "card you", onclick: () => show("stats")}, r,
+      el("div", {style: "flex:1"}, el("div", {style: "font-size:18px;font-weight:600"}, t("{0} of {1} minutes today", today, g)),
+        el("div", {class: "sub"}, st ? t(st === 1 ? "🔥 {0} day in a row" : "🔥 {0} days in a row", st) : "Read today to start a streak"),
+        el("div", {style: "font-size:15px;font-weight:600;color:var(--accent);margin-top:4px"}, "Reading stats")), chev()),
+    el("div", {class: "h"}, "Reading habit"),
+    el("div", {class: "group"},
+      row("target", "orange", "Daily goal", null, val(t("{0} min", g)), chooseGoal),
+      row("bell", "red", "Daily reminder", "Adds a daily event with an alert to Calendar", chev(), reminderSheet),
+      row("star", "yellow", "Badges", null, val(t("{0} of {1}", Object.keys(store.get("achievements", {})).length, BADGES.length)), () => show("badges"))),
+    el("div", {class: "h"}, "App"),
+    el("div", {class: "group"},
+      open("globe", "blue", "Language and look", tr({auto: "Automatic", en: "English", fa: "فارسی"}[lang]) + " · " + tr({auto: "Automatic", light: "Light", dark: "Dark"}[theme]), "look"),
+      open("speaker", "indigo", "Voice", num(RATES[store.get("tts_rate", 1)]) + "×", "voice"),
+      open("sparkles", AIS[mainAI()].color, "AI", aiName(), "ai"),
+      open("backup", "green", "Your data", "Back up and restore", "data")),
+    el("div", {class: "h"}, "About"),
     el("div", {class: "group"},
       el("a", {class: "row", href: "https://github.com/aliihjt/ai-reader", target: "_blank", rel: "noopener"},
         chip("info", "indigo"), el("div", {class: "grow"}, "About AI Reader", el("small", {}, "Open source (GPL-3.0) · help and the Android app")), chev()),

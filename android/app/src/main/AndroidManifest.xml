@@ -58,6 +58,7 @@
         <activity android:name=".PoemActivity" android:exported="false" />
         <activity android:name=".NotesActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".AchievementsActivity" android:exported="false" />
         <activity android:name=".StatsActivity" android:exported="false" />
         <receiver android:name=".Reminder" android:exported="true">
             <intent-filter>

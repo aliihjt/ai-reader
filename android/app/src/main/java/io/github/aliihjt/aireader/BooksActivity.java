@@ -102,6 +102,7 @@ public class BooksActivity extends Page {
     protected void onResume() {
         super.onResume();
         redraw();  // progress changes after reading
+        if (page != null && "home".equals(tab())) Achievements.celebrate(this);
     }
 
     protected void redraw() {
@@ -109,10 +110,12 @@ public class BooksActivity extends Page {
         refresh();
     }
 
-    /** Home: Continue, Reading Goals, More to Explore. */
+    /** Home: Reading Goals, Continue, More to Explore. */
     protected void refresh() {
         Update.checkDaily(this, this::updateCard);
         List<Book> books = library(this);
+        HomeCards hc = new HomeCards(this, th, this::redraw);
+        if (!books.isEmpty()) goals(hc, books.get(0));
         if (books.isEmpty()) {
             page.addView(empty("book", "Start your library",
                     "Add EPUB, PDF or text books from this tablet, a USB stick or the cloud, or get a free classic."), th.fullWidth(10));
@@ -128,11 +131,16 @@ public class BooksActivity extends Page {
             scroll.addView(row);
             page.addView(scroll, th.fullWidth(0));
         }
-        HomeCards hc = new HomeCards(this, th, this::redraw);
-        page.addView(heading("Reading Goals", () -> startActivity(new Intent(this, StatsActivity.class))));
-        page.addView(hc.todayCard(), th.fullWidth(0));
+        if (books.isEmpty()) goals(hc, null);
         page.addView(heading("More to Explore", null));
         page.addView(hc.tiles(), th.fullWidth(0));
+    }
+
+    /** Today's goal first: it is what brings people back. Then the next badge, and the reminder when it's off. */
+    private void goals(HomeCards hc, Book now) {
+        page.addView(heading("Reading Goals", () -> startActivity(new Intent(this, StatsActivity.class))));
+        page.addView(hc.todayCard(now), th.fullWidth(0));
+        page.addView(hc.nextSteps(), th.fullWidth(12));
     }
 
     /** Home's note about a newer version: tap for what's new and the Update button. */
@@ -159,7 +167,7 @@ public class BooksActivity extends Page {
         cell.addView(Covers.of(this, th, b, false), new LinearLayout.LayoutParams(th.dp(132), LinearLayout.LayoutParams.WRAP_CONTENT));
         LinearLayout meta = new LinearLayout(this);
         meta.setGravity(Gravity.CENTER_VERTICAL);
-        meta.addView(meter(b.progress()), new LinearLayout.LayoutParams(0, th.dp(4), 1f));
+        meta.addView(th.meter(b.progress()), new LinearLayout.LayoutParams(0, th.dp(4), 1f));
         TextView pct = th.text(b.progressText(), 12, th.secondary, false);
         pct.setPaddingRelative(th.dp(8), 0, 0, 0);
         meta.addView(pct);
@@ -177,18 +185,6 @@ public class BooksActivity extends Page {
         lp.setMarginEnd(th.dp(18));
         cell.setLayoutParams(lp);
         return cell;
-    }
-
-    /** A thin progress line. */
-    protected View meter(float done) {
-        LinearLayout track = new LinearLayout(this);
-        track.setBackground(Theme.round(th.mono ? th.fill : Theme.alpha(th.secondary, 0x33), th.dp(2)));
-        track.setClipToOutline(true);
-        View fill = new View(this);
-        fill.setBackground(Theme.round(th.accent, th.dp(2)));
-        track.addView(fill, new LinearLayout.LayoutParams(0, -1, Math.max(0.0001f, done)));
-        track.addView(new View(this), new LinearLayout.LayoutParams(0, -1, Math.max(0.0001f, 1 - done)));
-        return track;
     }
 
     /** Empty screen: a big icon in a soft circle, a title, a line of help, Add books / Get free books. */

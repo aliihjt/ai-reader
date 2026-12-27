@@ -416,6 +416,18 @@ final class Theme {
         return s;
     }
 
+    /** A thin progress line. */
+    View meter(float done) {
+        LinearLayout track = new LinearLayout(ctx);
+        track.setBackground(round(mono ? fill : alpha(secondary, 0x33), dp(2)));
+        track.setClipToOutline(true);
+        View bar = new View(ctx);
+        bar.setBackground(round(accent, dp(2)));
+        track.addView(bar, new LinearLayout.LayoutParams(0, -1, Math.max(0.0001f, Math.min(1, done))));
+        track.addView(new View(ctx), new LinearLayout.LayoutParams(0, -1, Math.max(0.0001f, 1 - done)));
+        return track;
+    }
+
     View chevron() {
         android.widget.ImageView v = icon("chevron", alpha(secondary, 0x99), 18);
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) v.getLayoutParams();

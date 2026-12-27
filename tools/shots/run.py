@@ -36,19 +36,20 @@ def sh(cmd, check=True):
     return adb("shell", cmd, check=check)
 
 
-def prefs(theme):
+def prefs(theme, fresh):
     now = int(time.time() * 1000)
     lib = [{"uri": f"file://{DATA}/files/books/{k}.txt", "title": t, "type": "txt", "author": a, "pos": 0, "total": 1,
             "scroll": s, "opened": now - i * 3_600_000} for i, (k, t, a, s) in enumerate(BOOKS)]
     mins = {str(date.today() - timedelta(days=d)): m * 60 for d, m in enumerate([14, 25, 32, 21, 28, 40, 22, 0, 24, 31, 26])}
-    s = {"lang": LANG, "theme": theme, "books": json.dumps(lib, ensure_ascii=False), "read_minutes": json.dumps(mins)}
+    s = {"lang": LANG, "theme": theme, "books": json.dumps(lib, ensure_ascii=False), "read_minutes": json.dumps(mins),
+         "achievements": json.dumps({} if fresh else {"streak3": now - 86_400_000 * 3, "hour1": now - 86_400_000 * 6})}
     rows = "".join(f'<string name="{k}">{escape(v)}</string>' for k, v in s.items())
     return f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>{rows}<int name="read_goal" value="20" /></map>\n'
 
 
-def seed(theme):
+def seed(theme, fresh=False):
     sh(f"am force-stop {PKG}")
-    Path("/tmp/p.xml").write_text(prefs(theme), encoding="utf-8")
+    Path("/tmp/p.xml").write_text(prefs(theme, fresh), encoding="utf-8")
     owner = sh(f"stat -c %u {DATA}").strip()
     sh(f"mkdir -p {DATA}/shared_prefs {DATA}/files/books")
     adb("push", "/tmp/p.xml", f"{DATA}/shared_prefs/aireader.xml")
@@ -97,7 +98,7 @@ def shot(out, name):
 
 
 class Shelf(BaseHTTPRequestHandler):
-    """A small book server (OPDS) on this computer with a password, for the check of Discover › Servers."""
+    """A small book server (OPDS) on this computer with a password, for the check of Discover › Your book servers."""
     seen = []
 
     def log_message(self, *a):
@@ -135,7 +136,11 @@ def servers(out, fa):
     web = HTTPServer(("0.0.0.0", 8181), Shelf)
     threading.Thread(target=web.serve_forever, daemon=True).start()
     start("GetBooksActivity")
-    tap(word("Servers"))
+    for _ in range(6):  # down to the servers
+        if any(n.get("text") == word("Add a book server") for n in screen()):
+            break
+        sh("input swipe 500 1500 500 900 400")
+        time.sleep(2)
     tap(word("Add a book server"))
     for hint, value in (("Address, such as 192.168.1.20:8083", "10.0.2.2:8181"), ("User name (if it has one)", "ali"),
                         ("Password", "secret")):
@@ -143,8 +148,6 @@ def servers(out, fa):
         sh(f"input text {value}")
         time.sleep(1)
     shot(out, "check-server-form")
-    sh("input keyevent 111")  # closes the keyboard
-    time.sleep(1)
     tap(word("Connect"))
     time.sleep(3)
     shot(out, "check-servers")
@@ -167,6 +170,33 @@ def servers(out, fa):
     time.sleep(3)
     shot(out, "check-server-after")
     web.shutdown()
+
+
+def reminder(out):
+    """The notification for an unfinished goal with a streak, and that it opens the book."""
+    seed("light")
+    x = sh(f"cat {DATA}/shared_prefs/aireader.xml").replace("</map>", '<boolean name="remind_on" value="true" /></map>')
+    Path("/tmp/p.xml").write_text(x, encoding="utf-8")
+    owner = sh(f"stat -c %u {DATA}").strip()
+    sh(f"am force-stop {PKG}")
+    adb("push", "/tmp/p.xml", f"{DATA}/shared_prefs/aireader.xml")
+    sh(f"chown {owner}:{owner} {DATA}/shared_prefs/aireader.xml; restorecon -R {DATA}")
+    start("BooksActivity")
+    for action in ("STREAK", "REMIND"):
+        sh("input keyevent 3")
+        sh(f"am broadcast -n {PKG}/.Reminder -a {PKG}.{action}")
+        time.sleep(3)
+        sh("cmd statusbar expand-notifications")
+        time.sleep(3)
+        shot(out, f"check-reminder-{action.lower()}")
+    said = [n for n in screen() if BOOKS[0][1] in (n.get("text") or "")]
+    if not said:
+        raise SystemExit("no reminder")
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", said[0].get("bounds")))
+    sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    time.sleep(5)
+    if "ReaderActivity" not in sh("dumpsys activity activities | grep ResumedActivity"):
+        raise SystemExit("the reminder didn't open the book")
 
 
 def main():
@@ -209,13 +239,33 @@ def main():
     start("BooksActivity")
     shot(out, "6-dark")
     seed("light")
+    start("GetBooksActivity")
+    shot(out, "9-discover")
+    sh("input swipe 500 1700 500 500 400")
+    time.sleep(2)
+    shot(out, "check-discover-2")
+    sh("input swipe 500 1700 500 500 400")
+    time.sleep(2)
+    shot(out, "check-discover-3")
     servers(out, fa)
+    seed("light", fresh=True)
+    start("BooksActivity")
+    shot(out, "check-new-badge")
+    start("AchievementsActivity")
+    shot(out, "10-badges")
+    sh(f"am broadcast -n {PKG}/.Reminder -a {PKG}.REMIND")  # nothing: the reminder is off
     seed("light")
     start("SettingsActivity")
+    shot(out, "check-settings-top")
+    for page in ("look", "reading", "ai", "data"):
+        start("SettingsActivity", f"-f 0x18000000 --es page {page}")
+        shot(out, f"check-settings-{page}")
+    start("SettingsActivity", "-f 0x18000000")
     for _ in range(6):
         sh("input swipe 500 1800 500 400 200")
     time.sleep(2)
     shot(out, "check-settings")
+    reminder(out)
     crash = sh("logcat -d -b crash", check=False)
     if PKG in crash:
         raise SystemExit(crash)

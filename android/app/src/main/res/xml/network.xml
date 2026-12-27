@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Book servers at home (Discover › Servers) mostly have plain http addresses, and Android can't allow only
+<!-- Book servers at home (Discover › Your book servers) mostly have plain http addresses, and Android can't allow only
      those by number. Opds.java never sends a password over http outside the home network. The app's own sites stay https only. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true" />

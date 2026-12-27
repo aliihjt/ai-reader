@@ -1,1 +1,1 @@
-New: connect your own book server. Add a Calibre, Calibre-Web, Kavita or Komga server (OPDS) in Discover › Servers, search it, and download books straight into your Library.
+New: connect your own book server. Add a Calibre, Calibre-Web, Kavita or Komga server (OPDS) in Discover › Your book servers, search it, and download books straight into your Library.

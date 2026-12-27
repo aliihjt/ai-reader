@@ -21,7 +21,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /**
- * The book servers added in Discover › Servers. The whole list is kept encrypted with a key that never
+ * The book servers added in Discover › Your book servers. The whole list is kept encrypted with a key that never
  * leaves this device (addresses can hold secret keys too), and it isn't in the backup file.
  */
 final class Catalogs {
