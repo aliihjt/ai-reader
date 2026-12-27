@@ -6,6 +6,8 @@ EPUB and PDF · highlights and notes · read aloud · full Persian support · no
 
 **[⬇️ Download for Android](https://github.com/aliihjt/ai-reader/releases/latest)** · **[Open the web app (iPhone)](https://aliihjt.github.io/ai-reader/)** · [How to install](#install-on-android)
 
+<p align="center"><img src="docs/ai-reader-demo.gif" width="300" alt="Demo: open a book, change the reading theme, then open the AI helper menu"></p>
+
 ![AI Reader: Home, a book, the AI helper menu and the Persian interface](docs/ai-reader-strip.png)
 
 AI Reader is free for everyone. If it helps you read more, you can support its development:
