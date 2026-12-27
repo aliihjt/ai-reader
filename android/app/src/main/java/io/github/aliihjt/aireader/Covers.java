@@ -56,6 +56,9 @@ final class Covers {
 
     /** Keeps a 2:3 shape whatever width it is given. */
     static final class Cover extends FrameLayout {
+        TextView title;
+        float titleSize;  // in sp, when every word fits the width
+
         Cover(Context c) {
             super(c);
         }
@@ -63,6 +66,13 @@ final class Covers {
         @Override
         protected void onMeasure(int w, int h) {
             int width = MeasureSpec.getSize(w);
+            if (title != null) {  // a long word gets smaller letters instead of being split over two lines
+                View words = (View) title.getParent();
+                float room = width - words.getPaddingLeft() - words.getPaddingRight() - 1, longest = 0;
+                title.setTextSize(titleSize);
+                for (String word : title.getText().toString().split("\\s+")) longest = Math.max(longest, title.getPaint().measureText(word));
+                if (room > 0 && longest > room) title.setTextSize(titleSize * Math.max(0.6f, room / longest));
+            }
             super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(Math.round(width * 1.5f), MeasureSpec.EXACTLY));
         }
@@ -118,6 +128,8 @@ final class Covers {
             LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, 0, 1f);
             tlp.topMargin = th.dp(12);
             words.addView(title, tlp);
+            box.title = title;
+            box.titleSize = 15 * Ui.scale;
             String by = b.author.isEmpty() ? ("pdf".equals(b.type) ? "PDF" : "txt".equals(b.type) ? "TEXT" : "") : b.author;
             TextView author = th.text(by.toUpperCase(java.util.Locale.ROOT), 9.5f, th.mono ? th.text : 0xD0FFFFFF, true);
             author.setLetterSpacing(0.08f);
