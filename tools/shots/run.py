@@ -91,6 +91,15 @@ def tap(label):
     raise SystemExit(f"{label!r} is not on the screen: {[s for s in seen if s]}")
 
 
+def on_top(activity):
+    """Waits for a screen of the app to be the one in front."""
+    for _ in range(10):
+        if any(activity in x for x in sh("dumpsys activity activities", check=False).splitlines() if "ResumedActivity" in x):
+            return True
+        time.sleep(1)
+    return False
+
+
 def shot(out, name):
     with open(out / f"{name}.png", "wb") as f:
         subprocess.run(["adb", "exec-out", "screencap", "-p"], check=True, stdout=f)
@@ -136,7 +145,9 @@ def servers(out, fa):
     web = HTTPServer(("0.0.0.0", 8181), Shelf)
     threading.Thread(target=web.serve_forever, daemon=True).start()
     start("GetBooksActivity")
-    for _ in range(6):  # down to the servers
+    for _ in range(4):
+        sh("input swipe 500 500 500 1700 200")
+    for _ in range(8):  # down to the servers
         if any(n.get("text") == word("Add a book server") for n in screen()):
             break
         sh("input swipe 500 1500 500 900 400")
@@ -164,7 +175,7 @@ def servers(out, fa):
     time.sleep(3)
     shot(out, "check-server-reading")
     print("server was asked for:", Shelf.seen)
-    if f"/get/{BOOKS[1][0]}.txt" not in Shelf.seen or "ReaderActivity" not in sh("dumpsys activity activities | grep ResumedActivity"):
+    if f"/get/{BOOKS[1][0]}.txt" not in Shelf.seen or not on_top("ReaderActivity"):
         raise SystemExit("the book didn't open")
     sh("input keyevent 4")
     time.sleep(3)
@@ -195,8 +206,28 @@ def reminder(out):
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", said[0].get("bounds")))
     sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
     time.sleep(5)
-    if "ReaderActivity" not in sh("dumpsys activity activities | grep ResumedActivity"):
+    if not on_top("ReaderActivity"):
         raise SystemExit("the reminder didn't open the book")
+
+
+def widget(out, fa):
+    """Adds the Home Screen widget from Settings, looks at it, and opens the book from it."""
+    seed("light")
+    start("SettingsActivity")
+    tap(fa["Home Screen widget"] if LANG == "fa" else "Home Screen widget")
+    shot(out, "check-widget-ask")
+    for n in screen():
+        if (n.get("text") or "").lower().startswith("add to home") or (n.get("text") or "").lower() == "add automatically":
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+            sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    time.sleep(3)
+    sh("input keyevent 3")
+    time.sleep(4)
+    shot(out, "check-widget")
+    go = (fa["Continue “{0}”"] if LANG == "fa" else "Continue “{0}”").replace("{0}", BOOKS[0][1]).strip("\u200f")
+    tap(next((n.get("text") for n in screen() if go in (n.get("text") or "")), go))
+    if not on_top("ReaderActivity"):
+        raise SystemExit("the widget didn't open the book")
 
 
 def main():
@@ -220,7 +251,7 @@ def main():
     tap(fa["Not now"] if LANG == "fa" else "Not now")
     shot(out, "check-tour-5")
     tap(fa["Get free books"] if LANG == "fa" else "Get free books")
-    if "GetBooksActivity" not in sh("dumpsys activity activities | grep ResumedActivity"):
+    if not on_top("GetBooksActivity"):
         raise SystemExit("the tour didn't open Discover")
     seed("light")
     start("BooksActivity")
@@ -276,6 +307,7 @@ def main():
     time.sleep(2)
     shot(out, "check-settings")
     reminder(out)
+    widget(out, fa)
     crash = sh("logcat -d -b crash", check=False)
     if PKG in crash:
         raise SystemExit(crash)

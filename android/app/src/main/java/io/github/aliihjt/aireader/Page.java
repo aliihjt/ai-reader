@@ -159,6 +159,12 @@ abstract class Page extends Activity {
         if (!fullScreen() && !look().equals(look)) recreate();  // the look was changed in Settings
     }
 
+    @Override
+    protected void onStop() {
+        super.onStop();
+        GoalWidget.refresh(this);
+    }
+
     /** The page colour with a thin line at the bottom. */
     private android.graphics.drawable.Drawable barBackground() {
         android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{

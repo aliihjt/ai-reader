@@ -437,6 +437,22 @@ public class BooksActivity extends Page {
         return null;
     }
 
+    /** The book to go on with: the last one opened that isn't finished, or null. */
+    static Book reading(Context c) {
+        for (Book b : library(c)) if (b.opened > 0 && !b.finished()) return b;
+        return null;
+    }
+
+    /** Home with the reader on top of it, for a notification or the widget: Back goes Home. */
+    static android.app.TaskStackBuilder stack(Context c, Book b) {
+        android.app.TaskStackBuilder s = android.app.TaskStackBuilder.create(c).addNextIntent(new Intent(c, BooksActivity.class));
+        if (b != null) {
+            s.addNextIntent(new Intent(c, ReaderActivity.class).putExtra("uri", b.uri).putExtra("title", b.title)
+                    .putExtra("type", b.type).putExtra("pos", b.position));
+        }
+        return s;
+    }
+
     static void open(Context c, Book b) {
         c.startActivity(new Intent(c, ReaderActivity.class)
                 .putExtra("uri", b.uri).putExtra("title", b.title).putExtra("type", b.type)

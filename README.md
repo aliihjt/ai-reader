@@ -30,6 +30,7 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | Read aloud | ✅ also in the background (audiobook) | ✅ while the page is open |
 | Daily goal, streak, week | ✅ | ✅ |
 | 🏆 Badges for streaks, hours, finished books, highlights and words | ✅ | ✅ |
+| 📱 Home Screen widget: goal, streak and “continue reading” | ✅ | – |
 | 📊 Reading Stats: minutes per day and month, streaks, books finished this year | ✅ | ✅ |
 | 🔔 Daily reminder (skipped when the goal is met) | ✅ notification, and “Save my streak” | ✅ as a daily Calendar event |
 | 🔖 Bookmarks and 🔍 search inside a book | ✅ EPUB and text | ✅ EPUB, text and PDF |

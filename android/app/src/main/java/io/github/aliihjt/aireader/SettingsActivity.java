@@ -99,6 +99,9 @@ public class SettingsActivity extends Page {
         }
         habit.add(link(th.row("star", Theme.YELLOW, "Badges", null, value(L.t("{0} of {1}", Achievements.earned(this).length(),
                 Achievements.ALL.length))), () -> startActivity(new Intent(this, AchievementsActivity.class))));
+        if (GoalWidget.canPin(this)) {
+            habit.add(link(th.row("home", Theme.INDIGO, "Home Screen widget", "Your goal, streak and book", th.chevron()), () -> GoalWidget.pin(this)));
+        }
         add(th.group(habit.toArray(new View[0])));
 
         section("App");

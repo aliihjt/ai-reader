@@ -85,28 +85,17 @@ public class Reminder extends BroadcastReceiver {
         L.init(c);
         int goal = ReadingData.goal(c), today = ReadingData.minutes(c, 0), streak = ReadingData.streak(c);
         if (today >= goal || late && streak < 2) return;  // already done today, or no streak to save
-        BooksActivity.Book book = null;
-        for (BooksActivity.Book b : BooksActivity.library(c)) {
-            if (!b.finished() && b.opened > 0) {
-                book = b;
-                break;
-            }
-        }
+        BooksActivity.Book book = BooksActivity.reading(c);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, L.tr("Daily reminder"), NotificationManager.IMPORTANCE_DEFAULT));
         String[] say = words(goal - today, today > 0, streak, ReadingData.daysAway(c), late, book);
-        android.app.TaskStackBuilder open = android.app.TaskStackBuilder.create(c).addNextIntent(new Intent(c, BooksActivity.class));
-        if (book != null) {
-            open.addNextIntent(new Intent(c, ReaderActivity.class).putExtra("uri", book.uri).putExtra("title", book.title)
-                    .putExtra("type", book.type).putExtra("pos", book.position));
-        }
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_book)
                 .setContentTitle(say[0])
                 .setContentText(say[1])
                 .setStyle(new Notification.BigTextStyle().bigText(say[1]))
                 .setAutoCancel(true)
-                .setContentIntent(open.getPendingIntent(0, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
+                .setContentIntent(BooksActivity.stack(c, book).getPendingIntent(0, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .build();
         try {
             nm.notify(7, n);

@@ -180,10 +180,12 @@ public class GetBooksActivity extends Page {
             cell.addView(cover);
             TextView t = th.text(b[1], 14, th.text, true);
             t.setSingleLine(true);
+            t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             cell.addView(t, th.fullWidth(9));
             TextView who = th.text(b[2], 13, th.secondary, false);
             who.setSingleLine(true);
+            who.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             who.setEllipsize(android.text.TextUtils.TruncateAt.END);
             cell.addView(who, th.fullWidth(2));
             th.click(cell, v -> famous(b));
@@ -250,9 +252,12 @@ public class GetBooksActivity extends Page {
         TextView t = th.text(b[1], 21, fg, false);
         t.setTypeface(L.font(true, "sans-serif"));
         t.setMaxLines(3);
+        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(t, th.fullWidth(6));
-        texts.addView(th.text(b[2], 15, soft, false), th.fullWidth(4));
+        TextView who = th.text(b[2], 15, soft, false);
+        who.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        texts.addView(who, th.fullWidth(4));
         TextView get = th.text("Read free", 15, th.mono ? th.onAccent : 0xFF2B2A7A, true);
         get.setPadding(th.dp(18), th.dp(9), th.dp(18), th.dp(9));
         get.setBackground(Theme.round(th.mono ? th.accent : 0xFFFFFFFF, th.dp(18)));

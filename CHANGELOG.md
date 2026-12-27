@@ -12,6 +12,7 @@ shows the newest section to people.
 - 🏆 17 badges for streaks, hours, finished books, highlights and words. Home shows how close the next one is.
 - 🔔 Better reminders: they name your book and open it, and "Save my streak" sends a second one only when your streak would end
   that night. (Android)
+- 📱 Home Screen widget: today's goal, your streak and a button that opens your book. Add it in Settings › Home Screen widget. (Android)
 - 🧭 New Discover page: a book of the day, subjects, famous classics, Persian poets and stores on one page.
 - 👋 A short welcome tour on the first start: language, your AI, daily goal, reminder and your first book. See it again in Settings.
 - ⚙️ Simpler Settings: a short first page that shows what is chosen, with a page for each group.
