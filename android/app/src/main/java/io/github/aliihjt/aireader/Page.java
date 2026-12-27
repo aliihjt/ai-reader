@@ -150,13 +150,13 @@ abstract class Page extends Activity {
     }
 
     private String look() {
-        return getSharedPreferences(Prefs.NAME, MODE_PRIVATE).getInt("uiscale", 115) + " " + Ui.isDark(this) + Theme.blackAndWhite(this);
+        return getSharedPreferences(Prefs.NAME, MODE_PRIVATE).getInt("uiscale", 115) + L.choice(this) + Ui.isDark(this) + Theme.blackAndWhite(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (!fullScreen() && !look().equals(look)) recreate();  // the look was changed in Settings
+        if (!fullScreen() && !look().equals(look)) recreate();  // the look or language was changed in Settings or the tour
     }
 
     @Override

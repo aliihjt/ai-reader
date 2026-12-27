@@ -85,7 +85,7 @@ public class GoalWidget extends AppWidgetProvider {
         if (wide) {
             BooksActivity.Book book = BooksActivity.reading(c);
             v.setTextColor(R.id.widget_left, fg);
-            v.setTextViewText(R.id.widget_left, met ? L.tr("Goal reached. Well done!") : L.t("{0} minutes to reach your goal", goal - today));
+            v.setTextViewText(R.id.widget_left, met ? L.tr("Goal reached!") : L.t("{0} min to go", goal - today));
             v.setTextViewText(R.id.widget_open, book == null ? L.tr("Get free books") : L.t("Continue “{0}”", book.title));
             v.setOnClickPendingIntent(R.id.widget_open, book == null
                     ? android.app.TaskStackBuilder.create(c).addNextIntent(new Intent(c, BooksActivity.class))

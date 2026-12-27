@@ -252,6 +252,8 @@ def main():
     shot(out, "check-tour-5")
     tap(fa["Get free books"] if LANG == "fa" else "Get free books")
     if not on_top("GetBooksActivity"):
+        shot(out, "check-tour-failed")
+        print(sh("dumpsys activity activities | grep -E 'Resumed|Hist'; logcat -d -b crash; logcat -d -t 300 | grep -i -E 'aireader|ActivityTask'", check=False))
         raise SystemExit("the tour didn't open Discover")
     seed("light")
     start("BooksActivity")
