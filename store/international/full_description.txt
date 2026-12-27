@@ -15,6 +15,7 @@ AI Reader opens your own EPUB, PDF and text files, and sends your question about
 
 🌍 Free books and Persian
 • Free classics from Project Gutenberg
+• Your own books from a Calibre, Calibre-Web, Kavita or Komga server (OPDS)
 • Full Persian interface, right-to-left text and Persian poetry from Ganjoor
 
 🔒 Privacy

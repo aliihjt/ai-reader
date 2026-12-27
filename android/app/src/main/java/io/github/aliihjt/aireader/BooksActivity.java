@@ -28,7 +28,7 @@ import java.util.Locale;
  */
 public class BooksActivity extends Page {
     private static final String LIBRARY = "books";
-    private static final int PICK = 51;
+    private static final int PICK = 51, WELCOME = 52;
     protected LinearLayout page;
 
     static final class Book {
@@ -96,12 +96,14 @@ public class BooksActivity extends Page {
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         add(page, 0);
+        if ("home".equals(tab()) && WelcomeActivity.wanted(this)) startActivityForResult(new Intent(this, WelcomeActivity.class), WELCOME);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         redraw();  // progress changes after reading
+        if (page != null && "home".equals(tab())) Achievements.celebrate(this);
     }
 
     protected void redraw() {
@@ -109,10 +111,12 @@ public class BooksActivity extends Page {
         refresh();
     }
 
-    /** Home: Continue, Reading Goals, More to Explore. */
+    /** Home: Reading Goals, Continue, More to Explore. */
     protected void refresh() {
         Update.checkDaily(this, this::updateCard);
         List<Book> books = library(this);
+        HomeCards hc = new HomeCards(this, th, this::redraw);
+        if (!books.isEmpty()) goals(hc, books.get(0));
         if (books.isEmpty()) {
             page.addView(empty("book", "Start your library",
                     "Add EPUB, PDF or text books from this tablet, a USB stick or the cloud, or get a free classic."), th.fullWidth(10));
@@ -128,11 +132,16 @@ public class BooksActivity extends Page {
             scroll.addView(row);
             page.addView(scroll, th.fullWidth(0));
         }
-        HomeCards hc = new HomeCards(this, th, this::redraw);
-        page.addView(heading("Reading Goals", () -> startActivity(new Intent(this, StatsActivity.class))));
-        page.addView(hc.todayCard(), th.fullWidth(0));
+        if (books.isEmpty()) goals(hc, null);
         page.addView(heading("More to Explore", null));
         page.addView(hc.tiles(), th.fullWidth(0));
+    }
+
+    /** Today's goal first: it is what brings people back. Then the next badge, and the reminder when it's off. */
+    private void goals(HomeCards hc, Book now) {
+        page.addView(heading("Reading Goals", () -> startActivity(new Intent(this, StatsActivity.class))));
+        page.addView(hc.todayCard(now), th.fullWidth(0));
+        page.addView(hc.nextSteps(), th.fullWidth(12));
     }
 
     /** Home's note about a newer version: tap for what's new and the Update button. */
@@ -159,7 +168,7 @@ public class BooksActivity extends Page {
         cell.addView(Covers.of(this, th, b, false), new LinearLayout.LayoutParams(th.dp(132), LinearLayout.LayoutParams.WRAP_CONTENT));
         LinearLayout meta = new LinearLayout(this);
         meta.setGravity(Gravity.CENTER_VERTICAL);
-        meta.addView(meter(b.progress()), new LinearLayout.LayoutParams(0, th.dp(4), 1f));
+        meta.addView(th.meter(b.progress()), new LinearLayout.LayoutParams(0, th.dp(4), 1f));
         TextView pct = th.text(b.progressText(), 12, th.secondary, false);
         pct.setPaddingRelative(th.dp(8), 0, 0, 0);
         meta.addView(pct);
@@ -177,18 +186,6 @@ public class BooksActivity extends Page {
         lp.setMarginEnd(th.dp(18));
         cell.setLayoutParams(lp);
         return cell;
-    }
-
-    /** A thin progress line. */
-    protected View meter(float done) {
-        LinearLayout track = new LinearLayout(this);
-        track.setBackground(Theme.round(th.mono ? th.fill : Theme.alpha(th.secondary, 0x33), th.dp(2)));
-        track.setClipToOutline(true);
-        View fill = new View(this);
-        fill.setBackground(Theme.round(th.accent, th.dp(2)));
-        track.addView(fill, new LinearLayout.LayoutParams(0, -1, Math.max(0.0001f, done)));
-        track.addView(new View(this), new LinearLayout.LayoutParams(0, -1, Math.max(0.0001f, 1 - done)));
-        return track;
     }
 
     /** Empty screen: a big icon in a soft circle, a title, a line of help, Add books / Get free books. */
@@ -430,6 +427,32 @@ public class BooksActivity extends Page {
         prefs(c).edit().putString(LIBRARY, all.toString()).apply();
     }
 
+    /** The Library's book with this address, or null. */
+    static Book find(Context c, String uri) {
+        JSONArray all = raw(c);
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o != null && uri.equals(o.optString("uri"))) return new Book(o);
+        }
+        return null;
+    }
+
+    /** The book to go on with: the last one opened that isn't finished, or null. */
+    static Book reading(Context c) {
+        for (Book b : library(c)) if (b.opened > 0 && !b.finished()) return b;
+        return null;
+    }
+
+    /** Home with the reader on top of it, for a notification or the widget: Back goes Home. */
+    static android.app.TaskStackBuilder stack(Context c, Book b) {
+        android.app.TaskStackBuilder s = android.app.TaskStackBuilder.create(c).addNextIntent(new Intent(c, BooksActivity.class));
+        if (b != null) {
+            s.addNextIntent(new Intent(c, ReaderActivity.class).putExtra("uri", b.uri).putExtra("title", b.title)
+                    .putExtra("type", b.type).putExtra("pos", b.position));
+        }
+        return s;
+    }
+
     static void open(Context c, Book b) {
         c.startActivity(new Intent(c, ReaderActivity.class)
                 .putExtra("uri", b.uri).putExtra("title", b.title).putExtra("type", b.type)
@@ -447,6 +470,11 @@ public class BooksActivity extends Page {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == WELCOME && data != null) {
+            String then = data.getStringExtra(WelcomeActivity.THEN);
+            if ("pick".equals(then)) pick();
+            if ("discover".equals(then)) Page.openTab(this, "discover");
+        }
         if (request != PICK || result != RESULT_OK || data == null) return;
         List<Uri> uris = new ArrayList<>();
         if (data.getClipData() != null) {

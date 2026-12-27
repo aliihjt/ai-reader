@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Book servers at home (Discover › Your book servers) mostly have plain http addresses, and Android can't allow only
+     those by number. Opds.java never sends a password over http outside the home network. The app's own sites stay https only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">gutenberg.org</domain>
+        <domain includeSubdomains="true">gutendex.com</domain>
+        <domain includeSubdomains="true">ganjoor.net</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">wiktionary.org</domain>
+    </domain-config>
+</network-security-config>

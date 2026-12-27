@@ -63,7 +63,8 @@ public class StatsActivity extends Page {
         add(th.group(
                 th.row("target", Theme.ORANGE, "Current streak", null, value(L.t(streak == 1 ? "{0} day" : "{0} days", streak))),
                 th.row("star", Theme.YELLOW, "Best streak", null, value(L.t(best == 1 ? "{0} day" : "{0} days", best))),
-                th.row("chart", Theme.BLUE, "Days you read", "In the last year", value(L.num(ReadingData.daysRead(this))))), 0);
+                th.row("chart", Theme.BLUE, "Days you read", "In the last year", value(L.num(ReadingData.daysRead(this)))),
+                badges()), 0);
 
         add(heading("Finished this year", null), 0);
         if (finished.isEmpty()) {
@@ -80,6 +81,14 @@ public class StatsActivity extends Page {
             }
             add(th.group(rows), 0);
         }
+    }
+
+    private View badges() {
+        LinearLayout r = th.row("star", Theme.PINK, "Badges",
+                L.t("{0} of {1} earned", Achievements.earned(this).length(), Achievements.ALL.length), th.chevron());
+        r.setBackground(th.pressable(0, 0));
+        th.click(r, v -> startActivity(new android.content.Intent(this, AchievementsActivity.class)));
+        return r;
     }
 
     private List<BooksActivity.Book> finishedThisYear() {

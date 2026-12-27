@@ -3,6 +3,20 @@
 Each numbered version is a release on GitHub. The Android app's updater (Settings › App update)
 shows the newest section to people.
 
+## 1.4.0
+
+- New: your own book server in Discover › Your book servers. Connect Calibre, Calibre-Web, Kavita, Komga or any other server with an
+  OPDS catalog, look through its folders, search it, and tap a book to download and read it. Your password is kept
+  encrypted on your device and is never sent over the internet without encryption. (Android)
+- 🎯 Your reading goal is now the first thing on Home: a big card with your streak, your week and a button that opens your book.
+- 🏆 17 badges for streaks, hours, finished books, highlights and words. Home shows how close the next one is.
+- 🔔 Better reminders: they name your book and open it, and "Save my streak" sends a second one only when your streak would end
+  that night. (Android)
+- 📱 Home Screen widget: today's goal, your streak and a button that opens your book. Add it in Settings › Home Screen widget. (Android)
+- 🧭 New Discover page: a book of the day, subjects, famous classics, Persian poets and stores on one page.
+- 👋 A short welcome tour on the first start: language, your AI, daily goal, reminder and your first book. See it again in Settings.
+- ⚙️ Simpler Settings: a short first page that shows what is chosen, with a page for each group.
+
 ## 1.3.0
 
 - New: "Who is this character again?" Select a name, or type one in the AI menu. AI Reader finds it in the pages you have

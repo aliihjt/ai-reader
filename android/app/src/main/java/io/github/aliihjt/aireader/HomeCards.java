@@ -31,56 +31,78 @@ final class HomeCards {
 
     // ---- today's goal, streak, week ----
 
-    View todayCard() {
-        LinearLayout card = th.card();
-        card.setPadding(th.dp(18), th.dp(18), th.dp(18), th.dp(16));
+    /** The big card: ring, streak, the week, and a button that opens the book you're reading (now, or null). */
+    View todayCard(BooksActivity.Book now) {
+        int fg = th.mono ? th.text : 0xFFFFFFFF, soft = th.mono ? th.secondary : 0xD9FFFFFF;
+        int goal = ReadingData.goal(a), today = ReadingData.minutes(a, 0), streak = ReadingData.streak(a);
+        boolean met = today >= goal;
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(th.dp(18), th.dp(20), th.dp(18), th.dp(18));
+        if (th.mono) {
+            card.setBackground(th.surface(th.card, th.dp(20)));
+        } else {
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    met ? new int[]{0xFF1E8A5A, 0xFF176B73} : new int[]{0xFF5A4FD6, 0xFF8A3FC4});
+            g.setCornerRadius(th.dp(20));
+            card.setBackground(g);
+        }
+
         LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        int goal = ReadingData.goal(a), today = ReadingData.minutes(a, 0), streak = ReadingData.streak(a);
-
         FrameLayout ringBox = new FrameLayout(a);
-        ringBox.addView(new Ring(a, Math.min(1f, today / (float) goal), th.accent,
-                th.mono ? th.fill : Theme.alpha(th.secondary, 0x33)), new FrameLayout.LayoutParams(-1, -1));
+        ringBox.addView(new Ring(a, Math.min(1f, today / (float) goal), fg, th.mono ? th.fill : 0x40FFFFFF, 11),
+                new FrameLayout.LayoutParams(-1, -1));
         LinearLayout num = new LinearLayout(a);
         num.setOrientation(LinearLayout.VERTICAL);
         num.setGravity(Gravity.CENTER);
-        TextView n = th.text(L.num(today), 22, th.text, false);
+        TextView n = th.text(L.num(today), 34, fg, false);
         n.setTypeface(L.font(true, "sans-serif"));
         n.setGravity(Gravity.CENTER_HORIZONTAL);
         num.addView(n);
-        TextView of = th.text(L.t("of {0} min", goal), 10.5f, th.secondary, false);
+        TextView of = th.text(L.t("of {0} min", goal), 12.5f, soft, false);
         of.setGravity(Gravity.CENTER_HORIZONTAL);
         num.addView(of);
         ringBox.addView(num, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
-        row.addView(ringBox, new LinearLayout.LayoutParams(th.dp(88), th.dp(88)));
+        row.addView(ringBox, new LinearLayout.LayoutParams(th.dp(124), th.dp(124)));
 
         LinearLayout texts = new LinearLayout(a);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPaddingRelative(th.dp(18), 0, 0, 0);
-        TextView head = th.text("Today’s Reading", 20, th.text, false);
+        TextView head = th.text("Today’s Reading", 22, fg, false);
         head.setTypeface(L.font(true, "sans-serif"));
         texts.addView(head);
-        TextView sub = th.text(today >= goal ? "Goal reached. Well done!" : L.t("{0} minutes to reach your goal", goal - today),
-                15, th.secondary, false);
-        texts.addView(sub, th.fullWidth(4));
-        texts.addView(th.text(streak > 0 ? L.t(streak == 1 ? "🔥 {0} day in a row" : "🔥 {0} days in a row", streak) : "Read today to start a streak",
-                15, streak > 0 ? (th.mono ? th.text : Theme.ORANGE) : th.secondary, streak > 0), th.fullWidth(8));
+        texts.addView(th.text(met ? "Goal reached. Well done!" : L.t("{0} minutes to reach your goal", goal - today),
+                15, soft, false), th.fullWidth(5));
+        TextView st = th.text(streak > 0 ? L.t(streak == 1 ? "🔥 {0} day in a row" : "🔥 {0} days in a row", streak)
+                : "Read today to start a streak", 14, fg, true);
+        st.setPadding(th.dp(12), th.dp(7), th.dp(12), th.dp(7));
+        st.setBackground(Theme.round(th.mono ? th.fill : 0x2EFFFFFF, th.dp(16)));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+        slp.topMargin = th.dp(12);
+        texts.addView(st, slp);
         row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(row);
 
-        View line = new View(a);
-        line.setBackgroundColor(th.separator);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, Math.max(1, th.dp(0.5f)));
-        llp.topMargin = th.dp(16);
-        llp.bottomMargin = th.dp(12);
-        card.addView(line, llp);
-        card.addView(week(goal));
+        card.addView(week(goal, fg, soft), th.fullWidth(20));
+        if (now != null) {
+            TextView go = th.text(L.t(now.finished() ? "Open “{0}”" : now.total > 0 ? "Continue “{0}”" : "Start “{0}”", now.title),
+                    16, th.mono ? th.onAccent : 0xFF3A2FA8, true);
+            go.setGravity(Gravity.CENTER);
+            go.setSingleLine(true);
+            go.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            go.setPadding(th.dp(16), th.dp(15), th.dp(16), th.dp(15));
+            go.setBackground(th.pressable(th.mono ? th.accent : 0xFFFFFFFF, th.dp(14)));
+            th.click(go, v -> BooksActivity.open(a, now));
+            card.addView(go, th.fullWidth(18));
+        }
+        card.setContentDescription(L.tr("Daily reading goal"));
         th.click(card, v -> chooseGoal());
         return card;
     }
 
-    /** The last seven days as circles, today on the right: filled when the goal was met. */
-    private View week(int goal) {
+    /** The last seven days as circles, today at the end: filled when the goal was met. */
+    private View week(int goal, int fg, int soft) {
         LinearLayout days = new LinearLayout(a);
         int[] w = ReadingData.week(a);
         for (int i = 0; i < 7; i++) {
@@ -88,17 +110,53 @@ final class HomeCards {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
             boolean met = w[i] >= goal, some = w[i] > 0;
-            TextView dot = th.text(met ? "✓" : "", 13, th.mono ? th.background : 0xFFFFFFFF, true);
+            TextView dot = th.text(met ? "✓" : "", 14, th.mono ? th.background : 0xFF4A3FC0, true);
             dot.setGravity(Gravity.CENTER);
-            dot.setBackground(Theme.round(met ? th.accent : some ? Theme.alpha(th.accent, 0x40)
-                    : (th.mono ? th.fill : Theme.alpha(th.secondary, 0x22)), th.dp(14)));
-            col.addView(dot, new LinearLayout.LayoutParams(th.dp(28), th.dp(28)));
-            TextView day = th.text(ReadingData.weekdayLetter(6 - i), 11, i == 6 ? th.text : th.secondary, i == 6);
+            dot.setBackground(Theme.round(met ? fg : th.mono ? (some ? th.secondary : th.fill) : some ? 0x80FFFFFF : 0x2EFFFFFF, th.dp(15)));
+            col.addView(dot, new LinearLayout.LayoutParams(th.dp(30), th.dp(30)));
+            TextView day = th.text(ReadingData.weekdayLetter(6 - i), 12, i == 6 ? fg : soft, i == 6);
             day.setPadding(0, th.dp(5), 0, 0);
             col.addView(day);
             days.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         }
         return days;
+    }
+
+    /** Under the goal: the badge that is nearest, and an offer of the daily reminder while it is off. */
+    View nextSteps() {
+        List<View> rows = new ArrayList<>();
+        org.json.JSONObject have = Achievements.earned(a);
+        Achievements.Progress p = new Achievements.Progress(a);
+        Achievements.Badge b = Achievements.next(have, p);
+        LinearLayout r = th.row(null, 0, b == null ? "All badges earned" : L.t("Next badge: {0}", L.tr(b.title)),
+                b == null ? null : b.howTo(), th.chevron());
+        TextView e = th.text(b == null ? "🏆" : b.emoji, 26, th.text, false);
+        e.setPaddingRelative(0, 0, th.dp(14), 0);
+        r.addView(e, 0);
+        if (b != null) {
+            LinearLayout texts = (LinearLayout) r.getChildAt(1);
+            LinearLayout.LayoutParams lp = th.fullWidth(8);
+            lp.height = th.dp(5);
+            texts.addView(th.meter(p.of(b) / (float) b.target), lp);
+        }
+        r.setPadding(th.dp(14), th.dp(12), th.dp(14), th.dp(12));
+        th.click(r, v -> a.startActivity(new Intent(a, AchievementsActivity.class)));
+        rows.add(r);
+        android.content.SharedPreferences prefs = a.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE);
+        if (!Reminder.on(a) && !prefs.getBoolean("remind_offer_off", false)) {
+            android.widget.ImageView x = th.icon("close", th.secondary, 20);
+            x.setPadding(th.dp(12), th.dp(12), th.dp(12), th.dp(12));
+            x.setLayoutParams(new LinearLayout.LayoutParams(th.dp(44), th.dp(44)));
+            x.setContentDescription(L.tr("Not now"));
+            th.click(x, v -> {
+                prefs.edit().putBoolean("remind_offer_off", true).apply();
+                redraw.run();
+            });
+            LinearLayout bell = th.row("bell", Theme.RED, "Turn on a daily reminder", "It names your book and skips days you've met your goal", x);
+            th.click(bell, v -> a.startActivity(new Intent(a, SettingsActivity.class).putExtra("ask", "reminder")));
+            rows.add(bell);
+        }
+        return th.group(rows.toArray(new View[0]));
     }
 
     private void chooseGoal() {
@@ -169,10 +227,10 @@ final class HomeCards {
         private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG), arc = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF box = new RectF();
 
-        Ring(Context c, float done, int color, int trackColor) {
+        Ring(Context c, float done, int color, int trackColor, int widthDp) {
             super(c);
             this.done = done;
-            float w = c.getResources().getDisplayMetrics().density * 8;
+            float w = c.getResources().getDisplayMetrics().density * widthDp;
             for (Paint p : new Paint[]{track, arc}) {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(w);

@@ -94,6 +94,24 @@ final class ReadingData {
         return (int) (obj(c, MINUTES).optLong(day(cal)) / 60);
     }
 
+    static String today() {
+        return day(Calendar.getInstance());
+    }
+
+    /** Minutes of each remembered day (about a year), in no order. */
+    static List<Integer> year(Context c) {
+        List<Integer> out = new ArrayList<>();
+        JSONObject all = obj(c, MINUTES);
+        for (java.util.Iterator<String> it = all.keys(); it.hasNext(); ) out.add((int) (all.optLong(it.next()) / 60));
+        return out;
+    }
+
+    /** Whole days since the last reading (0 = today), or -1 when there is none. */
+    static int daysAway(Context c) {
+        for (int d = 0; d < 370; d++) if (minutes(c, d) > 0) return d;
+        return -1;
+    }
+
     /** Days in a row the goal was met, counting today only once it is met. */
     static int streak(Context c) {
         int goal = goal(c), n = 0;

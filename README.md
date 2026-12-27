@@ -29,23 +29,26 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | Words list with meaning from the AI / Wiktionary | ✅ | ✅ |
 | Read aloud | ✅ also in the background (audiobook) | ✅ while the page is open |
 | Daily goal, streak, week | ✅ | ✅ |
+| 🏆 Badges for streaks, hours, finished books, highlights and words | ✅ | ✅ |
+| 📱 Home Screen widget: goal, streak and “continue reading” | ✅ | – |
 | 📊 Reading Stats: minutes per day and month, streaks, books finished this year | ✅ | ✅ |
-| 🔔 Daily reminder (skipped when the goal is met) | ✅ notification | ✅ as a daily Calendar event |
+| 🔔 Daily reminder (skipped when the goal is met) | ✅ notification, and “Save my streak” | ✅ as a daily Calendar event |
 | 🔖 Bookmarks and 🔍 search inside a book | ✅ EPUB and text | ✅ EPUB, text and PDF |
 | 📄 Page-turn mode (tap or swipe the sides, no scrolling) | ✅ | ✅ |
 | ✨ “Previously in this book”: a no-spoiler AI recap after a few days away | ✅ | ✅ |
 | 📚 Shelves (“Want to read” and your own) | ✅ | ✅ |
 | 🔗 Save a web article as a book | ✅ paste a link or Share › AI Reader | ✅ via the laptop helper, or paste the text |
 | Free classics (Project Gutenberg) | ✅ | ✅ via the laptop helper |
+| 🏠 Your own book server (Calibre, Calibre-Web, Kavita, Komga: any OPDS catalog) | ✅ Discover › Your book servers | – (Safari can’t reach them) |
 | Persian poetry from Ganjoor, 🎲 Fal-e Hafez | ✅ | ✅ |
 | Iranian book stores (Taaghche, Fidibo, Ketabrah…) | ✅ | ✅ |
 | Persian: RTL text, Vazirmatn font (built in), Persian AI answers | ✅ | ✅ |
-| 🇮🇷 Persian interface (فارسی): right-to-left, Persian digits, Iranian calendar (Settings › Language) | ✅ | ✅ |
+| 🇮🇷 Persian interface (فارسی): right-to-left, Persian digits, Iranian calendar (Settings › Language and look) | ✅ | ✅ |
 | Black & white screen mode | ✅ | ✅ |
 | Notes | ✅ | ✅ |
 | Back up / restore highlights, words, notes (one file for both) | ✅ | ✅ |
 
-AI goes to **Claude, ChatGPT or Gemini** (Settings › Main AI): on Android the AI's own app (or its website when the
+AI goes to **Claude, ChatGPT or Gemini** (Settings › AI › Main AI): on Android the AI's own app (or its website when the
 app isn't installed), on iPhone its website (which opens the app when installed). The question is also copied, so you
 can paste it if needed. Nothing else depends on Google servers; Gemini is a Google service, so it needs a VPN where
 Google is blocked.
@@ -61,13 +64,18 @@ Google is blocked.
    ✅ done when **AI Reader** (indigo book icon) is on the home screen.
 3. Open it, tap **＋** and pick your PDF / EPUB files, or get a free classic in **Discover**.
    ✅ done when your books appear in the Library.
-4. Optional: install the free **Claude** or **ChatGPT** app (or **Gemini**), and pick it in Settings › Main AI.
+4. Optional: install the free **Claude** or **ChatGPT** app (or **Gemini**), and pick it in Settings › AI › Main AI.
 
 **Updates:** the app checks GitHub once a day and shows a note on Home; or tap Settings › App update ›
 **Check for updates**. Your books and highlights stay.
 
 **Moving to a new device:** Settings › Your data › **Back up**, then **Restore from a backup** on the other
 device. The same file works in the iPhone version.
+
+**Your own book server:** Discover › **Your book servers** › **Add a book server**. Type its address, such as
+`192.168.1.20:8083` (the app finds `/opds` by itself; for Kavita paste the whole OPDS link from your user settings), and
+your user name and password if it has them. Plain `http` addresses work at home and over Tailscale; on the internet a
+password needs `https`. EPUB, PDF and text books can be downloaded.
 
 ## Use on iPhone
 
@@ -103,6 +111,7 @@ android/            the Android app: plain Java, no libraries (package io.github
   BooksActivity     the Library (first screen), HomeCards = Continue reading + daily goal
   ReaderActivity    PDF / EPUB / text reader, AI helper, highlights, read aloud
   GetBooksActivity  Gutenberg, Ganjoor poetry, Iranian stores;  PoemActivity = one poem / Fal-e Hafez
+  CatalogActivity   a book server (OPDS): Opds = feeds and log-in, Catalogs = the saved servers
   HighlightsActivity, VocabActivity (Words), NotesActivity, SettingsActivity, AudiobookService
 web/index.html      the iPhone web app, one file (its own small EPUB/ZIP reader)
 web/pdfjs/          Mozilla pdf.js 4.10.38 legacy build (Apache-2.0), kept here so PDFs need no other site

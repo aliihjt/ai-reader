@@ -24,6 +24,7 @@ abstract class Page extends Activity {
     protected Theme th;
     protected LinearLayout content;
     private TextView smallTitle;
+    private String look;
 
     /** Page title. */
     protected abstract String title();
@@ -71,6 +72,7 @@ abstract class Page extends Activity {
         Ui.loadScale(this);
         th = new Theme(this);
         if (plain()) th.plain();
+        look = look();
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -145,6 +147,22 @@ abstract class Page extends Activity {
             v.setPadding(0, t, 0, b);
             return insets;
         });
+    }
+
+    private String look() {
+        return getSharedPreferences(Prefs.NAME, MODE_PRIVATE).getInt("uiscale", 115) + L.choice(this) + Ui.isDark(this) + Theme.blackAndWhite(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!fullScreen() && !look().equals(look)) recreate();  // the look or language was changed in Settings or the tour
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        GoalWidget.refresh(this);
     }
 
     /** The page colour with a thin line at the bottom. */

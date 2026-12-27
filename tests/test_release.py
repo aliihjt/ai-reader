@@ -1,4 +1,5 @@
 """Release and backup checks: the version has release notes, and both apps share one backup format."""
+import json
 import os
 import re
 import sys
@@ -7,6 +8,9 @@ import unittest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import notes  # noqa: E402
+
+
+JAVA = "android/app/src/main/java/io/github/aliihjt/aireader/"
 
 
 def read(*path):
@@ -29,6 +33,21 @@ class ReleaseTest(unittest.TestCase):
     def test_license_and_privacy(self):
         self.assertIn("GNU GENERAL PUBLIC LICENSE", read("LICENSE"))
         self.assertIn("collects nothing", read("PRIVACY.md"))
+
+
+class SameOnBoth(unittest.TestCase):
+    """Lists that both apps have must stay the same."""
+
+    def test_badges(self):
+        java = re.findall(r'new Badge\("(\w+)", "([^"]+)", "([^"]+)", "([^"]+)", "(\w+)", (\d+)\)', read(JAVA + "Achievements.java"))
+        web = re.search(r"const BADGES = (\[.*?\n?\]);\n", read("web/index.html"), re.S).group(1)
+        self.assertEqual([[*b[:5], int(b[5])] for b in java], json.loads(web))
+        self.assertEqual(len({b[0] for b in java}), len(java))
+
+    def test_famous_books(self):
+        lists = [re.findall(r'"(\d+\|[^"]+\|[^"]+)"', read(f)) for f in (JAVA + "GetBooksActivity.java", "web/index.html")]
+        self.assertGreater(len(lists[0]), 12)
+        self.assertEqual(*lists)
 
 
 class BackupFormatTest(unittest.TestCase):
