@@ -476,6 +476,7 @@ const FA = {
 "File missing": "فایل پیدا نشد",
 "Finished": "تمام‌شده",
 "Finished this year": "تمام‌شده امسال",
+"First time": "اولین بار",
 "Font": "قلم",
 "For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, so nothing depends on colour. Automatic follows Android's greyscale setting (on now).": "برای تبلت یا صفحه‌ی جوهر الکترونیکی که روی خاکستری است: صفحه‌های ساده، خط‌ها و آیکون‌های سیاه، تا هیچ چیز به رنگ وابسته نباشد. حالت خودکار از تنظیم خاکستری اندروید پیروی می‌کند (الان روشن است).",
 "For a tablet or e-ink screen set to greyscale: plain pages, black outlines and black icons, so nothing depends on colour. Automatic follows Android's greyscale setting; if it doesn't switch by itself, choose On.": "برای تبلت یا صفحه‌ی جوهر الکترونیکی که روی خاکستری است: صفحه‌های ساده، خط‌ها و آیکون‌های سیاه، تا هیچ چیز به رنگ وابسته نباشد. حالت خودکار از تنظیم خاکستری اندروید پیروی می‌کند؛ اگر خودش عوض نشد، «روشن» را انتخاب کنید.",
@@ -517,11 +518,13 @@ const FA = {
 "Large": "بزرگ",
 "Last 12 months": "۱۲ ماه گذشته",
 "Last 7 days": "۷ روز گذشته",
+"Last time": "آخرین بار",
 "Library": "کتابخانه",
 "Light": "روشن",
 "Line spacing": "فاصله‌ی خطوط",
 "Loading…": "در حال بارگذاری…",
 "Look it up": "معنی‌یابی",
+"Looking through what you’ve read…": "جستجو در بخش خوانده‌شده…",
 "Main AI": "هوش مصنوعی اصلی",
 "Make a wish, then tap": "نیت کنید و بزنید",
 "Mark as finished": "علامت تمام‌شده",
@@ -568,6 +571,7 @@ const FA = {
 "Off": "خاموش",
 "On": "روشن",
 "Once a day; shows a note on Home": "روزی یک بار؛ در خانه خبر می‌دهد",
+"Only the pages you have already read are used.": "فقط از صفحه‌هایی که خوانده‌اید استفاده می‌شود.",
 "Open": "باز کردن",
 "Open ganjoor.net": "باز کردن ganjoor.net",
 "Open in the book": "باز کردن در کتاب",
@@ -691,6 +695,7 @@ const FA = {
 "Text size": "اندازه‌ی متن",
 "That book is no longer in Books.": "این کتاب دیگر در کتاب‌ها نیست.",
 "That book is no longer in the Library.": "این کتاب دیگر در کتابخانه نیست.",
+"The character’s name": "نام شخصیت",
 "The end 🎉": "پایان 🎉",
 "The last page 🎉": "صفحه‌ی آخر 🎉",
 "The reading helper asks the AI to answer in فارسی": "دستیار خواندن از هوش مصنوعی می‌خواهد فارسی جواب بدهد",
@@ -726,6 +731,10 @@ const FA = {
 "Want to read": "می‌خواهم بخوانم",
 "Web address": "نشانی وب",
 "What happened so far": "تا اینجا چه شد",
+"Who is this character again?": "این شخصیت که بود؟",
+"Who is this?": "این کیست؟",
+"Who is {0}?": "‏{0} کیست؟",
+"Who is “{0}” again?": "‏«{0}» که بود؟",
 "Wiktionary": "ویکی‌واژه",
 "Word": "واژه",
 "Words": "واژه‌ها",
@@ -769,6 +778,8 @@ const FA = {
 "{0} in the last 12 months": "‏{0} در ۱۲ ماه گذشته",
 "{0} match": "‏{0} مورد",
 "{0} matches": "‏{0} مورد",
+"{0} mention in what you’ve read so far": "‏{0} بار در بخشی که تا اینجا خوانده‌اید",
+"{0} mentions in what you’ve read so far": "‏{0} بار در بخشی که تا اینجا خوانده‌اید",
 "{0} min": "‏{0} دقیقه",
 "{0} minutes a day": "روزی {0} دقیقه",
 "{0} minutes to reach your goal": "‏{0} دقیقه تا هدف",
@@ -790,6 +801,7 @@ const FA = {
 "کتابراه · Ketabrah": "کتابراه",
 "کتابناک · Ketabnak": "کتابناک",
 "گنجور · Ganjoor": "گنجور",
+"“{0}” is not in the part you’ve read so far. Check the spelling.": "‏«{0}» در بخشی که تا اینجا خوانده‌اید نیست. املای نام را بررسی کنید.",
 "⏲ part": "⏲ بخش",
 "⏲ {0}m": "‏⏲ {0} دقیقه",
 "⚠️ Couldn't open this PDF: {0}": "⚠️ این PDF باز نشد: {0}",
@@ -1072,6 +1084,97 @@ function passage(root, before, after) {
   for (i = at - 1, n = 0; i >= 0 && n < before; i--) { out.unshift(b[i]); n += b[i].length; }
   return cleanText(out.join("\n\n").slice(0, 20000));
 }
+/** The paragraphs of this part down to `limit` on the screen; one that runs off the screen is cut there. For "who is this?": nothing the reader hasn't seen. */
+function readSoFar(root, limit) {
+  const q = "p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,dd,dt,td,figcaption,div", out = [];
+  const list = [...root.querySelectorAll(q)].filter(e => !e.querySelector(q) && e.textContent.trim());
+  for (const e of list.length ? list : [root]) {
+    const box = e.getBoundingClientRect();
+    if (!box.height) continue;
+    if (box.top >= limit) break;
+    if (box.bottom <= limit) { out.push(e.textContent); continue; }
+    const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), r = document.createRange();
+    let s = "";
+    while (walk.nextNode()) {
+      const n = walk.currentNode, to = k => { r.setStart(n, 0); r.setEnd(n, k); return r.getBoundingClientRect().bottom <= limit; };
+      let lo = 0, hi = n.length;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (to(mid)) lo = mid; else hi = mid - 1; }
+      s += n.nodeValue.slice(0, lo);
+      if (lo < n.length) break;
+    }
+    out.push(s); break;
+  }
+  return out;
+}
+/** A name as it was selected, without the marks around it: “Alice’s” is Alice. */
+const tidyName = s => s.replace(/\s+/g, " ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/, "");
+const canBeName = s => { const n = tidyName(s); return n.length > 1 && n.length <= 40 && n.split(" ").length <= 4; };
+/** Where a name comes up in the text read so far (the same as Mentions.java): the first passages, then the latest ones. */
+function mentions(name, read) {
+  const fold = s => s.replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[’‘]/g, "'");
+  const lower = s => [...s].map(c => c.toLowerCase().length === c.length ? c.toLowerCase() : c).join("");
+  let want = fold(name);
+  const anyCase = want === lower(want) || want === want.toUpperCase();  // typed as "alice", or picked from a heading
+  if (anyCase) want = lower(want);
+  const caps = want.toUpperCase(), letter = c => c !== undefined && /[\p{L}\p{N}]/u.test(c);
+  const next = (text, from) => {
+    for (let at = from; ; at++) {
+      const a = text.indexOf(want, at), b = caps === want ? -1 : text.indexOf(caps, at);
+      at = a < 0 ? b : b < 0 ? a : Math.min(a, b);
+      if (at < 0 || !letter(text[at - 1]) && !letter(text[at + want.length])) return at;
+    }
+  };
+  const around = (text, at, before, after) => {
+    let a = Math.max(0, at - before), b = Math.min(text.length, at + want.length + after);
+    if (a > 0) { const s = text.indexOf(" ", a); if (s >= 0 && s < at) a = s + 1; }
+    if (b < text.length) { const s = text.lastIndexOf(" ", b); if (s > at + want.length) b = s; }
+    return (a > 0 ? "… " : "") + text.slice(a, b) + (b < text.length ? " …" : "");
+  };
+  const all = [], m = {name, count: 0, first: "", last: "", passages: []};
+  if (!want) return m;
+  for (const block of read) {
+    const text = block.replace(/\s+/g, " ").trim(), low = anyCase ? lower(fold(text)) : fold(text);
+    let end = -1;
+    for (let at = next(low, 0); at >= 0; at = next(low, at + want.length)) {
+      m.count++;
+      m.last = around(text, at, 60, 110); m.first = m.first || m.last;
+      if (text.length <= 600) { if (end < 0) all.push(text); end = text.length; }
+      else if (at >= end) { all.push(around(text, at, 200, 400)); end = at + 400; }
+    }
+  }
+  let size = all.slice(0, 3).join("").length, from = all.length;
+  while (from > 3 && size + all[from - 1].length <= 6000) size += all[--from].length;
+  m.passages = all.slice(0, 3).concat(all.slice(Math.max(3, from)));
+  return m;
+}
+const whoQuestion = (m, title) => "Who is “" + m.name + "” in “" + title + "”? I am in the middle of this book and forgot. "
+  + "Below are passages with this name, all from the part I have already read. Use only these passages. "
+  + "Do not tell me anything that happens later, even if you know the book. "
+  + "In a few short sentences: who they are, how they are connected to the others, and what they have done so far. "
+  + "If the passages don't say, tell me that." + aiLang() + "\n\n---\n" + m.passages.join("\n\n");
+/** "Who is this character again?": asks for a name when there is none; read() gives the paragraphs read so far. */
+function whoIs(name, title, read, ai = mainAI()) {
+  if (!name) {
+    const box = el("input", {class: "searchbox", type: "search", placeholder: "The character’s name", dir: "auto", enterkeyhint: "search"});
+    const done = sheet("Who is this character again?", box, el("p", {class: "sub"}, "Only the pages you have already read are used."));
+    box.addEventListener("keydown", e => { if (e.key === "Enter" && tidyName(box.value).length > 1) { box.blur(); done(); whoIs(box.value, title, read, ai); } });
+    setTimeout(() => box.focus(), 300);
+    return;
+  }
+  name = tidyName(name);
+  const out = el("div", {}, el("p", {class: "sub"}, "Looking through what you’ve read…")), close = sheet(t("Who is {0}?", name), out);
+  read().catch(() => []).then(text => {
+    const m = mentions(name, text), quote = (s, when) => row(null, null, s, when);
+    out.innerHTML = "";
+    if (!m.count) return out.append(el("p", {class: "sub"}, t("“{0}” is not in the part you’ve read so far. Check the spelling.", name)));
+    const ask = k => { close(); askAI(whoQuestion(m, title), k); };
+    out.append(el("p", {class: "sub"}, t(m.count === 1 ? "{0} mention in what you’ve read so far" : "{0} mentions in what you’ve read so far", m.count)),
+      el("button", {class: "btn", style: "width:100%", onclick: () => ask(ai)}, icon("sparkles", 22), t("Ask {0}", aiName(ai))),
+      el("button", {class: "btn2", style: "width:100%;margin:8px 0 14px", onclick: () => chooseAI(ask)}, icon("more", 22), "Ask another AI…"),
+      el("div", {class: "group"}, quote(m.first, "First time"), m.count > 1 ? quote(m.last, "Last time") : null));
+  });
+}
+const whoItem = (sel, go) => canBeName(sel) ? [t("Who is “{0}” again?", tidyName(sel)), () => go(sel), "search"] : ["Who is this character again?", () => go(""), "search"];
 /** A text file's words: UTF-8, UTF-16 or the old Windows Persian/Arabic encoding. */
 function decodeText(buf) {
   const b = new Uint8Array(buf);
@@ -1924,6 +2027,18 @@ PAGES.read = async ({id}) => {
     const d = new DOMParser().parseFromString(await epub.zip.text(epub.chapters[i]), "text/html");
     return (d.body || d.documentElement).textContent;
   }
+  /** Everything up to the bottom of the screen: the parts before this one, then this one. */
+  async function readText() {
+    const here = readSoFar(bookEl, innerHeight), out = [], q = "p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,dd,dt,td,figcaption,div";
+    for (let i = 0; i < part; i++) {
+      if (!epub) { out.push(...parts[i]); continue; }
+      const d = new DOMParser().parseFromString(await epub.zip.text(epub.chapters[i]).catch(() => ""), "text/html").body;
+      const list = [...d.querySelectorAll(q)].filter(e => !e.querySelector(q)).map(e => e.textContent);
+      out.push(...(list.length ? list : [d.textContent]));
+    }
+    return out.concat(here).map(cleanText);
+  }
+  const who = (name, ai) => whoIs(name, title, readText, ai);
   async function findWords(words) {
     const hits = [];
     for (let i = 0; i < total && hits.length < 200; i++) matches(await partText(i).catch(() => ""), words, i, hits);
@@ -2015,6 +2130,7 @@ PAGES.read = async ({id}) => {
           "aria-label": t("Highlight {0}", tr(k)), title: "Highlight", onclick: () => mark(k)})),
         el("hr"),
         btn("sparkles", t("Ask {0}", aiName()), () => askAI((oneWord ? wordQuestion(text, sentence) : "Explain this passage from “" + title + "”:\n\n" + text) + aiLang())),
+        canBeName(text) ? btn("search", "Who is this?", () => who(text)) : null,
         oneWord ? btn("star", "Word", () => toast(addWord(text, sentence, title) ? "Saved in Words" : "Already in Words")) : null,
         btn("note", "Note", () => addNote("“" + text + "”\n— " + title)),
         btn("copy", "Copy", () => navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast("Copied"))));
@@ -2046,6 +2162,7 @@ PAGES.read = async ({id}) => {
     const items = [];
     if (sel) items.push(["Explain the selected text", () => askAI("Explain this passage from “" + title + "”." + aiLang() + "\n\n---\n" + cleanText(sel), ai), "quote"]);
     HELP.forEach(([label, prompt, ic]) => items.push([label, () => askAI(prompt.replace("%s", title) + aiLang() + "\n\n---\n" + here(label), ai), ic]));
+    items.push(whoItem(sel, name => who(name, ai)));
     items.push(otherAI(k => helper(k, sel)));
     items.push(persianToggle(() => helper(ai, sel)));
     menu(t("Reading helper · asks {0} about this part", aiName(ai)), items);
@@ -2207,6 +2324,11 @@ PAGES.pdf = async ({id}) => {
     const t = await (await doc.getPage(i + 1)).getTextContent();
     return cleanText(pdfText(t.items));
   }
+  const texts = new Map();
+  async function readText() {  // the pages up to this one
+    for (let i = 0; i <= current; i++) if (!texts.has(i)) texts.set(i, (await pageText(i).catch(() => "")).split(/\n\s*\n/));
+    return Array.from({length: current + 1}, (_, i) => texts.get(i)).flat();
+  }
   async function helper(ai = mainAI()) {
     const text = await pageText(current).catch(() => "");
     const where = "(This is page " + (current + 1) + " of “" + b.title + "”.)";
@@ -2215,6 +2337,7 @@ PAGES.pdf = async ({id}) => {
     else {
       items.push(["Explain this page", () => askAI("Explain this page simply. " + where + aiLang() + "\n\n---\n" + text, ai), "quote"]);
       HELP.forEach(([label, prompt, ic]) => items.push([label, () => askAI(prompt.replace("%s", b.title) + " " + where + aiLang() + "\n\n---\n" + text, ai), ic]));
+      items.push(whoItem("", name => whoIs(name, b.title, readText, ai)));
       items.push(otherAI(k => helper(k)));
     }
     items.push(["Note about this page", () => { const n = prompt(t("Your note about page {0}", current + 1)); if (n && n.trim()) addNote(n.trim() + "\n— " + t("{0}, page {1}", b.title, current + 1)); }, "pencil"]);

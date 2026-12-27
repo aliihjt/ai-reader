@@ -3,6 +3,12 @@
 Each numbered version is a release on GitHub. The Android app's updater (Settings › App update)
 shows the newest section to people.
 
+## 1.3.0
+
+- New: "Who is this character again?" Select a name, or type one in the AI menu. AI Reader finds it in the pages you have
+  already read, shows you the first and the last time, and asks the AI using only those passages. In EPUB and text books,
+  and in PDFs on the web app.
+
 ## 1.2.4
 
 - The AI button in a book is always on the screen. On phones it was hidden at the end of the toolbar.

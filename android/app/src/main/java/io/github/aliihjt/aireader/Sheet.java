@@ -20,7 +20,7 @@ import android.widget.TextView;
  */
 final class Sheet {
     private final Activity a;
-    private final Theme th;
+    final Theme th;
     private final Dialog dialog;
     final LinearLayout body;
 

@@ -47,8 +47,8 @@ def _join(run, lit_re):
 KEEP = re.compile(r"%s|^\n|^[\"(*/ ]|^(Explain|From|What does|Quiz me on these|This is my Fal)\b|[«“]$"
                   r"|^M\d|\w\(|:\S|^%|,$|[a-z]\?$|^» |^[a-z][a-z0-9,\[\]=/+.-]*$|^[a-z]{2}-[A-Z]{2}$|Exception$|^[A-Z][a-z]+[A-Z]\w+$|^(Aa\n?|PDF|Claude|ChatGPT|Gemini|Georgia|San Francisco"
                   r"|AIReader(:audiobook)?|IR|FP|UTF-8|NFKC|User-Agent|EEEEE|d MMM yyyy|yyyy-MM-dd)$"
-                  # the recap question to the AI; HTTP headers, calendar-file fields and other code
-                  r"|^(\. Without any spoilers|” after )|^@|^(android\.permission|io\.github)\.|^fa-IR-u-nu-latn$"
+                  # the recap and "who is this" questions to the AI; HTTP headers, calendar-file fields and other code
+                  r"|^(\. Without any spoilers|” after |”\? I am in the middle )|^@|^(android\.permission|io\.github)\.|^fa-IR-u-nu-latn$"
                   r"|^Mozilla/|^(Accept|Location|MMM|Content-Type|X-Page-Type|DESCRIPTION:|DTSTAMP:|DTSTART:|SUMMARY:|px\))$")
 
 
