@@ -4,7 +4,7 @@ A reading app with an AI helper, split out of Fedora Pad (github.com/aliihjt/And
 which keeps its own copy of the reader. Two versions with the same features wherever the platform allows:
 
 - **Android app** (`android/`) — plain Java, no libraries, package `io.github.aliihjt.aireader`, minSdk 26.
-  Home, Library, reader (PDF / EPUB / text), Discover (Gutenberg, Ganjoor poetry, Iranian stores),
+  Home, Library, reader (PDF / EPUB / text), Discover (Gutenberg, Ganjoor poetry, Iranian stores, your own OPDS book servers),
   Saved (highlights, words, notes), Fal-e Hafez, audiobook, Settings, backup (`Backup.java`), self-update (`Update.java`).
   AI (`AiApp.java`) = Claude, ChatGPT or Gemini: questions and page pictures go to that AI's app through the
   share sheet, or to its website when the app isn't installed.

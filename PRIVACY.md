@@ -16,6 +16,7 @@ A backup file is only made when you tap **Back up**, and it goes wherever you ch
 | Ask the AI (Claude, ChatGPT or Gemini) | That AI's app or website | The question you send, which can include text from your book or a picture of a PDF page. That company's own privacy policy applies. |
 | Look up a word on Wiktionary | wiktionary.org | The word |
 | Get free classics | gutenberg.org | Your search and the book you download |
+| Open your own book server (Discover › Servers) | Only the server you added | Your user name and password for it, your search, and the book you download. They are kept encrypted on your device and are not in the backup file. |
 | Read Persian poetry / Fal-e Hafez | ganjoor.net | The poem you open |
 | Open an Iranian book store | That store's website | Whatever you do on that website |
 | Tap “Support AI Reader” | nowpayments.io | Whatever you enter on that website; that company's own privacy policy applies |

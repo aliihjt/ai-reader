@@ -49,7 +49,7 @@ KEEP = re.compile(r"%s|^\n|^[\"(*/ ]|^(Explain|From|What does|Quiz me on these|T
                   r"|AIReader(:audiobook)?|IR|FP|UTF-8|NFKC|User-Agent|EEEEE|d MMM yyyy|yyyy-MM-dd)$"
                   # the recap and "who is this" questions to the AI; HTTP headers, calendar-file fields and other code
                   r"|^(\. Without any spoilers|” after |”\? I am in the middle )|^@|^(android\.permission|io\.github)\.|^fa-IR-u-nu-latn$"
-                  r"|^Mozilla/|^(Accept|Location|MMM|Content-Type|X-Page-Type|DESCRIPTION:|DTSTAMP:|DTSTART:|SUMMARY:|px\))$")
+                  r"|^Mozilla/|^AES/|^(Authorization|Basic |GET|HTTP |MD5|SHA-256|PK|Url|WWW-Authenticate|Accept|Location|MMM|Content-Type|X-Page-Type|DESCRIPTION:|DTSTAMP:|DTSTART:|SUMMARY:|px\))$")
 
 
 def looks_like_text(s):

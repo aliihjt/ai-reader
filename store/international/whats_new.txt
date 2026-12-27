@@ -1,1 +1,1 @@
-The AI button is now always on the screen while you read. On phones it was hidden at the end of the toolbar.
+New: connect your own book server. Add a Calibre, Calibre-Web, Kavita or Komga server (OPDS) in Discover › Servers, search it, and download books straight into your Library.

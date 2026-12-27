@@ -29,7 +29,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Get Books: free classics from Project Gutenberg (downloaded into Books),
- * Persian poetry from Ganjoor (with Fal-e Hafez), and Iranian book stores.
+ * Persian poetry from Ganjoor (with Fal-e Hafez), Iranian book stores, and your
+ * own book servers (OPDS, see {@link CatalogActivity}).
  */
 public class GetBooksActivity extends Page {
     private static final String GUTENDEX = "https://gutendex.com/books/";
@@ -76,7 +77,7 @@ public class GetBooksActivity extends Page {
     @Override
     protected void build() {
         tab = getSharedPreferences(Prefs.NAME, MODE_PRIVATE).getString("discover_tab", "en");
-        add(th.segmented(new String[][]{{"en", "Classics"}, {"fa", "شعر فارسی"}, {"ir", "Iranian stores"}},
+        add(th.segmented(new String[][]{{"en", "Classics"}, {"fa", "شعر فارسی"}, {"ir", "Stores"}, {"my", "Servers"}},
                 tab, t -> {
                     tab = t;
                     getSharedPreferences(Prefs.NAME, MODE_PRIVATE).edit().putString("discover_tab", t).apply();
@@ -97,7 +98,47 @@ public class GetBooksActivity extends Page {
         pane.removeAllViews();
         if (tab.equals("en")) classics();
         else if (tab.equals("fa")) poetry();
+        else if (tab.equals("my")) servers();
         else stores();
+    }
+
+    // ---- your own book servers ----
+
+    private void servers() {
+        pane.addView(th.caption("Your own books, straight from a server at home or online: Calibre, Calibre-Web, Kavita, Komga "
+                + "and others with an OPDS catalog."));
+        java.util.List<Catalogs.Item> all = Catalogs.all(this);
+        View[] rows = new View[all.size()];
+        int[] colors = {Theme.INDIGO, Theme.TEAL, Theme.ORANGE, Theme.GREEN, Theme.PURPLE, Theme.PINK};
+        for (int i = 0; i < rows.length; i++) {
+            Catalogs.Item s = all.get(i);
+            android.widget.ImageView more = th.icon("more", th.accent, 24);
+            more.setPadding(th.dp(10), th.dp(10), th.dp(10), th.dp(10));
+            more.setLayoutParams(new LinearLayout.LayoutParams(th.dp(44), th.dp(44)));
+            more.setContentDescription(L.tr("Edit server"));
+            th.click(more, v -> serverMenu(s));
+            LinearLayout r = th.row(null, 0, s.label(), s.name.isEmpty() ? null : s.host(), more);
+            r.addView(avatar(s.label().substring(0, 1).toUpperCase(java.util.Locale.ROOT), colors[i % colors.length], 9), 0);
+            th.click(r, v -> startActivity(new Intent(this, CatalogActivity.class)
+                    .putExtra("server", s.id).putExtra("title", s.label())));
+            rows[i] = r;
+        }
+        if (rows.length > 0) pane.addView(th.group(rows), th.fullWidth(14));
+        pane.addView(th.secondaryButton("plus", "Add a book server", v -> CatalogActivity.edit(this, null, this::show)),
+                th.fullWidth(14));
+    }
+
+    private void serverMenu(Catalogs.Item s) {
+        Sheet.menu(this, s.label(),
+                new Sheet.Item("Edit server", "pencil", () -> CatalogActivity.edit(this, s, this::show)),
+                new Sheet.Item("Remove server", "trash", true, () -> {
+                    try {
+                        Catalogs.remove(this, s.id);
+                    } catch (IOException | java.security.GeneralSecurityException e) {
+                        L.toast(this, CatalogActivity.why(e), Toast.LENGTH_LONG).show();
+                    }
+                    show();
+                }));
     }
 
     // ---- Project Gutenberg ----
@@ -161,7 +202,7 @@ public class GetBooksActivity extends Page {
             } catch (Exception e) {
                 main.post(() -> {
                     into.removeAllViews();
-                    into.addView(th.caption(L.t("Couldn't reach Project Gutenberg ({0}). Check the internet, or try the Iranian stores tab.",
+                    into.addView(th.caption(L.t("Couldn't reach Project Gutenberg ({0}). Check the internet, or try the Stores tab.",
                             e.getMessage())));
                 });
             }

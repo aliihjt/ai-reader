@@ -3,6 +3,12 @@
 Each numbered version is a release on GitHub. The Android app's updater (Settings › App update)
 shows the newest section to people.
 
+## 1.4.0
+
+- New: your own book server in Discover › Servers. Connect Calibre, Calibre-Web, Kavita, Komga or any other server with an
+  OPDS catalog, look through its folders, search it, and tap a book to download and read it. Your password is kept
+  encrypted on your device and is never sent over the internet without encryption.
+
 ## 1.3.0
 
 - New: "Who is this character again?" Select a name, or type one in the AI menu. AI Reader finds it in the pages you have

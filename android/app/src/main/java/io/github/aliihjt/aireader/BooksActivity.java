@@ -430,6 +430,16 @@ public class BooksActivity extends Page {
         prefs(c).edit().putString(LIBRARY, all.toString()).apply();
     }
 
+    /** The Library's book with this address, or null. */
+    static Book find(Context c, String uri) {
+        JSONArray all = raw(c);
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o != null && uri.equals(o.optString("uri"))) return new Book(o);
+        }
+        return null;
+    }
+
     static void open(Context c, Book b) {
         c.startActivity(new Intent(c, ReaderActivity.class)
                 .putExtra("uri", b.uri).putExtra("title", b.title).putExtra("type", b.type)

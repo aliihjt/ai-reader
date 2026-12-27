@@ -37,6 +37,7 @@ Made from the e-book reader of [Fedora Pad](https://github.com/aliihjt/Android-a
 | 📚 Shelves (“Want to read” and your own) | ✅ | ✅ |
 | 🔗 Save a web article as a book | ✅ paste a link or Share › AI Reader | ✅ via the laptop helper, or paste the text |
 | Free classics (Project Gutenberg) | ✅ | ✅ via the laptop helper |
+| 🏠 Your own book server (Calibre, Calibre-Web, Kavita, Komga: any OPDS catalog) | ✅ Discover › Servers | – (Safari can’t reach them) |
 | Persian poetry from Ganjoor, 🎲 Fal-e Hafez | ✅ | ✅ |
 | Iranian book stores (Taaghche, Fidibo, Ketabrah…) | ✅ | ✅ |
 | Persian: RTL text, Vazirmatn font (built in), Persian AI answers | ✅ | ✅ |
@@ -68,6 +69,11 @@ Google is blocked.
 
 **Moving to a new device:** Settings › Your data › **Back up**, then **Restore from a backup** on the other
 device. The same file works in the iPhone version.
+
+**Your own book server:** Discover › **Servers** › **Add a book server**. Type its address, such as
+`192.168.1.20:8083` (the app finds `/opds` by itself; for Kavita paste the whole OPDS link from your user settings), and
+your user name and password if it has them. Plain `http` addresses work at home and over Tailscale; on the internet a
+password needs `https`. EPUB, PDF and text books can be downloaded.
 
 ## Use on iPhone
 
@@ -103,6 +109,7 @@ android/            the Android app: plain Java, no libraries (package io.github
   BooksActivity     the Library (first screen), HomeCards = Continue reading + daily goal
   ReaderActivity    PDF / EPUB / text reader, AI helper, highlights, read aloud
   GetBooksActivity  Gutenberg, Ganjoor poetry, Iranian stores;  PoemActivity = one poem / Fal-e Hafez
+  CatalogActivity   a book server (OPDS): Opds = feeds and log-in, Catalogs = the saved servers
   HighlightsActivity, VocabActivity (Words), NotesActivity, SettingsActivity, AudiobookService
 web/index.html      the iPhone web app, one file (its own small EPUB/ZIP reader)
 web/pdfjs/          Mozilla pdf.js 4.10.38 legacy build (Apache-2.0), kept here so PDFs need no other site

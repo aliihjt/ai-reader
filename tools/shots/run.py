@@ -6,9 +6,11 @@ import json
 import re
 import subprocess
 import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -94,6 +96,79 @@ def shot(out, name):
     print("saved", name)
 
 
+class Shelf(BaseHTTPRequestHandler):
+    """A small book server (OPDS) on this computer with a password, for the check of Discover › Servers."""
+    seen = []
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        self.seen.append(self.path)
+        acq = 'rel="http://opds-spec.org/acquisition" type="text/plain"'
+        books = "".join(f'<entry><title>{t}</title><author><name>{a}</name></author><link {acq} href="/get/{k}.txt"/>'
+                        f"<summary>From the test server.</summary></entry>" for k, t, a, _ in BOOKS)
+        folder = '<entry><title>All books</title><link type="application/atom+xml" href="/all"/><content>By title</content></entry>'
+        search = '<link rel="search" type="application/atom+xml" href="/all?q={searchTerms}"/>'
+        code, body = 200, f'<feed xmlns="http://www.w3.org/2005/Atom"><title>Home</title>{search}%s</feed>'
+        if self.headers.get("Authorization") != "Basic YWxpOnNlY3JldA==":  # ali:secret
+            code, body = 401, ""
+        elif self.path == "/opds":
+            body %= folder
+        elif self.path.startswith("/all"):
+            body %= books
+        elif self.path.startswith("/get/"):
+            body = (HERE / TEXT).read_text(encoding="utf-8")
+        else:
+            code, body = 404, ""
+        self.send_response(code)
+        self.send_header("WWW-Authenticate", 'Basic realm="x"')
+        self.send_header("Content-Length", str(len(body.encode("utf-8"))))
+        self.end_headers()
+        self.wfile.write(body.encode("utf-8"))
+
+
+def servers(out, fa):
+    """Adds the test server by hand, opens a folder, downloads a book and reads it."""
+    def word(s):
+        return fa[s] if LANG == "fa" else s
+    web = HTTPServer(("0.0.0.0", 8181), Shelf)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    start("GetBooksActivity")
+    tap(word("Servers"))
+    tap(word("Add a book server"))
+    for hint, value in (("Address, such as 192.168.1.20:8083", "10.0.2.2:8181"), ("User name (if it has one)", "ali"),
+                        ("Password", "secret")):
+        tap(word(hint))
+        sh(f"input text {value}")
+        time.sleep(1)
+    shot(out, "check-server-form")
+    sh("input keyevent 111")  # closes the keyboard
+    time.sleep(1)
+    tap(word("Connect"))
+    time.sleep(3)
+    shot(out, "check-servers")
+    saved = sh(f"cat {DATA}/shared_prefs/aireader.xml")
+    if "10.0.2.2" in saved or "secret" in saved or '"servers"' not in saved:
+        raise SystemExit("the server isn't saved, or isn't encrypted")
+    tap("10.0.2.2:8181")
+    shot(out, "check-server-home")
+    tap("All books")
+    shot(out, "8-server")
+    tap(BOOKS[1][1])
+    shot(out, "check-server-book")
+    tap(word("Get and read"))
+    time.sleep(3)
+    shot(out, "check-server-reading")
+    print("server was asked for:", Shelf.seen)
+    if f"/get/{BOOKS[1][0]}.txt" not in Shelf.seen or "ReaderActivity" not in sh("dumpsys activity activities | grep ResumedActivity"):
+        raise SystemExit("the book didn't open")
+    sh("input keyevent 4")
+    time.sleep(3)
+    shot(out, "check-server-after")
+    web.shutdown()
+
+
 def main():
     apk, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
@@ -133,6 +208,8 @@ def main():
     seed("dark")
     start("BooksActivity")
     shot(out, "6-dark")
+    seed("light")
+    servers(out, fa)
     seed("light")
     start("SettingsActivity")
     for _ in range(6):
