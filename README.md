@@ -4,7 +4,7 @@
 
 EPUB and PDF · highlights and notes · read aloud · full Persian support · no ads, no accounts, no tracking
 
-**[⬇️ Download for Android](https://github.com/aliihjt/ai-reader/releases/latest)** · **[Open the web app (iPhone)](https://aliihjt.github.io/ai-reader/)** · [How to install](#install-on-android)
+**[⬇️ Download for Android](https://github.com/aliihjt/ai-reader/releases/latest)** · **[Get it on Uptodown](https://ai-reader.en.uptodown.com/android)** · **[Open the web app (iPhone)](https://aliihjt.github.io/ai-reader/)** · [How to install](#install-on-android)
 
 <p align="center"><img src="docs/ai-reader-demo.gif" width="300" alt="Demo: open a book, change the reading theme, then open the AI helper menu"></p>
 
