@@ -20,6 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-15-intel]
+        # Pro Max: the big store pictures. iPhone SE: the 750 x 1334 ones SibApp needs, and a check on a small screen.
+        phone: [Pro Max, iPhone SE]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -41,6 +43,7 @@ jobs:
           lipo -info Payload/AIReader.app/AIReader
           ls Payload/AIReader.app Payload/AIReader.app/web
       - uses: actions/upload-artifact@v4
+        if: matrix.phone == 'Pro Max'
         with:
           name: ipa-${{ matrix.os }}
           path: "*.ipa"
@@ -48,9 +51,9 @@ jobs:
         run: |
           (cd ios && xcodebuild -project AIReader.xcodeproj -target AIReader -configuration Debug -sdk iphonesimulator \
             CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" ONLY_ACTIVE_ARCH=NO MARKETING_VERSION="$(cat ../VERSION)" CURRENT_PROJECT_VERSION=1 -quiet)
-          python3 tools/ios/run.py ios/build/Debug-iphonesimulator/AIReader.app shots
+          python3 tools/ios/run.py ios/build/Debug-iphonesimulator/AIReader.app shots "${{ matrix.phone }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-screenshots-${{ matrix.os }}
+          name: ios-screenshots-${{ matrix.phone }}
           path: shots

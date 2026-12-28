@@ -6,6 +6,7 @@ store.set("lang", "fa"); store.set("theme", SCENE === "dark" ? "dark" : "light")
 store.set("minutes", Object.fromEntries([14, 25, 32, 21, 28, 40, 22, 0, 24, 31, 26].map((m, d) => [daysAgo(d), m * 60])));
 for (const [id, title, author] of books) await putFile(id, new Blob([TEXT], {type: "text/plain"}));
 store.set("library", books.map(([id, title, author, scroll], i) => ({id, title, author, type: "txt", pos: 0, total: 1, scroll, opened: Date.now() - i * 3600000, cv: 0})));
+freshBadges();  // already earned, so no "New badges" sheet covers Home
 applyLook();
 if (SCENE === "home" || SCENE === "dark") show("home", false);
 else if (SCENE === "library") show("library", false);

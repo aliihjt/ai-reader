@@ -1,6 +1,8 @@
 """Tests the iPhone app in the simulator and takes its store pictures (CI: ios.yml).
 
-    python3 tools/ios/run.py AIReader.app out/
+    python3 tools/ios/run.py AIReader.app out/ ["iPhone SE"]
+
+Without a phone name it uses the newest Pro Max. The iPhone SE gives the 750 x 1334 pictures SibApp asks for.
 """
 import base64
 import io
@@ -52,7 +54,8 @@ def main():
     app, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     kinds = json.loads(sim("list", "devicetypes", "-j"))["devicetypes"]
-    kind = max((k for k in kinds if k["name"].endswith("Pro Max")), key=lambda k: int(re.search(r"\d+", k["name"])[0]))
+    wanted = sys.argv[3] if len(sys.argv) > 3 else "Pro Max"
+    kind = max((k for k in kinds if k["name"].startswith("iPhone") and wanted in k["name"]), key=lambda k: int(re.search(r"\d+", k["name"])[0]))
     phone = sim("create", "shots", kind["identifier"]).strip()
     print("simulator:", kind["name"])
     sim("bootstatus", phone, "-b")

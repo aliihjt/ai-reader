@@ -1,0 +1,31 @@
+Stuck on a sentence in the middle of a book? Select it and ask, right there.
+
+AI Reader opens your own EPUB, PDF and text files, and sends your question about the text to the AI you already use: Claude, ChatGPT or Gemini. Ask for a chapter summary, a simple explanation, a short quiz or the meaning of hard words. No API key needed.
+
+For reading
+• Light, paper and night themes, with the text size you like
+• Turn pages like a paper book, or scroll
+• Read aloud (depends on the voices on your iPhone)
+• Search inside the book, and bookmarks
+
+For learning
+• Coloured highlights, notes and a word list
+• Daily goal, badges and reading stats
+• A daily reminder in your iPhone's Calendar
+• A recap when you come back after a few days, asking the AI for no spoilers
+• Find a character you forgot, using only the pages you have read
+
+Free books and Persian
+• Free classics from Project Gutenberg
+• Full Persian interface, right-to-left text and Persian poetry from Ganjoor
+
+Privacy
+No account, no ads, no tracking. Your books and notes stay on your device. Only the text you ask about is sent to the AI you choose.
+
+Good to know
+• AI answers need the internet and your own account with that AI, which may not be available in every country. Reading and the other tools work without it.
+• AI answers can be wrong. For anything important, check the original text.
+• Needs iOS 16.4 or newer.
+• Books are not included: add your own files or get a free classic in Discover.
+
+Free and open source (GPL-3.0).

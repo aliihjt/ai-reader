@@ -34,6 +34,14 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("GNU GENERAL PUBLIC LICENSE", read("LICENSE"))
         self.assertIn("collects nothing", read("PRIVACY.md"))
 
+    def test_sibapp_limits(self):
+        """What SibApp's panel accepts: names up to 30 characters, summaries up to 50, descriptions up to 4000."""
+        for name, limit in {"title": 30, "short_description": 50, "full_description": 4000}.items():
+            for file in (name + ".txt", name + "_en.txt"):
+                self.assertLessEqual(len(read("store", "sibapp", file).strip()), limit, file)
+        self.assertIn("AI Reader", read("store", "sibapp", "title.txt"))
+        self.assertRegex(read("store", "sibapp", "title_en.txt").strip(), r"^[A-Za-z0-9 ]+$")
+
 
 class SameOnBoth(unittest.TestCase):
     """Lists that both apps have must stay the same."""
